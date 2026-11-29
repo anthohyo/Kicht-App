@@ -4,6 +4,11 @@
   // « npx expo export --platform web » et la commande de déploiement « npx wrangler deploy ».
   "name": "kicht-app",
   "compatibility_date": "2026-10-01",
+  // Le dossier dist/ n'est pas versionné (.gitignore) : sans cette étape, le build
+  // automatique de Cloudflare n'avait rien à publier et échouait à chaque push
+  // depuis octobre. Wrangler construit donc le site lui-même avant de le publier,
+  // quelle que soit la commande de build réglée dans le tableau de bord.
+  "build": { "command": "npx expo export --platform web" },
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
