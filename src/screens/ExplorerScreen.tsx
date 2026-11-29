@@ -36,6 +36,7 @@ const SECTIONS: { title: string; features: Feature[] }[] = [
   {
     title: 'Apprendre',
     features: [
+      { key: 'Apprendre', icon: 'school-outline',      teinte: '#FBBF24', title: 'Les leçons d\'argent',   desc: 'Livret A, LEP, crédit… en 2 minutes' },
       { key: 'Quiz',     icon: 'help-circle-outline', teinte: '#FB923C', title: 'Quiz impôts et aides',  desc: 'Teste tes connaissances' },
       { key: 'Parcours', icon: 'map-outline',         teinte: '#60A5FA', title: 'Parcours thématiques',  desc: 'Un parcours adapté à ta situation' },
       { key: 'Badges',   icon: 'trophy-outline',      teinte: '#FBBF24', title: 'Mes badges',            desc: 'Ta progression et tes récompenses' },
@@ -113,7 +114,9 @@ export default function ExplorerScreen() {
               teinte: f.teinte,
               titre: f.title,
               detail: f.desc,
-              onPress: () => navigation.navigate(f.key as any),
+              onPress: () => (f.key === 'Apprendre'
+                ? navigation.navigate('Main' as any, { screen: 'Apprendre' } as any)
+                : navigation.navigate(f.key as any)),
             }))}
           />
         </View>

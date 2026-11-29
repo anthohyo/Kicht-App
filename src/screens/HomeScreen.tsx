@@ -282,6 +282,13 @@ export default function HomeScreen() {
               onPress: () => navigation.navigate('Agenda'),
             },
             {
+              icon: 'school-outline' as const,
+              teinte: '#FBBF24',
+              titre: 'Apprendre l\'argent',
+              detail: 'Livret A, découvert, crédit… en 2 min',
+              onPress: () => navigation.navigate('Main' as any, { screen: 'Apprendre' } as any),
+            },
+            {
               icon: 'chatbubbles-outline' as const,
               teinte: colors.accent,
               titre: 'Le Parrain',

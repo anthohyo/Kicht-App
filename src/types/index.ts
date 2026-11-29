@@ -207,6 +207,7 @@ export interface AgendaEvent {
 // --- Navigation ---
 export type RootStackParamList = {
   Welcome: undefined;
+  Lecon: { leconId: string };
   Onboarding: undefined;
   Main: undefined;
   Quiz: undefined;
@@ -233,5 +234,6 @@ export type TabParamList = {
   Home: undefined;
   Aides: undefined;
   MonParcours: undefined;
+  Apprendre: undefined;
   Chat: undefined;
 };

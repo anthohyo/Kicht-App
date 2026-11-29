@@ -120,6 +120,7 @@ export default function OnboardingScreen({ navigation }: Props) {
             { name: 'Home' },
             { name: 'Aides' },
             { name: 'MonParcours' },
+            { name: 'Apprendre' },
             { name: 'Chat' },
           ],
         },

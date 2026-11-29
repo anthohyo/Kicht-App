@@ -317,3 +317,45 @@ test('Explorer, fiches et courriers utilisent la liste groupée commune', () => 
     assert.match(lire(`src/screens/${f}.tsx`), /<ListeGroupee/, `${f} n'utilise pas ListeGroupee`);
   }
 });
+
+test('les leçons respectent les règles « information, pas conseil »', () => {
+  const { LECONS, MENTION_LECONS } = require('../.test-build/src/data/lecons.js');
+  assert.ok(LECONS.length >= 10, 'au moins 10 leçons');
+  assert.match(MENTION_LECONS, /pas un conseil personnalisé/);
+  const ids = new Set();
+  for (const l of LECONS) {
+    assert.ok(!ids.has(l.id), `id en double : ${l.id}`); ids.add(l.id);
+    assert.ok(l.cartes.length >= 3, `${l.id} : au moins 3 cartes`);
+    assert.ok(l.question.bonne >= 0 && l.question.bonne < l.question.choix.length, `${l.id} : bonne réponse hors des choix`);
+    assert.ok(l.source && l.source.length > 5, `${l.id} : source manquante`);
+    const texte = JSON.stringify(l).toLowerCase();
+    // Aucun conseil personnalisé ni nom d'acteur commercial.
+    assert.doesNotMatch(texte, /je te conseille|tu devrais (ouvrir|investir|acheter)|achète/, `${l.id} : formulation de conseil`);
+    assert.doesNotMatch(texte, /boursorama|revolut|trade republic|fortuneo|binance|degiro|lydia|sumeria|bitcoin/, `${l.id} : nom commercial`);
+  }
+  // Les placements à risque disent qu'on peut perdre de l'argent.
+  for (const id of ['assurance-vie', 'pea-bourse']) {
+    const l = LECONS.find((x) => x.id === id);
+    assert.match(JSON.stringify(l), /perdre/, `${id} : le risque de perte doit être dit`);
+  }
+});
+
+test('série de leçons comptée en semaines, sans punir un jour raté', () => {
+  const { serieSemaines, prochaineLecon, LECONS } = require('../.test-build/src/data/lecons.js');
+  const mercredi = new Date(2026, 10, 25, 12); // mer. 25 nov 2026
+  assert.equal(serieSemaines({}, mercredi), 0);
+  // Une leçon lundi de cette semaine → série de 1.
+  assert.equal(serieSemaines({ a: new Date(2026, 10, 23, 9).toISOString() }, mercredi), 1);
+  // Semaine dernière seulement → la série tient encore (on a jusqu'à dimanche).
+  assert.equal(serieSemaines({ a: new Date(2026, 10, 18).toISOString() }, mercredi), 1);
+  // Trois semaines d'affilée.
+  assert.equal(serieSemaines({
+    a: new Date(2026, 10, 24).toISOString(),
+    b: new Date(2026, 10, 17).toISOString(),
+    c: new Date(2026, 10, 10).toISOString(),
+  }, mercredi), 3);
+  // Un trou de deux semaines casse la série.
+  assert.equal(serieSemaines({ a: new Date(2026, 10, 4).toISOString() }, mercredi), 0);
+  assert.equal(prochaineLecon({}).id, LECONS[0].id);
+  assert.equal(prochaineLecon({ [LECONS[0].id]: 'x' }).id, LECONS[1].id);
+});

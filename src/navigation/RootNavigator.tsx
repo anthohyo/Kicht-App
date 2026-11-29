@@ -15,6 +15,7 @@ import MentionsLegalesScreen from '../screens/MentionsLegalesScreen';
 import BudgetScreen from '../screens/BudgetScreen';
 import ExplorerScreen from '../screens/ExplorerScreen';
 import QuizScreen from '../screens/QuizScreen';
+import LeconScreen from '../screens/LeconScreen';
 import ChecklistScreen from '../screens/ChecklistScreen';
 import AidesScreen from '../screens/AidesScreen';
 import GuidesScreen from '../screens/GuidesScreen';
@@ -70,6 +71,7 @@ export default function RootNavigator() {
       <Stack.Navigator initialRouteName={initialRoute} screenOptions={screenOptions}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Lecon" component={LeconScreen} options={{ headerShown: false, title: 'Leçon' }} />
         <Stack.Screen name="Main" component={TabNavigator} options={{ headerShown: false }} />
         <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Quiz Impôts & Aides' }} />
         <Stack.Screen name="Checklist" component={ChecklistScreen} options={{ title: 'Premier Appart' }} />

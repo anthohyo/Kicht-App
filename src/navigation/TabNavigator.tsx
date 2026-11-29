@@ -11,15 +11,17 @@ import HomeScreen from '../screens/HomeScreen';
 import AidesScreen from '../screens/AidesScreen';
 import ChecklistScreen from '../screens/ChecklistScreen';
 import ChatScreen from '../screens/ChatScreen';
+import ApprendreScreen from '../screens/ApprendreScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const TABS = [
   // Icônes pleines quand l'onglet est actif, au trait sinon (comme iOS).
   { name: 'Home' as const,        label: 'Accueil',      icon: 'home' },
-  { name: 'Aides' as const,       label: 'Mes aides',    icon: 'cash' },
-  { name: 'MonParcours' as const, label: 'Mon parcours', icon: 'compass' },
-  { name: 'Chat' as const,        label: 'Le Parrain',   icon: 'chatbubbles' },
+  { name: 'Aides' as const,       label: 'Aides',        icon: 'cash' },
+  { name: 'MonParcours' as const, label: 'Parcours',     icon: 'compass' },
+  { name: 'Apprendre' as const,   label: 'Apprendre',    icon: 'school' },
+  { name: 'Chat' as const,        label: 'Parrain',      icon: 'chatbubbles' },
 ];
 
 export default function TabNavigator() {
@@ -48,6 +50,8 @@ export default function TabNavigator() {
               paddingTop: 6,
               paddingBottom: Platform.OS !== 'web' ? insets.bottom : 10,
             },
+            // Libellé court sous l'icône (5 onglets : les titres longs étaient coupés).
+            tabBarLabel: tab?.label,
             tabBarActiveTintColor: colors.primaryLight,
             tabBarInactiveTintColor: colors.textMuted,
             tabBarLabelStyle: {
@@ -95,6 +99,11 @@ export default function TabNavigator() {
           name="MonParcours"
           component={ChecklistScreen}
           options={{ title: 'Mon parcours' }}
+        />
+        <Tab.Screen
+          name="Apprendre"
+          component={ApprendreScreen}
+          options={{ title: 'Apprendre' }}
         />
         <Tab.Screen
           name="Chat"

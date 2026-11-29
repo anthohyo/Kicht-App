@@ -7,6 +7,7 @@ const KEYS = {
   PROFILE: '@kichtapp_profile',
   CHAT: '@kichtapp_chat',
   PROGRESS: '@kichtapp_progress',
+  LECONS: '@kichtapp_lecons',
 } as const;
 
 async function save<T>(key: string, data: T): Promise<void> {
@@ -28,6 +29,16 @@ export const saveChecklist = (items: ChecklistItem[]) => save(KEYS.CHECKLIST, it
 export const loadChecklist = () => load<ChecklistItem[]>(KEYS.CHECKLIST);
 
 // Profil
+// Leçons « Apprendre » : id de la leçon → date de fin (ISO).
+export const loadLeconsFaites = async (): Promise<Record<string, string>> =>
+  (await load<Record<string, string>>(KEYS.LECONS)) ?? {};
+export const marquerLeconFaite = async (id: string): Promise<Record<string, string>> => {
+  const faites = await loadLeconsFaites();
+  if (!faites[id]) faites[id] = new Date().toISOString();
+  await save(KEYS.LECONS, faites);
+  return faites;
+};
+
 export const saveProfile = (p: UserProfile) => save(KEYS.PROFILE, p);
 // Le Parrain n'utilise plus d'IA : une ancienne clé API restée sur l'appareil est effacée.
 export const loadProfile = async (): Promise<UserProfile | null> => {
