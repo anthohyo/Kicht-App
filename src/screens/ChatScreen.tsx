@@ -351,20 +351,28 @@ export default function ChatScreen() {
       <View style={styles.guide}>
         {themeOuvert === null ? (
           <>
-            <Text style={styles.guideTitre}>Choisis un thème</Text>
-            <View style={styles.guideGrille}>
+            <Text style={styles.guideTitre}>{userHasSent ? 'Autre thème' : 'Choisis un thème'}</Text>
+            {/* Avant la 1re question : grille bien visible. Ensuite : une seule ligne qui défile,
+                pour laisser la place aux réponses. */}
+            <ScrollView
+              horizontal={userHasSent}
+              scrollEnabled={userHasSent}
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={userHasSent ? styles.guideLigne : styles.guideGrille}
+            >
               {THEMES_PARRAIN.map((t) => (
-                  <TouchableOpacity role="button"
-                    key={t.id}
-                    style={styles.themeBtn}
-                    onPress={() => setThemeOuvert(t.id)}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.themeIcon} aria-hidden>{t.icon}</Text>
-                    <Text style={styles.themeLabel}>{t.label}</Text>
-                  </TouchableOpacity>
-                ))}
-            </View>
+                <TouchableOpacity role="button"
+                  key={t.id}
+                  style={styles.themeBtn}
+                  onPress={() => setThemeOuvert(t.id)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.themeIcon} aria-hidden>{t.icon}</Text>
+                  <Text style={styles.themeLabel}>{t.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </>
         ) : (
           <>
@@ -490,6 +498,7 @@ const styles = StyleSheet.create({
   },
   guideTitre: { fontSize: 13, color: colors.textSecondary, fontWeight: '600', marginBottom: spacing.sm },
   guideGrille: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  guideLigne: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.md },
   themeBtn: {
     flexDirection: 'row',
     alignItems: 'center',

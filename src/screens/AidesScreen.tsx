@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   totalCardLabel: { fontSize: 14, color: '#E9DDFF', fontWeight: '600', marginBottom: 4 },
-  totalCardAmount: { fontSize: 30, color: colors.white, fontWeight: '800' },
+  totalCardAmount: { fontSize: 26, color: colors.white, fontWeight: '800' },
   totalCardNote: { fontSize: 13, color: '#E9DDFF', marginTop: 6, lineHeight: 18 },
   // Bandeau total secondaires
   totalBanner: {
