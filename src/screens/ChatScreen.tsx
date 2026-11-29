@@ -17,62 +17,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChatMessage, UserProfile, RootStackParamList } from '../types';
 import { saveChatMessages, loadChatMessages, loadProfile } from '../utils/storage';
-import { getParrainResponse, ParrainResult } from '../utils/parrainAI';
-import { askClaude, ClaudeAPIError, ClaudeErrorType } from '../utils/claudeAPI';
+import { getParrainResponse, ParrainResult, THEMES_PARRAIN } from '../utils/parrainAI';
 import { trackAction } from '../utils/gamification';
 import { colors, radius, spacing } from '../theme';
 import MarkdownText from '../components/MarkdownText';
 
-function getSuggestedQuestions(profile: UserProfile | null): string[] {
-  const questions: string[] = [];
-
-  // APL — non pertinent si chez les parents
-  if (profile?.housingType === 'futur') {
-    questions.push("Je pars vivre seul, par quoi je commence ?");
-  } else if (profile?.housingType !== 'parents') {
-    questions.push("Comment demander l'APL ?");
-  } else {
-    questions.push("Quelles aides puis-je toucher chez mes parents ?");
-  }
-
-  // CROUS — non pertinent si école privée non conventionnée
-  if (profile?.status === 'etudiant' && profile?.schoolType !== 'prive_non_reconnu') {
-    questions.push("Comment demander la bourse CROUS ?");
-  }
-
-  // Déclaration impôts — priorité pour première expérience salariés/apprentis
-  const isPremiereDéclaration = profile?.status === 'apprenti' || profile?.status === 'salarie' || profile?.status === 'auto_entrepreneur';
-  if (isPremiereDéclaration) {
-    questions.push("Comment faire ma première déclaration d'impôts ?");
-  } else {
-    questions.push("J'ai reçu une lettre des impôts");
-  }
-
-  // Quatrième question — calée sur la situation réelle.
-  // Proposer « c'est quoi un ETF ? » à quelqu'un sans revenu n'est pas neutre :
-  // ça signale une app qui ne l'a pas écouté.
-  if (profile?.status === 'apprenti' || profile?.status === 'salarie') {
-    questions.push("Comment lire ma fiche de paie ?");
-  } else if (profile?.status === 'recherche_emploi') {
-    questions.push("Je n'ai pas d'emploi, à quoi j'ai droit ?");
-  } else {
-    // Le critère est le reste à vivre, pas le salaire : quelqu'un qui gagne
-    // 400 € et dépense 508 € n'a rien à placer. Lui proposer un ETF signale
-    // une app qui n'a pas lu ce qu'il vient de saisir.
-    const depenses = profile?.expenses
-      ? Object.values(profile.expenses).reduce((a, b) => a + b, 0)
-      : 0;
-    const reste = (profile?.monthlySalary ?? 0) - depenses;
-    questions.push(reste >= 150 ? "C'est quoi un ETF ?" : "Comment faire mon premier budget ?");
-  }
-
-  // Prime d'activité — spécifique alternant
-  if (profile?.status === 'apprenti') {
-    questions.push("Est-ce que j'ai droit à la prime d'activité ?");
-  }
-
-  return questions.slice(0, 4);
-}
 
 // Réponses urgences hard-codées — jamais routées vers keywords ni IA
 // pour garantir une réponse immédiate, concrète et fiable.
@@ -182,7 +131,7 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(false);
   const [userHasSent, setUserHasSent] = useState(false);
   const [showUrgence, setShowUrgence] = useState(false);
-  const [apiErrorType, setApiErrorType] = useState<ClaudeErrorType | null>(null);
+  const [themeOuvert, setThemeOuvert] = useState<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
 
   // Détecte un message pré-rempli depuis Budget ("C'est serré !") et l'auto-envoie
@@ -206,8 +155,8 @@ export default function ChatScreen() {
         const welcome: ChatMessage = {
           id: 'welcome',
           text: prof
-            ? `Salut ${prof.firstName.charAt(0).toUpperCase() + prof.firstName.slice(1)} ! 👋 Je suis Le Parrain, ton guide pour la vie adulte. Pose-moi une question sur le budget, les impôts, les aides, le premier appart… Je suis là pour t'aider !`
-            : 'Salut ! 👋 Je suis Le Parrain. Pose-moi une question sur le budget, les impôts, les aides, le premier appart…',
+            ? `Salut ${prof.firstName.charAt(0).toUpperCase() + prof.firstName.slice(1)} ! 👋 Je suis Le Parrain, ton guide pour la vie adulte. Choisis un thème juste en bas, ou pose-moi directement ta question.`
+            : 'Salut ! 👋 Je suis Le Parrain. Choisis un thème juste en bas, ou pose-moi directement ta question.',
           sender: 'parrain',
           timestamp: new Date().toISOString(),
         };
@@ -225,77 +174,8 @@ export default function ChatScreen() {
     if (messages.length > 0) saveChatMessages(messages);
   }, [messages]);
 
-  const handleSend = async () => {
-    const text = input.trim();
-    if (!text || loading) return;
-
-    const userMsg: ChatMessage = {
-      id: Date.now().toString(),
-      text,
-      sender: 'user',
-      timestamp: new Date().toISOString(),
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInput('');
-    setLoading(true);
-    setUserHasSent(true);
-
-    // Track gamification
-    trackAction('chat');
-
-    try {
-      let parrainResult: ParrainResult | null = null;
-      let aiText: string | null = null;
-
-      // Use Claude if premium AND has API key configured
-      if (profile?.claudeApiKey) {
-        const history = messages
-          .filter((m) => m.id !== 'welcome')
-          .map((m) => ({
-            role: (m.sender === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
-            content: m.text,
-          }));
-        aiText = await askClaude(text, profile, profile.claudeApiKey, history);
-        setApiErrorType(null); // succès — on efface l'éventuelle bannière d'erreur
-      } else {
-        // Sans clé API : moteur de règles. C'est le mode nominal pour la quasi-totalité
-        // des utilisateurs — personne dans la cible n'a de clé API Anthropic.
-        await new Promise((r) => setTimeout(r, 300));
-        parrainResult = getParrainResponse(text, profile);
-      }
-
-      const parrainMsg: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        text: aiText ?? parrainResult!.text,
-        sender: 'parrain',
-        timestamp: new Date().toISOString(),
-        ...(parrainResult?.actionCard ? { actionCard: parrainResult.actionCard } : {}),
-      };
-      setMessages((prev) => [...prev, parrainMsg]);
-    } catch (error: any) {
-      // Affiche la bannière d'erreur avec le type précis
-      const errorType: ClaudeErrorType = error instanceof ClaudeAPIError ? error.type : 'unknown';
-      setApiErrorType(errorType);
-
-      // Fallback silencieux — le message parrain reste naturel, sans jargon technique
-      const fallback = getParrainResponse(text, profile);
-      const fallbackMsg: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        text: fallback.text,
-        sender: 'parrain',
-        timestamp: new Date().toISOString(),
-        ...(fallback.actionCard ? { actionCard: fallback.actionCard } : {}),
-      };
-      setMessages((prev) => [...prev, fallbackMsg]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSuggestedQuestion = (question: string) => {
-    setInput(question);
-    // Trigger send immediately
+  // Le Parrain répond avec ses réponses pré-écrites : pas d'IA, pas de clé, pas de réseau.
+  const repondre = (question: string) => {
     const text = question.trim();
     if (!text || loading) return;
 
@@ -310,52 +190,27 @@ export default function ChatScreen() {
     setInput('');
     setLoading(true);
     setUserHasSent(true);
-
     trackAction('chat');
 
-    (async () => {
-      try {
-        let parrainResult: ParrainResult | null = null;
-        let aiText: string | null = null;
-        // Use Claude if premium AND has API key configured
-        if (profile?.claudeApiKey) {
-          const history = messages
-            .filter((m) => m.id !== 'welcome')
-            .map((m) => ({
-              role: (m.sender === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
-              content: m.text,
-            }));
-          aiText = await askClaude(text, profile, profile.claudeApiKey, history);
-          setApiErrorType(null);
-        } else {
-          await new Promise((r) => setTimeout(r, 300));
-          parrainResult = getParrainResponse(text, profile);
-        }
-        const parrainMsg: ChatMessage = {
-          id: (Date.now() + 1).toString(),
-          text: aiText ?? parrainResult!.text,
-          sender: 'parrain',
-          timestamp: new Date().toISOString(),
-          ...(parrainResult?.actionCard ? { actionCard: parrainResult.actionCard } : {}),
-        };
-        setMessages((prev) => [...prev, parrainMsg]);
-      } catch (error: any) {
-        const errorType: ClaudeErrorType = error instanceof ClaudeAPIError ? error.type : 'unknown';
-        setApiErrorType(errorType);
+    // Petite pause : la réponse arrive comme dans une conversation.
+    setTimeout(() => {
+      const result: ParrainResult = getParrainResponse(text, profile);
+      const parrainMsg: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        text: result.text,
+        sender: 'parrain',
+        timestamp: new Date().toISOString(),
+        ...(result.actionCard ? { actionCard: result.actionCard } : {}),
+      };
+      setMessages((prev) => [...prev, parrainMsg]);
+      setLoading(false);
+    }, 300);
+  };
 
-        const fallback = getParrainResponse(text, profile);
-        const fallbackMsg: ChatMessage = {
-          id: (Date.now() + 1).toString(),
-          text: fallback.text,
-          sender: 'parrain',
-          timestamp: new Date().toISOString(),
-          ...(fallback.actionCard ? { actionCard: fallback.actionCard } : {}),
-        };
-        setMessages((prev) => [...prev, fallbackMsg]);
-      } finally {
-        setLoading(false);
-      }
-    })();
+  const handleSend = () => repondre(input);
+  const handleSuggestedQuestion = (question: string) => {
+    setThemeOuvert(null);
+    repondre(question);
   };
 
   // Bouton header — réinitialise la conversation
@@ -368,8 +223,8 @@ export default function ChatScreen() {
     const welcome: ChatMessage = {
       id: 'welcome',
       text: currentProfile
-        ? `Salut ${currentProfile.firstName.charAt(0).toUpperCase() + currentProfile.firstName.slice(1)} ! 👋 Je suis Le Parrain, ton guide pour la vie adulte. Pose-moi une question sur le budget, les impôts, les aides, le premier appart… Je suis là pour t'aider !`
-        : 'Salut ! 👋 Je suis Le Parrain. Pose-moi une question sur le budget, les impôts, les aides, le premier appart…',
+        ? `Salut ${currentProfile.firstName.charAt(0).toUpperCase() + currentProfile.firstName.slice(1)} ! 👋 Je suis Le Parrain, ton guide pour la vie adulte. Choisis un thème juste en bas, ou pose-moi directement ta question.`
+        : 'Salut ! 👋 Je suis Le Parrain. Choisis un thème juste en bas, ou pose-moi directement ta question.',
       sender: 'parrain',
       timestamp: new Date().toISOString(),
     };
@@ -483,30 +338,6 @@ export default function ChatScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={90}
     >
-      {/* Indicateur IA — affiché UNIQUEMENT quand l'IA tourne réellement.
-          Sans clé API, les réponses viennent du moteur de règles : annoncer
-          "Mode IA activé" dans ce cas serait faux. */}
-      {profile?.claudeApiKey && !apiErrorType && (
-        <View style={styles.aiIndicator}>
-          <Text style={styles.aiIndicatorText}>🤖 IA activée — clé API personnelle</Text>
-        </View>
-      )}
-
-      {/* Bannière d'erreur API — s'affiche uniquement si l'IA est indisponible */}
-      {apiErrorType && (
-        <View style={styles.apiBanner}>
-          <Text style={styles.apiBannerText}>
-            {apiErrorType === 'network' && '📡 Pas de connexion — Le Parrain répond en mode hors ligne'}
-            {apiErrorType === 'auth' && '🔑 Clé API invalide — vérifie tes réglages'}
-            {apiErrorType === 'rate_limit' && '⏳ Trop de requêtes — réessaie dans quelques secondes'}
-            {(apiErrorType === 'server' || apiErrorType === 'unknown') && '⚠️ Le Parrain est temporairement indisponible — mode hors ligne actif'}
-          </Text>
-          <TouchableOpacity role="button" aria-label="Fermer ce message" onPress={() => setApiErrorType(null)}>
-            <Text style={styles.apiBannerClose}>✕</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
       <FlatList
         ref={flatListRef}
         data={messages}
@@ -516,25 +347,45 @@ export default function ChatScreen() {
         onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
       />
 
-      {/* Questions rapides — barre persistante horizontale */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.quickBar}
-        contentContainerStyle={styles.quickBarContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        {getSuggestedQuestions(profile).map((q, i) => (
-          <TouchableOpacity role="button"
-            key={i}
-            style={styles.quickChip}
-            onPress={() => handleSuggestedQuestion(q)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.quickChipText}>{q}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      {/* Le Parrain guidé : d'abord un thème, puis des questions toutes prêtes */}
+      <View style={styles.guide}>
+        {themeOuvert === null ? (
+          <>
+            <Text style={styles.guideTitre}>Choisis un thème</Text>
+            <View style={styles.guideGrille}>
+              {THEMES_PARRAIN.map((t) => (
+                  <TouchableOpacity role="button"
+                    key={t.id}
+                    style={styles.themeBtn}
+                    onPress={() => setThemeOuvert(t.id)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.themeIcon} aria-hidden>{t.icon}</Text>
+                    <Text style={styles.themeLabel}>{t.label}</Text>
+                  </TouchableOpacity>
+                ))}
+            </View>
+          </>
+        ) : (
+          <>
+            <TouchableOpacity role="button" onPress={() => setThemeOuvert(null)} style={styles.guideRetour} aria-label="Revenir aux thèmes">
+              <Text style={styles.guideRetourText}>← Tous les thèmes</Text>
+            </TouchableOpacity>
+            <View style={styles.guideGrille}>
+              {THEMES_PARRAIN.find((t) => t.id === themeOuvert)?.questions.map((q) => (
+                <TouchableOpacity role="button"
+                  key={q}
+                  style={styles.quickChip}
+                  onPress={() => handleSuggestedQuestion(q)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.quickChipText}>{q}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
+      </View>
 
       {loading && (
         <View style={styles.typingIndicator}>
@@ -599,18 +450,6 @@ export default function ChatScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  aiIndicator: {
-    backgroundColor: colors.successBg, paddingVertical: 6, paddingHorizontal: 12,
-    alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(16, 185, 129, 0.2)',
-  },
-  aiIndicatorText: { fontSize: 12, color: colors.success, fontWeight: '600' },
-  apiBanner: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: 'rgba(239, 68, 68, 0.1)', paddingVertical: 8, paddingHorizontal: 14,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(239, 68, 68, 0.2)',
-  },
-  apiBannerText: { fontSize: 12, color: '#f87171', fontWeight: '500', flex: 1 },
-  apiBannerClose: { fontSize: 14, color: '#f87171', paddingLeft: 10, fontWeight: '600' },
   list: { padding: spacing.md, paddingBottom: spacing.sm },
   messageBubble: { maxWidth: '85%', padding: 14, borderRadius: radius.lg, marginBottom: 8 },
   userBubble: { backgroundColor: colors.primary, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
@@ -641,19 +480,31 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   sendText: { color: colors.white, fontSize: 20, fontWeight: 'bold' },
-  quickBar: {
+  guide: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: colors.bg,
-    maxHeight: 52,
   },
-  quickBarContent: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 8,
-    gap: 8,
+  guideTitre: { fontSize: 13, color: colors.textSecondary, fontWeight: '600', marginBottom: spacing.sm },
+  guideGrille: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  themeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
   },
+  themeIcon: { fontSize: 16 },
+  themeLabel: { fontSize: 14, color: colors.text, fontWeight: '600' },
+  guideRetour: { minHeight: 36, justifyContent: 'center', marginBottom: 4, alignSelf: 'flex-start' },
+  guideRetourText: { fontSize: 13, color: colors.primaryLight, fontWeight: '600' },
   quickChip: {
     backgroundColor: colors.card,
     borderRadius: 20,

@@ -17,8 +17,7 @@ import { CONTACT_EMAIL, EDITEUR, DERNIERE_MAJ_LEGAL, mailto, newsletterActive } 
  * Écran de confidentialité.
  *
  * Le contenu décrit ce que l'app fait RÉELLEMENT, vérifié dans le code :
- * aucune requête réseau hors API Claude (et seulement si l'utilisateur a
- * collé sa propre clé), aucun analytics, aucun serveur, aucun cookie tiers.
+ * aucune requête réseau (Le Parrain répond hors ligne), aucun analytics, aucun serveur, aucun cookie tiers.
  * Si l'un de ces points change un jour, cet écran doit changer avec lui —
  * une promesse de confidentialité fausse est pire que pas de promesse.
  */
@@ -172,26 +171,12 @@ export default function ConfidentialiteScreen() {
         ))}
       </View>
 
-      {/* ── La seule exception, dite franchement ── */}
-      <Text style={styles.sectionTitle}>La seule exception</Text>
-      <View style={[styles.card, styles.cardWarn]}>
-        <Text style={styles.warnTitle}>Si tu actives le Parrain IA</Text>
-        <Text style={styles.warnBody}>
-          Par défaut, Le Parrain répond hors ligne : ses réponses sont écrites à l'avance dans l'app,
-          rien n'est envoyé nulle part.
-          {'\n\n'}
-          Si tu ajoutes ta propre clé API dans les réglages, alors — et seulement alors — tes questions
-          et ton profil (situation, revenus, logement) sont envoyés à Anthropic pour générer la réponse.
-          Tu utilises ton propre compte : c'est leur politique de confidentialité qui s'applique à ces
-          échanges, et leurs serveurs se trouvent hors de l'Union européenne (États-Unis).
-          {'\n\n'}
-          Ta clé est enregistrée sur cet appareil comme le reste, en clair. Évite de la coller sur un
-          téléphone ou un ordinateur partagé, et supprime-la depuis ton profil quand tu ne t'en sers plus.
-        </Text>
-        <Text style={styles.warnStatus}>
-          {profile?.claudeApiKey
-            ? '⚠️ Actuellement activé sur cet appareil.'
-            : '✅ Actuellement désactivé — aucune donnée n\'est envoyée.'}
+      {/* ── Le Parrain ── */}
+      <Text style={styles.sectionTitle}>Le Parrain</Text>
+      <View style={styles.card}>
+        <Text style={styles.plainText}>
+          Le Parrain répond hors ligne : ses réponses sont écrites à l'avance dans l'app. Tes questions
+          ne sont envoyées nulle part, ni à nous, ni à une IA.
         </Text>
       </View>
 
@@ -211,7 +196,7 @@ export default function ConfidentialiteScreen() {
         <Text style={styles.plainText}>
           Tes données n'existent que sur cet appareil. Pour les retrouver ailleurs, crée une sauvegarde et
           garde-la toi-même — dans un mail à ton adresse, tes notes ou ton cloud. Elle ne passe par aucun
-          serveur, et ta clé API n'y figure jamais.
+          serveur.
         </Text>
         <TouchableOpacity style={styles.secondaryBtn} onPress={creerSauvegarde} activeOpacity={0.85}
           role="button" aria-label="Créer une sauvegarde de mes données">

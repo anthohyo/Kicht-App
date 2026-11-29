@@ -7,7 +7,7 @@ export interface ParrainResult {
 }
 
 // Réponses contextuelles du Parrain — beaucoup plus détaillées et pédagogiques
-// À terme, connecter à Claude API pour des réponses vraiment dynamiques
+// Réponses écrites à l avance : pas d IA, pas de réseau (décision du 29 nov 2026).
 
 interface Rule {
   keywords: string[];
@@ -71,7 +71,7 @@ const rules: Rule[] = [
 
   // --- APL / LOGEMENT ---
   {
-    keywords: ['apl', 'aide logement', 'aide au logement'],
+    keywords: ['apl', 'aide logement', 'aide au logement', 'aides au logement', 'moins de loyer', 'payer mon loyer', 'loyer trop cher'],
     response: (profile) => {
       // Emménagement à venir → le sujet n'est pas l'éligibilité, c'est le calendrier.
       // L'APL n'étant pas rétroactive, chaque mois de retard est définitivement perdu.
@@ -130,7 +130,7 @@ const rules: Rule[] = [
 
   // --- BOURSE CROUS ---
   {
-    keywords: ['crous', 'dse', 'dossier social', 'bourse etudiante', 'bourse crous'],
+    keywords: ['crous', 'dse', 'dossier social', 'bourse', 'bourses', 'bourse etudiante', 'bourse crous', 'ecole privee', 'école privée', 'ecole privée', 'echelon', 'échelon'],
     response: (profile) => {
       // École privée non conventionnée → bourse inaccessible
       if (profile?.status === 'etudiant' && profile?.schoolType === 'prive_non_reconnu') {
@@ -257,7 +257,7 @@ const rules: Rule[] = [
     response: `💰 **Épargner quand on est jeune**\n\n**Par où commencer :**\n• Ouvre un Livret A (0 € de frais, dispo immédiatement, 3% d'intérêts)\n• Si tu peux, ouvre aussi un LDDS (même principe)\n• Mets-y un montant fixe chaque mois, même 20 €\n\n**Le matelas de sécurité :**\nL'objectif = avoir 2-3 mois de dépenses de côté pour les urgences (panne, perte d'emploi, santé…). Ça prend du temps, mais c'est vital.\n\n**L'astuce :** mets en place un virement automatique le jour où tu reçois ton salaire. Ce que tu ne vois pas, tu ne le dépenses pas !\n\n💡 Le Livret A est GRATUIT et sans risque. C'est le meilleur premier réflexe.`,
   },
   {
-    keywords: ['dépense', 'dépenses', 'réduire', 'trop cher', 'fin de mois'],
+    keywords: ['dépense', 'dépenses', 'réduire', 'trop cher', 'fin de mois', 'à découvert', 'fins de mois'],
     response: (profile) => {
       let text = `📉 **Réduire ses dépenses — les astuces concrètes**\n\n`;
 
@@ -282,25 +282,38 @@ const rules: Rule[] = [
     },
   },
 
-  // --- PREMIER APPART ---
-  {
-    keywords: ['appart', 'appartement', 'déménager', 'louer', 'location', 'bail', 'premier appart'],
-    response: `🏠 **Ton premier appart — le guide complet**\n\n**Avant de chercher :**\n• Définis ton budget MAX (loyer = max 1/3 de tes revenus)\n• Prépare ton dossier : pièce d'identité, 3 derniers bulletins de salaire, avis d'imposition, RIB\n• Si tu n'as pas de garant, demande la garantie Visale sur visale.fr (caution gratuite d'Action Logement, de 18 à 30 ans inclus)\n\n**La visite :**\n• Vérifie l'état (murs, plomberie, électricité, humidité)\n• Note le DPE (étiquette énergie) — ça impacte ta facture\n• Regarde le quartier à différentes heures\n\n**Le jour J :**\n• Fais un état des lieux DÉTAILLÉ avec photos (c'est ce qui te protège)\n• Souscris ton assurance habitation AVANT la remise des clés\n• Ouvre tes compteurs (électricité, gaz, internet)\n\n**Les démarches :**\n• Signale ton changement d'adresse (impôts, sécu, banque, La Poste)\n• Demande l'APL immédiatement sur caf.fr\n\n💡 Utilise la checklist "Premier appart" dans l'app pour ne rien oublier !`,
-  },
+  // --- GARANT (avant l'appart : « garant pour mon appart » parle du garant) ---
   {
     keywords: ['garant', 'caution', 'visale', 'dépôt de garantie'],
     response: `🛡️ **Garant et caution — comment faire ?**\n\n**Le garant :** c'est quelqu'un qui s'engage à payer ton loyer si tu ne peux plus. En général, les parents.\n\n**Si tu n'as pas de garant :**\n• **Visale** (visale.fr) : caution gratuite d'Action Logement, de 18 à 30 ans inclus, sans condition de ressources. À demander **avant** de signer le bail.\n• Des services de cautionnement **payants** existent aussi : compare bien leur coût, Visale ne coûte rien.\n\n**Le dépôt de garantie :**\n• Au maximum **1 mois** de loyer hors charges en location vide, **2 mois** en meublé\n• Versé à la signature du bail\n• Rendu dans le mois qui suit la remise des clés — 2 mois si l'état des lieux de sortie diffère de celui d'entrée\n• En cas de retard, le propriétaire doit 10 % du loyer mensuel en plus par mois commencé\n\n💡 Visale est GRATUIT et super rapide à mettre en place. Fais-le avant de commencer tes visites !`,
   },
 
+  // --- PREMIER APPART ---
+  {
+    keywords: ['appart', 'appartement', 'déménager', 'demenagement', 'déménagement', 'louer', 'location', 'bail', 'premier appart', 'état des lieux', 'etat des lieux', 'logement'],
+    response: `🏠 **Ton premier appart — le guide complet**\n\n**Avant de chercher :**\n• Définis ton budget MAX (loyer = max 1/3 de tes revenus)\n• Prépare ton dossier : pièce d'identité, 3 derniers bulletins de salaire, avis d'imposition, RIB\n• Si tu n'as pas de garant, demande la garantie Visale sur visale.fr (caution gratuite d'Action Logement, de 18 à 30 ans inclus)\n\n**La visite :**\n• Vérifie l'état (murs, plomberie, électricité, humidité)\n• Note le DPE (étiquette énergie) — ça impacte ta facture\n• Regarde le quartier à différentes heures\n\n**Le jour J :**\n• Fais un état des lieux DÉTAILLÉ avec photos (c'est ce qui te protège)\n• Souscris ton assurance habitation AVANT la remise des clés\n• Ouvre tes compteurs (électricité, gaz, internet)\n\n**Les démarches :**\n• Signale ton changement d'adresse (impôts, sécu, banque, La Poste)\n• Demande l'APL immédiatement sur caf.fr\n\n💡 Utilise la checklist "Premier appart" dans l'app pour ne rien oublier !`,
+  },
   // --- ASSURANCE ---
   {
     keywords: ['assurance', 'habitation', 'mutuelle', 'responsabilité civile'],
     response: `🛡️ **Les assurances quand on est jeune**\n\n**L'assurance habitation (OBLIGATOIRE) :**\n• Obligatoire pour tout locataire\n• À partir de 5-10 €/mois\n• Compare en ligne : Luko, MAIF, MACIF, ta banque…\n• Souscris AVANT la remise des clés\n\n**La responsabilité civile :**\n• Souvent incluse dans l'assurance habitation\n• Te couvre si tu causes un dommage à quelqu'un\n• Demandée par les écoles/universités\n\n**La mutuelle santé :**\n• Si tu es étudiant·e : tu es couvert·e par la Sécurité sociale étudiante\n• Si tu travailles : ton employeur doit te proposer une mutuelle (obligatoire)\n• La Complémentaire Santé Solidaire (CSS) est gratuite si tu as de petits revenus\n\n💡 L'assurance habitation, c'est le seul truc vraiment obligatoire. Le reste, adapte selon ta situation.`,
   },
 
+  // --- CARTE PERDUE / VOLÉE (avant la banque) ---
+  {
+    keywords: ['carte volée', 'carte volee', 'carte perdue', 'carte bancaire volée', 'carte bancaire perdue', 'vol de carte', 'opposition', 'carte bancaire est perdue', 'carte bancaire a été volée', 'carte bancaire volee', 'j ai perdu ma carte', 'on m a volé ma carte', 'faire opposition'],
+    response: `🚨 **Carte perdue ou volée : fais opposition tout de suite.**\n\n1. Appelle le numéro d'opposition de ta banque (il est dans ton appli et au dos de tes relevés), ou bloque la carte directement dans l'appli.\n2. Si tu ne le trouves pas : le serveur interbancaire d'opposition au **0 892 705 705** (service payant + prix d'un appel).\n3. En cas de vol, porte plainte (commissariat ou pré-plainte en ligne sur service-public.fr).\n4. Vérifie tes derniers paiements : un paiement que tu n'as pas fait doit t'être remboursé par la banque si tu le contestes vite.\n\n💡 Fais-le maintenant, pas demain : chaque heure compte.`,
+  },
+
+  // --- CRÉDIT / PRÊT (avant les impôts : « taux d'usure ») ---
+  {
+    keywords: ['taux d usure', 'usure', 'credit', 'crédit', 'pret etudiant', 'prêt étudiant', 'emprunt', 'emprunter', 'pret', 'prêt'],
+    response: `💳 **Crédit et prêt : ce qu'il faut savoir avant de signer**\n\n• **Le prêt étudiant** : proposé par les banques, souvent avec un remboursement différé après les études. Une garantie de l'État existe pour certains étudiants sans caution (renseigne-toi auprès de ta banque).\n• **Le taux d'usure** : c'est le taux maximum légal qu'une banque a le droit de te faire payer. Il est publié chaque trimestre par la Banque de France.\n• **Le crédit renouvelable** (« réserve d'argent ») : à éviter, c'est le plus cher.\n\n**Avant d'emprunter, pose-toi 2 questions :**\n1. Est-ce que je peux rembourser chaque mois sans vivre à découvert ?\n2. Est-ce qu'une aide (bourse, APL, Visale) peut éviter ce prêt ?\n\n💡 Un crédit engage. Lis le TAEG (le vrai coût total) avant de signer.`,
+  },
+
   // --- BANQUE ---
   {
-    keywords: ['banque', 'compte', 'carte', 'découvert', 'frais bancaires'],
+    keywords: ['banque', 'compte bancaire', 'compte en banque', 'carte bancaire', 'carte bleue', 'cb', 'découvert', 'frais bancaires', 'agios'],
     response: `🏦 **Choisir sa banque quand on est jeune**\n\n**Banque en ligne vs banque classique :**\n• En ligne (Boursorama, Fortuneo, Hello Bank) : souvent GRATUIT, bonne appli\n• Néobanque (Revolut, N26, Lydia) : pratique mais pas toujours un vrai compte français\n• Classique (BNP, Crédit Agricole, etc.) : utile si tu as besoin d'un conseiller en personne\n\n**Ce qu'il faut vérifier :**\n• Frais de tenue de compte (0 € en ligne, 2-5 €/mois en classique)\n• Prix de la carte bancaire\n• Découvert autorisé (attention aux agios !)\n• Qualité de l'appli mobile\n\n**Le découvert :**\n• C'est un prêt déguisé, ça coûte cher en intérêts\n• Ne l'utilise qu'en urgence\n• Négocie le montant avec ta banque\n\n💡 Les banques en ligne sont souvent le meilleur choix pour un jeune : 0 frais et bonnes applis.`,
   },
 
@@ -388,29 +401,63 @@ const rules: Rule[] = [
 
   // --- QUESTIONS SUR LE PARRAIN ---
   {
-    keywords: ['qui es tu', 'qui es-tu', 'tu es qui', 'qu\'est-ce que'],
+    keywords: ['qui es tu', 'qui es-tu', 'tu es qui', 'c est quoi le parrain', 'parrain'],
     response: `🎩 **Je suis Le Parrain !**\n\nTon guide de survie pour la vie adulte. Je suis là pour t'expliquer simplement tout ce qu'on n'apprend pas à l'école :\n\n• Comment gérer ton argent\n• Comment faire ta déclaration d'impôts\n• Quelles aides existent pour toi\n• Comment t'installer dans ton premier appart\n• Et plein d'autres trucs utiles !\n\nJe ne suis pas un conseiller officiel, mais je te donne les bonnes infos et les bons liens. Pose-moi ta question ! 💪`,
   },
 ];
 
-// Réponse par défaut plus utile
-const defaultResponse = `Bonne question ! Tu peux me poser des questions sur ton budget, tes impôts, les aides (APL, bourse, prime d'activité), ton premier appart, ta banque, ta santé et tes droits au travail. C'est quoi ta situation ?`;
+// Quand rien ne correspond : on propose des thèmes au lieu d'une réponse vague.
+const defaultResponse = `Je ne suis pas sûr d'avoir compris 🤔\n\nChoisis un thème juste en dessous, ou reformule avec un mot-clé : **APL**, **bourse**, **garant**, **budget**, **impôts**, **banque**, **santé**…`;
 
+/** Minuscules, sans accents, ponctuation remplacée par des espaces. */
+export function normaliser(texte: string): string {
+  return texte
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/**
+ * Le mot-clé le plus précis gagne : on compare des mots ENTIERS (« yoga » ne
+ * contient plus « yo »), et l'expression la plus longue l'emporte (« carte vitale »
+ * bat « carte », « taux d'usure » bat « taux »). À égalité, la règle la plus haute.
+ */
 export function getParrainResponse(message: string, profile: UserProfile | null): ParrainResult {
-  // Normaliser le message (retirer accents pour matching)
-  const lower = message.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const texte = ` ${normaliser(message)} `;
+  let meilleure: Rule | null = null;
+  let score = 0;
 
   for (const rule of rules) {
-    const match = rule.keywords.some((kw) => {
-      const normalizedKw = kw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      return lower.includes(normalizedKw);
-    });
-    if (match) {
-      const result = typeof rule.response === 'function' ? rule.response(profile) : rule.response;
-      if (typeof result === 'string') return { text: result };
-      return result;
+    for (const kw of rule.keywords) {
+      const motCle = normaliser(kw);
+      if (motCle && motCle.length > score && texte.includes(` ${motCle} `)) {
+        meilleure = rule;
+        score = motCle.length;
+      }
     }
   }
 
-  return { text: defaultResponse };
+  if (!meilleure) return { text: defaultResponse };
+  const result = typeof meilleure.response === 'function' ? meilleure.response(profile) : meilleure.response;
+  return typeof result === 'string' ? { text: result } : result;
 }
+
+// --- LE PARRAIN GUIDÉ : thèmes et questions toutes prêtes ---
+// Chaque question passe par getParrainResponse : une seule source de réponses.
+export interface ThemeParrain {
+  id: string;
+  label: string;
+  icon: string;
+  questions: string[];
+}
+
+export const THEMES_PARRAIN: ThemeParrain[] = [
+  { id: 'depart', label: 'Je pars de chez mes parents', icon: '🧳', questions: ['Par quoi je commence ?', 'Mon premier appart : les étapes', "Comment faire l'état des lieux ?"] },
+  { id: 'logement', label: 'Logement et APL', icon: '🏠', questions: ["Comment demander l'APL ?", "Je n'ai pas de garant", "C'est quoi l'assurance habitation ?"] },
+  { id: 'etudes', label: 'Bourse et études', icon: '🎓', questions: ['Comment avoir la bourse CROUS ?', 'Je suis dans une école privée', "C'est quoi le dossier social étudiant ?"] },
+  { id: 'argent', label: 'Budget et banque', icon: '💶', questions: ['Comment faire mon budget ?', 'Quelle banque choisir ?', 'Ma carte bancaire est perdue', 'Je finis le mois à découvert'] },
+  { id: 'travail', label: 'Job et alternance', icon: '💼', questions: ["J'ai droit à la prime d'activité ?", 'Comprendre ma fiche de paie'] },
+  { id: 'admin', label: 'Impôts et santé', icon: '🏛️', questions: ['Je dois déclarer mes impôts ?', 'Comment avoir ma carte Vitale ?', 'Je crois que c\'est une arnaque'] },
+];

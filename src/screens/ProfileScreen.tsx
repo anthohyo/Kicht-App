@@ -65,8 +65,6 @@ export default function ProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [progress, setProgress] = useState<UserProgress | null>(null);
-  const [showApiInput, setShowApiInput] = useState(false);
-  const [apiKey, setApiKey] = useState('');
   const [showVilleInput, setShowVilleInput] = useState(false);
   const [villeInput, setVilleInput] = useState('');
   const [detectedGeo, setDetectedGeo] = useState<Commune | null>(null);
@@ -94,7 +92,6 @@ export default function ProfileScreen() {
     React.useCallback(() => {
       loadProfile().then((p) => {
         setProfile(p);
-        setApiKey(p?.claudeApiKey || '');
         setVilleInput(p?.ville || '');
         setVilleEtudesInput(p?.villeEtudes || '');
         if (p?.villeEtudes && p?.departementEtudes && p?.regionEtudes) {
@@ -141,15 +138,6 @@ export default function ProfileScreen() {
         { text: 'Annuler', style: 'cancel' },
         { text: 'Oui', style: 'destructive', onPress: doReset },
       ]);
-    }
-  };
-
-  const handleSaveApiKey = async () => {
-    if (profile) {
-      const updated = { ...profile, claudeApiKey: apiKey.trim() || undefined };
-      await saveProfile(updated);
-      setProfile(updated);
-      setShowApiInput(false);
     }
   };
 
@@ -605,47 +593,6 @@ export default function ProfileScreen() {
 
             <TouchableOpacity role="button" style={styles.apiSaveBtn} onPress={handleSaveFinances}>
               <Text style={styles.apiSaveText}>Sauvegarder</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-
-      {/* Settings card */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Réglages</Text>
-
-        {/* Claude API Key */}
-        <TouchableOpacity role="button" style={styles.settingRow} onPress={() => setShowApiInput(!showApiInput)}>
-          <Text style={styles.settingEmoji} aria-hidden>🤖</Text>
-          <View style={styles.settingText}>
-            <Text style={styles.settingTitle}>Chat IA (Claude API)</Text>
-            <Text style={styles.settingDesc}>
-              {profile.claudeApiKey ? '✅ Clé configurée' : 'Ajoute ta clé pour des réponses IA'}
-            </Text>
-          </View>
-          <Text style={styles.chevron}>{showApiInput ? '▲' : '▼'}</Text>
-        </TouchableOpacity>
-
-        {showApiInput && (
-          <View style={styles.apiInputContainer}>
-            <Text style={styles.apiHint}>
-              Obtiens ta clé sur console.anthropic.com{'\n'}
-              La clé reste stockée localement sur ton appareil.
-            </Text>
-            <TextInput
-              style={styles.apiInput}
-              placeholder="sk-ant-..."
-              placeholderTextColor={colors.textMuted}
-              value={apiKey}
-              onChangeText={setApiKey}
-              autoCapitalize="none"
-              autoCorrect={false}
-              secureTextEntry
-            />
-            <TouchableOpacity role="button" style={styles.apiSaveBtn} onPress={handleSaveApiKey}>
-              <Text style={styles.apiSaveText}>
-                {apiKey.trim() ? 'Sauvegarder' : 'Supprimer la clé'}
-              </Text>
             </TouchableOpacity>
           </View>
         )}

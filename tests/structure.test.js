@@ -53,21 +53,7 @@ test('tous les écrans déclarés sont accessibles depuis le parcours principal'
   assert.deepEqual(orphelins, [], `écrans inaccessibles : ${orphelins.join(', ')}`);
 });
 
-test('chaque question suggérée au Parrain a une règle qui y répond', () => {
-  const chat = lire('src/screens/ChatScreen.tsx');
-  // Les questions sont entre guillemets doubles et contiennent des apostrophes.
-  const questions = [...chat.matchAll(/questions\.push\(\s*"([^"]+)"\s*\)/g)].map((m) => m[1]);
-  // Questions choisies par un ternaire : les deux branches comptent.
-  for (const m of chat.matchAll(/\?\s*"([^"]+\?)"\s*:\s*"([^"]+\?)"/g)) questions.push(m[1], m[2]);
-  assert.ok(questions.length >= 5, 'extraction des questions suggérées');
-
-  // On interroge le vrai moteur de réponses, avec sa normalisation des accents,
-  // plutôt que de réinterpréter ses mots-clés à la main.
-  const { getParrainResponse } = require('../.test-build/src/utils/parrainAI.js');
-  const reponseGenerique = getParrainResponse('xqzw', null).text;
-  const sansReponse = questions.filter((q) => getParrainResponse(q, null).text === reponseGenerique);
-  assert.deepEqual(sansReponse, [], `questions sans règle : ${sansReponse.join(' | ')}`);
-});
+// Les questions toutes prêtes du Parrain sont testées dans parrain.test.js (THEMES_PARRAIN).
 
 /** Balises ouvrantes <Nom ...> en suivant accolades et chaînes : les props contiennent des « => ». */
 function balisesOuvrantes(code, nom) {

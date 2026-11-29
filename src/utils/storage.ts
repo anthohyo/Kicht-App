@@ -29,7 +29,15 @@ export const loadChecklist = () => load<ChecklistItem[]>(KEYS.CHECKLIST);
 
 // Profil
 export const saveProfile = (p: UserProfile) => save(KEYS.PROFILE, p);
-export const loadProfile = () => load<UserProfile>(KEYS.PROFILE);
+// Le Parrain n'utilise plus d'IA : une ancienne clé API restée sur l'appareil est effacée.
+export const loadProfile = async (): Promise<UserProfile | null> => {
+  const profil = await load<UserProfile>(KEYS.PROFILE);
+  if (profil && profil.claudeApiKey !== undefined) {
+    delete profil.claudeApiKey;
+    await save(KEYS.PROFILE, profil);
+  }
+  return profil;
+};
 
 // Chat
 export const saveChatMessages = (m: ChatMessage[]) => save(KEYS.CHAT, m);

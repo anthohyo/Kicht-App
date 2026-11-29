@@ -40,6 +40,7 @@ export interface UserProfile {
   savingsGoal?: { label: string; amount: number; emoji: string };
   /** @deprecated L'app est entièrement gratuite. Conservé pour lire les anciens profils. */
   isPremium?: boolean;
+  /** Obsolète : ancien champ du Parrain IA, effacé au chargement (voir storage.ts). */
   claudeApiKey?: string;
   budgetSeeded?: boolean;
   photoUri?: string;
