@@ -107,7 +107,8 @@ export default function OnboardingScreen({ navigation }: Props) {
     };
     await saveProfile(profile);
     // Atterrissage adapté à l'intention : "gérer mon mois" → Budget, sinon → Mes aides
-    const landingIndex = primaryGoal === 'budget' ? 2 : 1;
+    // Le budget n'est plus un onglet : l'Accueil le propose en priorité.
+    const landingIndex = primaryGoal === 'budget' ? 0 : 1;
     navigation.reset({
       index: 0,
       routes: [{
@@ -117,7 +118,7 @@ export default function OnboardingScreen({ navigation }: Props) {
           routes: [
             { name: 'Home' },
             { name: 'Aides' },
-            { name: 'Budget' },
+            { name: 'MonParcours' },
             { name: 'Chat' },
           ],
         },

@@ -116,6 +116,13 @@ export default function AidesScreen() {
   const totalSecondairesMin = secondaires.reduce((sum, a) => sum + (a.montantMensuelMin ?? 0), 0);
   const totalSecondairesMax = secondaires.reduce((sum, a) => sum + (a.montantMensuelMax ?? 0), 0);
 
+  // Total annuel, borne haute : la promesse en un chiffre. La bourse est versée sur 10 mois.
+  const totalAnnuelMax = actionables.reduce(
+    (sum, a) => sum + (a.montantMensuelMax ?? 0) * (a.id === 'bourse' ? 10 : 12),
+    0,
+  );
+  const totalAnnuelTexte = String(Math.round(totalAnnuelMax / 10) * 10).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+
   // Intro centrée sur la vedette
   const firstName = profile.firstName
     ? profile.firstName.charAt(0).toUpperCase() + profile.firstName.slice(1)
@@ -146,6 +153,15 @@ export default function AidesScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+
+      {/* ── Niveau 0 : le total, en gros ── */}
+      {totalAnnuelMax > 0 && (
+        <View style={styles.totalCard}>
+          <Text style={styles.totalCardLabel}>Ce que tu pourrais toucher</Text>
+          <Text style={styles.totalCardAmount}>jusqu'à {totalAnnuelTexte} € par an</Text>
+          <Text style={styles.totalCardNote}>Estimation selon tes réponses. Le montant exact se vérifie sur les sites officiels.</Text>
+        </View>
+      )}
 
       {/* ── Niveau 1 : Une seule promesse ── */}
       <View style={styles.intro}>
@@ -536,6 +552,15 @@ const styles = StyleSheet.create({
   chatCtaText: { fontSize: 14, fontWeight: '600', color: colors.text, flex: 1 },
   chatCtaArrow: { fontSize: 16, color: colors.primaryLight, fontWeight: '700', marginLeft: 8 },
 
+  totalCard: {
+    backgroundColor: colors.primaryDark,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  totalCardLabel: { fontSize: 14, color: '#E9DDFF', fontWeight: '600', marginBottom: 4 },
+  totalCardAmount: { fontSize: 30, color: colors.white, fontWeight: '800' },
+  totalCardNote: { fontSize: 13, color: '#E9DDFF', marginTop: 6, lineHeight: 18 },
   // Bandeau total secondaires
   totalBanner: {
     flexDirection: 'row', alignItems: 'center',

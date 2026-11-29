@@ -43,7 +43,7 @@ export default function WelcomeScreen({ navigation }: Props) {
           <Text style={styles.logo}>💸</Text>
           <Text style={styles.appName}>KichtApp</Text>
           <Text style={styles.tagline}>
-            Ne passe plus à côté{'\n'}de ton argent
+            Tu pars de chez tes parents ?{'\n'}Voilà tout ce que tu dois faire, dans l'ordre.
           </Text>
           <Text style={styles.social}>
             Gratuit · 2 minutes · Sans inscription

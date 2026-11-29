@@ -8,7 +8,7 @@ import BadgeToast from '../components/BadgeToast';
 
 import HomeScreen from '../screens/HomeScreen';
 import AidesScreen from '../screens/AidesScreen';
-import BudgetScreen from '../screens/BudgetScreen';
+import ChecklistScreen from '../screens/ChecklistScreen';
 import ChatScreen from '../screens/ChatScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -16,8 +16,8 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const TABS = [
   { name: 'Home' as const,   label: 'Accueil',    icon: '🏠' },
   { name: 'Aides' as const,  label: 'Mes aides',  icon: '🎯' },
-  { name: 'Budget' as const, label: 'Mon mois',   icon: '💰' },
-  { name: 'Chat' as const,   label: 'Aide',       icon: '💬' },
+  { name: 'MonParcours' as const, label: 'Mon parcours', icon: '🧭' },
+  { name: 'Chat' as const,   label: 'Le Parrain', icon: '💬' },
 ];
 
 export default function TabNavigator() {
@@ -88,9 +88,9 @@ export default function TabNavigator() {
           options={{ title: 'Mes aides' }}
         />
         <Tab.Screen
-          name="Budget"
-          component={BudgetScreen}
-          options={{ title: 'Mon mois' }}
+          name="MonParcours"
+          component={ChecklistScreen}
+          options={{ title: 'Mon parcours' }}
         />
         <Tab.Screen
           name="Chat"

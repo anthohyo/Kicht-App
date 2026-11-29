@@ -222,6 +222,7 @@ export type RootStackParamList = {
   SimulateurEpargne: undefined;
   MesDocuments: undefined;
   Agenda: undefined;
+  Budget: undefined;
   Profile: undefined;
   Confidentialite: undefined;
   MentionsLegales: undefined;
@@ -231,6 +232,6 @@ export type RootStackParamList = {
 export type TabParamList = {
   Home: undefined;
   Aides: undefined;
-  Budget: undefined;
+  MonParcours: undefined;
   Chat: undefined;
 };

@@ -80,7 +80,7 @@ export default function HomeScreen() {
         emoji: '💰',
         title: 'Première priorité : vois clair sur ton mois',
         sub: 'Ajoute tes dépenses principales pour connaître ton vrai reste à vivre.',
-        onPress: () => navigation.navigate('Main' as any, { screen: 'Budget' } as any),
+        onPress: () => navigation.navigate('Budget'),
       };
     }
 
@@ -223,7 +223,7 @@ export default function HomeScreen() {
           <TouchableOpacity role="button"
             onPress={async () => {
               await AsyncStorage.setItem('@kichtapp_open_budget_form', '1');
-              navigation.navigate('Main' as any, { screen: 'Budget' } as any);
+              navigation.navigate('Budget');
             }}
             style={styles.addExpenseBtn}
             activeOpacity={0.7}

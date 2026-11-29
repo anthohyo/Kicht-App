@@ -18,7 +18,7 @@ const SECTIONS: { title: string; features: Feature[] }[] = [
   {
     title: '💰 Finances',
     features: [
-      { key: 'Aides',            emoji: '🎯', title: 'Simulateur d\'aides',   desc: 'APL, bourse, prime d\'activité, Visale…', badge: '⭐ Star' },
+      { key: 'Budget',           emoji: '💰', title: 'Mon mois',              desc: 'Tes dépenses et ton reste à vivre' },
       { key: 'SimulateurEpargne',emoji: '📈', title: 'Simulateur d\'épargne', desc: 'Combien tu auras dans 10 ans ?' },
     ],
   },

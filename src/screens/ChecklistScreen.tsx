@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
-import { ChecklistItem } from '../types';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ChecklistItem, RootStackParamList } from '../types';
 import { getChecklistItems } from '../data/checklistItems';
 import { saveChecklist, loadChecklist, loadProfile } from '../utils/storage';
 import ChecklistItemRow from '../components/ChecklistItemRow';
 import { colors, radius, spacing } from '../theme';
 
 export default function ChecklistScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [items, setItems] = useState<ChecklistItem[]>([]);
 
   useEffect(() => {
@@ -42,7 +45,8 @@ export default function ChecklistScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>Mon premier appart</Text>
+            <Text style={styles.headerTitle}>Mon départ, étape par étape</Text>
+            <Text style={styles.headerSub}>Tout ce que tu dois faire, dans l'ordre. Coche au fur et à mesure.</Text>
             <Text style={styles.headerSub}>
               {doneCount} / {items.length} étapes complétées
             </Text>
@@ -54,6 +58,9 @@ export default function ChecklistScreen() {
                 ]}
               />
             </View>
+            <TouchableOpacity role="button" style={styles.lien} onPress={() => navigation.navigate('Agenda')} activeOpacity={0.8}>
+              <Text style={styles.lienText}>📅 Mes échéances et dates limites →</Text>
+            </TouchableOpacity>
           </View>
         }
       />
@@ -90,6 +97,17 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     marginBottom: spacing.sm,
   },
+  lien: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginTop: spacing.sm,
+  },
+  lienText: { fontSize: 15, fontWeight: '600', color: colors.primaryLight },
   progressFill: {
     height: '100%',
     backgroundColor: colors.success,

@@ -12,6 +12,7 @@ import TabNavigator from './TabNavigator';
 import ProfileScreen from '../screens/ProfileScreen';
 import ConfidentialiteScreen from '../screens/ConfidentialiteScreen';
 import MentionsLegalesScreen from '../screens/MentionsLegalesScreen';
+import BudgetScreen from '../screens/BudgetScreen';
 import ExplorerScreen from '../screens/ExplorerScreen';
 import QuizScreen from '../screens/QuizScreen';
 import ChecklistScreen from '../screens/ChecklistScreen';
@@ -81,6 +82,7 @@ export default function RootNavigator() {
         <Stack.Screen name="Badges" component={BadgesScreen} options={{ title: 'Mes badges' }} />
         <Stack.Screen name="SimulateurEpargne" component={SimulateurEpargneScreen} options={{ title: 'Simulateur d\'épargne' }} />
         <Stack.Screen name="MesDocuments" component={MesDocumentsScreen} options={{ title: 'Mes documents clés' }} />
+        <Stack.Screen name="Budget" component={BudgetScreen} options={{ title: 'Mon mois' }} />
         <Stack.Screen name="Agenda" component={AgendaScreen} options={{ title: 'Mon agenda' }} />
         <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Mon profil' }} />
         <Stack.Screen name="Confidentialite" component={ConfidentialiteScreen} options={{ title: 'Confidentialité' }} />
