@@ -323,3 +323,12 @@ test('pas de prime d\'activité avant 18 ans', () => {
     .find((a) => a.id === 'prime-activite');
   assert.equal(mineur.eligible, 'non');
 });
+
+test('la bourse n\'est jamais affichée « éligible » : elle dépend des revenus des parents', () => {
+  for (const schoolType of [undefined, 'public', 'prive_reconnu']) {
+    const bourse = simulerAides({ ...base, status: 'etudiant', schoolType, monthlySalary: 0, expenses: depenses(450), housingType: 'seul' }).find((a) => a.id === 'bourse');
+    assert.equal(bourse.eligible, 'peut-etre', String(schoolType));
+  }
+  const privee = simulerAides({ ...base, status: 'etudiant', schoolType: 'prive_non_reconnu', monthlySalary: 0, expenses: depenses(450), housingType: 'seul' }).find((a) => a.id === 'bourse');
+  assert.equal(privee.eligible, 'non');
+});

@@ -251,7 +251,7 @@ export default function OnboardingScreen({ navigation }: Props) {
                 {([
                   { value: 'public' as SchoolType, label: '🏛️ Université / IUT / BTS public', hint: 'Bourse CROUS accessible' },
                   { value: 'prive_reconnu' as SchoolType, label: '🏢 Grande école / école privée reconnue', hint: 'Vérifier avec ton école' },
-                  { value: 'prive_non_reconnu' as SchoolType, label: '🏫 École privée non conventionnée', hint: 'EFAP, ESG, ISCOM…' },
+                  { value: 'prive_non_reconnu' as SchoolType, label: '🏫 École privée non conventionnée', hint: 'Vérifie avec ton école si elle est conventionnée CROUS' },
                 ] as { value: SchoolType; label: string; hint: string }[]).map((opt) => (
                   <TouchableOpacity role="radio" aria-checked={schoolType === opt.value}
                     key={opt.value}
@@ -366,18 +366,18 @@ export default function OnboardingScreen({ navigation }: Props) {
               autoFocus
             />
             <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: spacing.sm, lineHeight: 19 }}>
-              💡 Inclus tout : bourse CROUS, salaire, job étudiant, aide de tes parents, APL si tu la touches déjà.
+              💡 Compte ce qui rentre chaque mois : bourse, salaire, job, aide de tes parents. Ne compte pas l'APL : on l'estime à part.
             </Text>
 
             {/* Exemple contextualisé */}
             <View style={styles.exampleCard}>
               <Text style={styles.exampleTitle}>
-                {status === 'etudiant' ? '🎓 Étudiant·e moyen·ne en France' :
+                {status === 'etudiant' ? '🎓 Pas sûr·e du montant ?' :
                  status === 'apprenti' ? '🔧 Alternant·e au SMIC' :
                  '💼 Premier emploi'}
               </Text>
               <Text style={styles.exampleText}>
-                {status === 'etudiant' ? 'Bourse CROUS + job étudiant ≈ 600–800 €/mois. APL possible en plus.' :
+                {status === 'etudiant' ? 'Une estimation suffit. Si tu n\'as encore aucun revenu, mets 0 : tu pourras le changer dans ton profil.' :
                  status === 'apprenti' ? 'Salaire net ≈ 800–1 200 €/mois selon ton niveau. Prime d\'activité peut s\'y ajouter.' :
                  'SMIC net ≈ 1 400 €/mois. Prime d\'activité si tu es sous 1 800 €.'}
               </Text>

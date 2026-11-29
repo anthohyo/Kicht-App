@@ -236,7 +236,7 @@ export const guides: Guide[] = [
     steps: [
       {
         title: '1. Fonds d\'aide interne à ton école',
-        content: 'Beaucoup d\'écoles privées ont un fonds d\'aide sociale interne, souvent méconnu. Contacte ton service de scolarité ou le bureau des étudiants. Certaines écoles (EFAP, ESG, ISEG…) ont des bourses sur critères sociaux ou mérite. Demande explicitement : "Y a-t-il un fonds d\'aide pour les étudiants en difficulté ?"',
+        content: 'Beaucoup d\'écoles privées ont un fonds d\'aide sociale interne, souvent méconnu. Contacte ton service de scolarité ou le bureau des étudiants. Certaines écoles ont leurs propres bourses, sur critères sociaux ou au mérite. Demande explicitement : "Y a-t-il un fonds d\'aide pour les étudiants en difficulté ?"',
       },
       {
         title: '2. Bourses régionales',

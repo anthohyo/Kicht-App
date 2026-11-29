@@ -242,13 +242,13 @@ export function simulerAides(profile: UserProfile): AideResult[] {
 
   // --- Bourse CROUS ---
   // L'éligibilité dépend du type d'établissement, pas seulement du statut étudiant.
-  // Les écoles privées non conventionnées (EFAP, ESG, ISCOM…) ne donnent pas accès à la bourse.
+  // Les écoles privées non conventionnées ne donnent pas accès à la bourse.
+  // Ailleurs, on ne peut jamais dire « éligible » : le droit dépend des revenus
+  // des PARENTS, que l'app ne demande pas. Donc « à vérifier », jamais « oui ».
   if (profile.status === 'etudiant') {
-    const school = profile.schoolType ?? 'public'; // anciens profils → hypothèse favorable
-    const bourseEligible =
-      school === 'public' ? 'oui' :
-      school === 'prive_reconnu' ? 'peut-etre' :
-      'non'; // prive_non_reconnu
+    const school = profile.schoolType ?? 'inconnu';
+    const bourseEligible: AideResult['eligible'] =
+      school === 'prive_non_reconnu' ? 'non' : 'peut-etre';
 
     const parentsNote = profile.housingType === 'parents'
       ? ' Les revenus de tes parents sont pris en compte pour le calcul — ce n\'est pas parce que tu vis chez eux que tu n\'y as pas droit.'
