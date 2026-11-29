@@ -15,6 +15,7 @@
     "src/data/primeActivite.ts",
     "src/data/aidesData.ts",
     "src/data/lecons.ts",
+    "src/data/budgetEtat.ts",
     "src/data/aidesLocales.ts",
     "src/data/agendaDefaults.ts",
     "src/utils/rappels.ts",

@@ -359,3 +359,35 @@ test('série de leçons comptée en semaines, sans punir un jour raté', () => {
   assert.equal(prochaineLecon({}).id, LECONS[0].id);
   assert.equal(prochaineLecon({ [LECONS[0].id]: 'x' }).id, LECONS[1].id);
 });
+
+test('la bonne leçon au bon moment', () => {
+  const { leconDuMoment, LECONS } = require('../.test-build/src/data/lecons.js');
+  const rien = { budgetDansLeRouge: false, demarchesFaites: [] };
+  assert.equal(leconDuMoment({}, rien).lecon.id, LECONS[0].id);
+  assert.equal(leconDuMoment({}, rien).raison, null);
+  // Budget dans le rouge → leçon découvert, avec la raison.
+  const rouge = leconDuMoment({}, { budgetDansLeRouge: true, demarchesFaites: [] });
+  assert.equal(rouge.lecon.id, 'decouvert');
+  assert.match(rouge.raison, /rouge/);
+  // Déjà faite → on passe à la suite.
+  assert.notEqual(leconDuMoment({ decouvert: 'x' }, { budgetDansLeRouge: true, demarchesFaites: [] }).lecon.id, 'decouvert');
+  // Budget rempli → épargne de précaution.
+  assert.equal(leconDuMoment({ comptes: 'x' }, { budgetDansLeRouge: false, demarchesFaites: ['budget'] }).lecon.id, 'precaution');
+});
+
+test('le total des aides se décompose en probable / à vérifier', () => {
+  const { simulerAides, totalAnnuelMax, decomposerTotal } = require('../.test-build/src/data/aidesData.js');
+  const profil = {
+    age: 19, onboardingComplete: true, primaryGoal: 'aides', claimedAids: [],
+    status: 'etudiant', schoolType: 'public', monthlySalary: 600, housingType: 'seul',
+    expenses: { loyer: 500, abonnements: 0, electricite: 0, courses: 0, transport: 0, sorties: 0 },
+  };
+  const aides = simulerAides(profil);
+  const d = decomposerTotal(aides);
+  assert.equal(d.probable + d.aVerifier, totalAnnuelMax(aides), 'les deux parts doivent faire le total affiché');
+  assert.ok(d.principale && d.principale.max > 0, 'l\'aide principale est nommée');
+  // Bourse « à vérifier » → lien vers le simulateur officiel du CROUS.
+  const bourse = aides.find((a) => a.id === 'bourse');
+  assert.equal(bourse.eligible, 'peut-etre');
+  assert.match(bourse.lien, /simulateur\.lescrous\.fr/);
+});

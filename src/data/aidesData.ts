@@ -290,14 +290,17 @@ export function simulerAides(profile: UserProfile): AideResult[] {
             'Vérifie l\'éligibilité à la CSS (mutuelle gratuite) et au FAJ',
           ]
         : [
+            'D\'abord, simule ta bourse sur le simulateur officiel du CROUS (2 minutes) : il te faut le revenu brut global de tes parents (sur leur avis d\'impôt) et le nombre d\'enfants à charge. Tu sauras si tu y as droit et à quel échelon.',
             'Va sur messervices.etudiant.gouv.fr',
             'Crée ton compte (ou connecte-toi)',
             'Remplis le DSE (Dossier Social Étudiant)',
             'Période : entre janvier et mai',
             'Prépare : avis d\'imposition des parents, relevé de notes',
           ],
-      lien: 'https://www.messervices.etudiant.gouv.fr',
-      lienLabel: bourseEligible === 'non' ? 'En savoir plus' : 'Faire mon DSE',
+      // Tant qu'on ne connaît pas les revenus des parents, la vraie réponse est
+      // le simulateur officiel : c'est lui qui dit « oui / non / quel échelon ».
+      lien: bourseEligible === 'peut-etre' ? 'https://simulateur.lescrous.fr' : 'https://www.messervices.etudiant.gouv.fr',
+      lienLabel: bourseEligible === 'non' ? 'En savoir plus' : bourseEligible === 'peut-etre' ? 'Simuler ma bourse (site officiel)' : 'Faire mon DSE',
     });
   } else {
     aides.push({
@@ -766,6 +769,35 @@ export function totalAnnuelMax(aides: AideResult[], dejaObtenues: string[] = [])
   return aides
     .filter((a) => a.eligible !== 'non' && !dejaObtenues.includes(a.id))
     .reduce((sum, a) => sum + (a.montantMensuelMax ?? 0) * (a.id === 'bourse' ? 10 : 12), 0);
+}
+
+/**
+ * Ce qui compose le total affiché sur l'Accueil. Un « 9 300 € » nu paraît trop
+ * beau pour être vrai (retour des tests) : on montre la part probable, la part
+ * à vérifier et l'aide qui pèse le plus, pour que le chiffre se justifie seul.
+ */
+export interface DecompositionTotal {
+  probable: number;   // aides « oui », en €/an (borne haute)
+  aVerifier: number;  // aides « peut-être », en €/an (borne haute)
+  principale: { nom: string; min: number; max: number } | null; // en €/mois
+}
+
+export function decomposerTotal(aides: AideResult[], dejaObtenues: string[] = []): DecompositionTotal {
+  const retenues = aides.filter((a) => a.eligible !== 'non' && !dejaObtenues.includes(a.id) && (a.montantMensuelMax ?? 0) > 0);
+  const annuel = (a: AideResult) => (a.montantMensuelMax ?? 0) * (a.id === 'bourse' ? 10 : 12);
+  let principale: DecompositionTotal['principale'] = null;
+  let meilleur = 0;
+  for (const a of retenues) {
+    if (annuel(a) > meilleur) {
+      meilleur = annuel(a);
+      principale = { nom: a.name, min: a.montantMensuelMin ?? a.montantMensuelMax ?? 0, max: a.montantMensuelMax ?? 0 };
+    }
+  }
+  return {
+    probable: retenues.filter((a) => a.eligible === 'oui').reduce((s, a) => s + annuel(a), 0),
+    aVerifier: retenues.filter((a) => a.eligible === 'peut-etre').reduce((s, a) => s + annuel(a), 0),
+    principale,
+  };
 }
 
 /** 9900 → « 9 900 » (espace fine insécable, comme en français). */

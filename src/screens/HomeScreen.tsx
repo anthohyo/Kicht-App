@@ -4,21 +4,25 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, UserProfile, Transaction, ChecklistItem } from '../types';
-import { loadProfile, loadTransactions, loadChecklist, saveChecklist } from '../utils/storage';
+import { loadProfile, loadTransactions, loadChecklist, saveChecklist, loadLeconsFaites } from '../utils/storage';
+import { etatBudget } from '../data/budgetEtat';
+import { leconDuMoment, LeconsFaites } from '../data/lecons';
 import { getChecklistItems } from '../data/checklistItems';
 import { colors, radius, spacing } from '../theme';
 import { Ionicons } from '@expo/vector-icons';
-import { simulerAides, totalAnnuelMax, formatEuros } from '../data/aidesData';
+import { simulerAides, totalAnnuelMax, formatEuros, decomposerTotal } from '../data/aidesData';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
+  const [leconsFaites, setLeconsFaites] = useState<LeconsFaites>({});
 
   useFocusEffect(
     React.useCallback(() => {
-      Promise.all([loadProfile(), loadTransactions(), loadChecklist()]).then(([p, txs, cl]) => {
+      Promise.all([loadProfile(), loadTransactions(), loadChecklist(), loadLeconsFaites()]).then(([p, txs, cl, lf]) => {
+        setLeconsFaites(lf);
         setProfile(p);
         setTransactions(txs);
         // Premier lancement : seed selon le moment de vie (emménagement à venir ou déjà installé)
@@ -35,11 +39,10 @@ export default function HomeScreen() {
 
   // ── Calculs ──
   const now = new Date();
-  const income = transactions.filter((t) => t.type === 'Revenu').reduce((s, t) => s + t.amount, 0);
-  const totalExpenses = transactions.filter((t) => t.type === 'Dépense').reduce((s, t) => s + t.amount, 0);
-  const displayIncome = transactions.length > 0 ? income : (profile?.monthlySalary ?? 0);
-  const displayExpenses = transactions.length > 0 ? totalExpenses : (profile ? Object.values(profile.expenses).reduce((a, b) => a + b, 0) : 0);
-  const reste = displayIncome - displayExpenses;
+  // Même calcul que l'onglet Apprendre (leçon « découvert » si le mois est dans le rouge).
+  const budget = etatBudget(profile, transactions);
+  const displayIncome = budget.revenus;
+  const reste = budget.reste;
   /**
    * Sans aucun revenu saisi, "reste à vivre" n'a pas de sens : un lycéen qui vient
    * d'avoir son bac n'est pas en difficulté financière, il n'a simplement rien rempli.
@@ -48,9 +51,9 @@ export default function HomeScreen() {
   // Le critère est l'absence de REVENU, pas l'absence de transactions : l'app
   // pré-remplit elle-même des dépenses depuis l'onboarding, et sans revenu en
   // face le « reste à vivre » n'est que l'opposé des dépenses — un faux découvert.
-  const budgetNonRenseigne = displayIncome === 0;
-  const isSerré = !budgetNonRenseigne && reste >= 0 && reste < 100;
-  const isDépassé = !budgetNonRenseigne && reste < 0;
+  const budgetNonRenseigne = budget.nonRenseigne;
+  const isSerré = budget.serre;
+  const isDépassé = budget.depasse;
 
   // ── Priorité n°1 — une seule action, la plus utile ──
   type Action = { emoji: string; title: string; sub: string; onPress: () => void; defaut?: boolean };
@@ -158,7 +161,15 @@ export default function HomeScreen() {
   };
 
   // Le grand chiffre de l'Accueil : même calcul que l'écran Mes aides.
-  const totalAides = profile ? totalAnnuelMax(simulerAides(profile), profile.claimedAids ?? []) : 0;
+  const aidesSimulees = profile ? simulerAides(profile) : [];
+  const totalAides = profile ? totalAnnuelMax(aidesSimulees, profile.claimedAids ?? []) : 0;
+  const detailAides = decomposerTotal(aidesSimulees, profile?.claimedAids ?? []);
+
+  // La leçon à proposer maintenant (budget dans le rouge, démarche cochée…).
+  const leconProposee = leconDuMoment(leconsFaites, {
+    budgetDansLeRouge: isDépassé,
+    demarchesFaites: checklist.filter((c) => c.checked).map((c) => c.id),
+  });
 
   const firstName = profile?.firstName
     ? profile.firstName.charAt(0).toUpperCase() + profile.firstName.slice(1)
@@ -190,11 +201,34 @@ export default function HomeScreen() {
             style={styles.hero}
             onPress={() => navigation.navigate('Main' as any, { screen: 'Aides' } as any)}
             activeOpacity={0.9}
-            aria-label={`Jusqu'à ${formatEuros(totalAides)} euros par an d'aides possibles. Voir mes aides`}
+            aria-label={`Jusqu'à ${formatEuros(totalAides)} euros par an d'aides possibles, dont ${formatEuros(detailAides.probable)} euros probables et ${formatEuros(detailAides.aVerifier)} euros à vérifier. Voir mes aides`}
           >
             <Text style={styles.heroLabel}>Aides que tu pourrais toucher</Text>
             <Text style={styles.heroAmount} maxFontSizeMultiplier={1.4} adjustsFontSizeToFit numberOfLines={1}>{formatEuros(totalAides)} €</Text>
             <Text style={styles.heroSub}>par an, au maximum · estimation</Text>
+            {/* De quoi est fait ce chiffre : sinon il paraît trop beau pour être vrai. */}
+            <View style={styles.heroDetail}>
+              {detailAides.probable > 0 && (
+                <View style={styles.heroPuce}>
+                  <View style={[styles.heroPoint, { backgroundColor: '#6EE7B7' }]} />
+                  <Text style={styles.heroPuceTexte}>{formatEuros(detailAides.probable)} € probables</Text>
+                </View>
+              )}
+              {detailAides.aVerifier > 0 && (
+                <View style={styles.heroPuce}>
+                  <View style={[styles.heroPoint, { backgroundColor: '#FCD34D' }]} />
+                  <Text style={styles.heroPuceTexte}>{formatEuros(detailAides.aVerifier)} € à vérifier</Text>
+                </View>
+              )}
+            </View>
+            {detailAides.principale && (
+              <Text style={styles.heroPrincipale}>
+                La plus grosse : {detailAides.principale.nom},{' '}
+                {detailAides.principale.min === detailAides.principale.max
+                  ? `${detailAides.principale.max} €/mois`
+                  : `${detailAides.principale.min} à ${detailAides.principale.max} €/mois`}
+              </Text>
+            )}
             <View style={styles.heroBtn}>
               <Text style={styles.heroBtnText}>Voir mes aides</Text>
               <Ionicons name="arrow-forward" size={16} color={colors.primaryDark} />
@@ -285,8 +319,15 @@ export default function HomeScreen() {
               icon: 'school-outline' as const,
               teinte: '#FBBF24',
               titre: 'Apprendre l\'argent',
-              detail: 'Livret A, découvert, crédit… en 2 min',
-              onPress: () => navigation.navigate('Main' as any, { screen: 'Apprendre' } as any),
+              // La bonne leçon au bon moment : on dit pourquoi celle-là, maintenant.
+              detail: leconProposee?.raison
+                ? `${leconProposee.raison} : « ${leconProposee.lecon.titre} », 2 min`
+                : leconProposee
+                  ? `Prochaine leçon : ${leconProposee.lecon.titre}`
+                  : 'Toutes les leçons sont faites, bravo',
+              onPress: () => (leconProposee?.raison
+                ? navigation.navigate('Lecon', { leconId: leconProposee.lecon.id })
+                : navigation.navigate('Main' as any, { screen: 'Apprendre' } as any)),
             },
             {
               icon: 'chatbubbles-outline' as const,
@@ -340,6 +381,14 @@ const styles = StyleSheet.create({
   heroLabel: { fontSize: 14, fontWeight: '600', color: '#EDE4FF' },
   heroAmount: { fontSize: 48, fontWeight: '800', color: colors.white, letterSpacing: -1, marginTop: 4 },
   heroSub: { fontSize: 13, color: '#EDE4FF', marginTop: 2 },
+  heroDetail: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 },
+  heroPuce: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.22)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5,
+  },
+  heroPoint: { width: 8, height: 8, borderRadius: 4 },
+  heroPuceTexte: { fontSize: 13, fontWeight: '700', color: colors.white },
+  heroPrincipale: { fontSize: 13, color: '#EDE4FF', marginTop: 8, textAlign: 'center' },
   heroBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
     backgroundColor: colors.white, borderRadius: 999,

@@ -5,9 +5,10 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../types';
 import { colors, spacing } from '../theme';
-import { loadLeconsFaites } from '../utils/storage';
+import { loadLeconsFaites, loadProfile, loadTransactions, loadChecklist } from '../utils/storage';
+import { etatBudget } from '../data/budgetEtat';
 import {
-  LECONS, LeconsFaites, MENTION_LECONS, prochaineLecon, serieSemaines,
+  LECONS, LeconsFaites, MENTION_LECONS, leconDuMoment, serieSemaines,
 } from '../data/lecons';
 
 // L'onglet « Apprendre » : la 3e étape du départ, « fais-le grandir ».
@@ -17,16 +18,25 @@ import {
 export default function ApprendreScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [faites, setFaites] = useState<LeconsFaites>({});
+  const [contexte, setContexte] = useState({ budgetDansLeRouge: false, demarchesFaites: [] as string[] });
 
   useFocusEffect(
     useCallback(() => {
-      loadLeconsFaites().then(setFaites);
+      Promise.all([loadLeconsFaites(), loadProfile(), loadTransactions(), loadChecklist()])
+        .then(([lf, p, txs, cl]) => {
+          setFaites(lf);
+          setContexte({
+            budgetDansLeRouge: etatBudget(p, txs).depasse,
+            demarchesFaites: (cl ?? []).filter((c) => c.checked).map((c) => c.id),
+          });
+        });
     }, []),
   );
 
   const nbFaites = LECONS.filter((l) => faites[l.id]).length;
   const serie = serieSemaines(faites);
-  const prochaine = prochaineLecon(faites);
+  const duMoment = leconDuMoment(faites, contexte);
+  const prochaine = duMoment?.lecon ?? null;
   const ouvrir = (id: string) => navigation.navigate('Lecon', { leconId: id });
 
   return (
@@ -61,7 +71,9 @@ export default function ApprendreScreen() {
       {/* La prochaine leçon, en grand : une seule chose à faire */}
       {prochaine ? (
         <View style={styles.prochaine}>
-          <Text style={styles.etiquette}>PROCHAINE LEÇON · {prochaine.minutes} MIN</Text>
+          <Text style={styles.etiquette}>
+            {duMoment?.raison ? `${duMoment.raison.toUpperCase()} · ${prochaine.minutes} MIN` : `PROCHAINE LEÇON · ${prochaine.minutes} MIN`}
+          </Text>
           <Text style={styles.prochaineTitre}>{prochaine.titre}</Text>
           <Text style={styles.prochaineAccroche}>{prochaine.accroche}</Text>
           <TouchableOpacity

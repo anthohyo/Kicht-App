@@ -12,6 +12,8 @@
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    // Les onglets ont leur propre adresse (/Main/Apprendre…) : sans ce réglage,
+    // recharger la page sur un onglet affichait une erreur 404.
+    "not_found_handling": "single-page-application"
   }
 }

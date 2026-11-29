@@ -396,3 +396,46 @@ export function serieSemaines(faites: LeconsFaites, maintenant: Date = new Date(
 export function prochaineLecon(faites: LeconsFaites): Lecon | null {
   return LECONS.find((l) => !faites[l.id]) ?? null;
 }
+
+// --- La bonne leçon au bon moment ----------------------------------------
+// Retour des tests : une série hebdo fait « scolaire », mais on ouvre volontiers
+// la leçon sur les agios le jour où on est à découvert. On relie donc les
+// leçons à ce qui se passe dans l'app.
+
+/** Démarche de la checklist cochée → leçon qui prolonge le geste. */
+export const LECON_PAR_DEMARCHE: Record<string, string> = {
+  banque: 'comptes',
+  budget: 'precaution',
+  'fiche-paie': 'livret-a',
+};
+
+const RAISON_PAR_DEMARCHE: Record<string, string> = {
+  banque: 'Tu as ouvert ton compte',
+  budget: 'Tu as fait ton budget',
+  'fiche-paie': 'Tu touches un salaire',
+};
+
+export interface LeconDuMoment {
+  lecon: Lecon;
+  raison: string | null; // null = simplement la suivante du parcours
+}
+
+export function leconDuMoment(
+  faites: LeconsFaites,
+  contexte: { budgetDansLeRouge: boolean; demarchesFaites: string[] },
+): LeconDuMoment | null {
+  const parId = (id: string) => LECONS.find((l) => l.id === id);
+  if (contexte.budgetDansLeRouge && !faites.decouvert) {
+    const l = parId('decouvert');
+    if (l) return { lecon: l, raison: 'Ton mois est dans le rouge' };
+  }
+  for (const demarche of Object.keys(LECON_PAR_DEMARCHE)) {
+    const id = LECON_PAR_DEMARCHE[demarche];
+    if (contexte.demarchesFaites.includes(demarche) && !faites[id]) {
+      const l = parId(id);
+      if (l) return { lecon: l, raison: RAISON_PAR_DEMARCHE[demarche] };
+    }
+  }
+  const suivante = prochaineLecon(faites);
+  return suivante ? { lecon: suivante, raison: null } : null;
+}
