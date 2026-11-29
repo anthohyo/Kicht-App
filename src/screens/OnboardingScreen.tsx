@@ -10,7 +10,8 @@ import {
   Platform,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList, UserProfile, UserStatus, SchoolType, HousingType, PrimaryGoal } from '../types';
+import { Ionicons } from '@expo/vector-icons';
+import { RootStackParamList, UserProfile, UserStatus, SchoolType, HousingType } from '../types';
 import { saveProfile } from '../utils/storage';
 import { colors, radius, spacing } from '../theme';
 import { detectGeo, Commune } from '../data/geoFrance';
@@ -18,22 +19,22 @@ import { detectGeo, Commune } from '../data/geoFrance';
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
 const STATUS_OPTIONS: { value: UserStatus; label: string }[] = [
-  { value: 'etudiant', label: '🎓 Étudiant·e' },
-  { value: 'apprenti', label: '🔧 Alternant·e / Apprenti·e' },
-  { value: 'salarie', label: '💼 Salarié·e' },
-  { value: 'auto_entrepreneur', label: '🚀 Auto-entrepreneur·e' },
-  { value: 'service_civique', label: '🤝 Service civique' },
-  { value: 'recherche_emploi', label: '🔍 En recherche d\'emploi' },
-  { value: 'autre', label: '🌀 Autre' },
+  { value: 'etudiant', label: 'Étudiant·e' },
+  { value: 'apprenti', label: 'Alternant·e / Apprenti·e' },
+  { value: 'salarie', label: 'Salarié·e' },
+  { value: 'auto_entrepreneur', label: 'Auto-entrepreneur·e' },
+  { value: 'service_civique', label: 'Service civique' },
+  { value: 'recherche_emploi', label: 'En recherche d\'emploi' },
+  { value: 'autre', label: 'Autre' },
 ];
 
 const HOUSING_OPTIONS: { value: HousingType; label: string; hint: string }[] = [
-  { value: 'futur',   label: '📦 Je vais emménager bientôt', hint: 'Des choses sont à faire AVANT de signer' },
-  { value: 'seul',    label: '🏠 Seul·e en appartement', hint: 'APL possible, loyer complet' },
-  { value: 'coloc',   label: '🏘️ En colocation',         hint: 'APL sur ta part du loyer' },
-  { value: 'crous',   label: '🏫 Résidence CROUS',        hint: 'Loyer réduit, APL spécifique' },
-  { value: 'parents', label: '👨‍👩‍👧 Chez mes parents',     hint: 'Pas d\'APL, bourse quand même possible' },
-  { value: 'foyer',   label: '🏢 Foyer / hébergement social', hint: 'Aides d\'urgence prioritaires' },
+  { value: 'futur',   label: 'Je vais emménager bientôt', hint: 'Des choses sont à faire AVANT de signer' },
+  { value: 'seul',    label: 'Seul·e en appartement', hint: 'APL possible, loyer complet' },
+  { value: 'coloc',   label: 'En colocation',         hint: 'APL sur ta part du loyer' },
+  { value: 'crous',   label: 'Résidence CROUS',        hint: 'Loyer réduit, APL spécifique' },
+  { value: 'parents', label: 'Chez mes parents',     hint: 'Pas d\'APL, bourse quand même possible' },
+  { value: 'foyer',   label: 'Foyer / hébergement social', hint: 'Aides d\'urgence prioritaires' },
 ];
 
 export default function OnboardingScreen({ navigation }: Props) {
@@ -65,10 +66,10 @@ export default function OnboardingScreen({ navigation }: Props) {
   // Étape 2 — revenus
   const [salary, setSalary] = useState('');
 
-  // Étape 3 — intention principale
-  const [primaryGoal, setPrimaryGoal] = useState<PrimaryGoal>('aides');
-
-  const totalSteps = 4;
+  // La question « qu'est-ce qui t'aiderait le plus ? » a été retirée : elle
+  // rallongeait l'entrée sans rien changer d'utile, puisque l'Accueil affiche
+  // désormais le total des aides et la prochaine étape pour tout le monde.
+  const totalSteps = 3;
 
   const handleVilleChange = (text: string) => {
     setVilleInput(text);
@@ -92,7 +93,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       },
       onboardingComplete: true,
       housingType,
-      primaryGoal,
+      primaryGoal: 'aides',
       ...(status === 'etudiant' ? { schoolType } : {}),
       ...(detectedGeo ? {
         ville: detectedGeo.ville,
@@ -106,9 +107,9 @@ export default function OnboardingScreen({ navigation }: Props) {
       } : {}),
     };
     await saveProfile(profile);
-    // Atterrissage adapté à l'intention : "gérer mon mois" → Budget, sinon → Mes aides
-    // Le budget n'est plus un onglet : l'Accueil le propose en priorité.
-    const landingIndex = primaryGoal === 'budget' ? 0 : 1;
+    // On atterrit sur l'Accueil : c'est lui qui montre le total des aides en grand,
+    // puis la première démarche à cocher. La récompense arrive tout de suite.
+    const landingIndex = 0;
     navigation.reset({
       index: 0,
       routes: [{
@@ -148,7 +149,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       case 0:
         return (
           <View style={styles.stepContent}>
-            <Text style={styles.emoji} aria-hidden>👋</Text>
+            <View style={styles.iconeEtape} aria-hidden><Ionicons name="person-outline" size={26} color={colors.primaryLight} /></View>
             <Text style={styles.stepTitle}>Comment tu t'appelles ?</Text>
             <Text style={styles.stepDesc}>
               Ton prénom et ton âge, c'est tout ce qu'on demande. L'âge sert à savoir quelles
@@ -191,6 +192,33 @@ export default function OnboardingScreen({ navigation }: Props) {
                 </Text>
               </TouchableOpacity>
             ))}
+            {/* École — uniquement pour les étudiants */}
+            {status === 'etudiant' && (
+              <View style={{ marginTop: spacing.md }}>
+                <Text style={styles.label}>Ton type d'établissement</Text>
+                <Text style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8 }}>
+                  Détermine si tu as accès à la bourse CROUS
+                </Text>
+                {([
+                  { value: 'public' as SchoolType, label: 'Université / IUT / BTS public', hint: 'Bourse CROUS accessible' },
+                  { value: 'prive_reconnu' as SchoolType, label: 'Grande école / école privée reconnue', hint: 'Vérifier avec ton école' },
+                  { value: 'prive_non_reconnu' as SchoolType, label: 'École privée non conventionnée', hint: 'Vérifie avec ton école si elle est conventionnée CROUS' },
+                ] as { value: SchoolType; label: string; hint: string }[]).map((opt) => (
+                  <TouchableOpacity role="radio" aria-checked={schoolType === opt.value}
+                    key={opt.value}
+                    style={[styles.statusOption, schoolType === opt.value && styles.statusActive]}
+                    onPress={() => setSchoolType(opt.value)}
+                  >
+                    <Text style={[styles.statusText, schoolType === opt.value && styles.statusTextActive]}>
+                      {opt.label}
+                    </Text>
+                    <Text style={{ fontSize: 11, color: schoolType === opt.value ? colors.primaryLight : colors.textMuted, marginTop: 2 }}>
+                      {opt.hint}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
           </View>
         );
 
@@ -198,7 +226,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       case 1:
         return (
           <View style={styles.stepContent}>
-            <Text style={styles.emoji} aria-hidden>🏠</Text>
+            <View style={styles.iconeEtape} aria-hidden><Ionicons name="home-outline" size={26} color={colors.primaryLight} /></View>
             <Text style={styles.stepTitle}>Ta situation logement</Text>
             <Text style={styles.stepDesc}>
               Ça nous permet de calculer tes droits à l'APL et aux aides logement.
@@ -223,7 +251,7 @@ export default function OnboardingScreen({ navigation }: Props) {
             {housingType !== 'parents' && (
               <View style={{ marginTop: spacing.md }}>
                 <Text style={styles.label}>
-                  {housingType === 'futur' ? '🎯 Le loyer que tu vises' : '💸 Ton loyer mensuel'}{' '}
+                  {housingType === 'futur' ? 'Le loyer que tu vises' : 'Ton loyer mensuel'}{' '}
                   <Text style={{ color: colors.textMuted, fontWeight: 'normal' }}>(charges comprises)</Text>
                 </Text>
                 <Text style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8 }}>
@@ -234,6 +262,7 @@ export default function OnboardingScreen({ navigation }: Props) {
                 <TextInput
                   style={[styles.input, { fontSize: 20, fontWeight: '600' }]}
                   placeholder="Ex : 550"
+                  aria-label={housingType === 'futur' ? 'Le loyer que tu vises, en euros' : 'Ton loyer mensuel, en euros'}
                   placeholderTextColor={colors.textMuted}
                   keyboardType="numeric"
                   value={loyer}
@@ -242,43 +271,17 @@ export default function OnboardingScreen({ navigation }: Props) {
               </View>
             )}
 
-            {/* École — uniquement pour les étudiants */}
-            {status === 'etudiant' && (
-              <View style={{ marginTop: spacing.md }}>
-                <Text style={styles.label}>🏫 Ton type d'établissement</Text>
-                <Text style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8 }}>
-                  Détermine si tu as accès à la bourse CROUS
-                </Text>
-                {([
-                  { value: 'public' as SchoolType, label: '🏛️ Université / IUT / BTS public', hint: 'Bourse CROUS accessible' },
-                  { value: 'prive_reconnu' as SchoolType, label: '🏢 Grande école / école privée reconnue', hint: 'Vérifier avec ton école' },
-                  { value: 'prive_non_reconnu' as SchoolType, label: '🏫 École privée non conventionnée', hint: 'Vérifie avec ton école si elle est conventionnée CROUS' },
-                ] as { value: SchoolType; label: string; hint: string }[]).map((opt) => (
-                  <TouchableOpacity role="radio" aria-checked={schoolType === opt.value}
-                    key={opt.value}
-                    style={[styles.statusOption, schoolType === opt.value && styles.statusActive]}
-                    onPress={() => setSchoolType(opt.value)}
-                  >
-                    <Text style={[styles.statusText, schoolType === opt.value && styles.statusTextActive]}>
-                      {opt.label}
-                    </Text>
-                    <Text style={{ fontSize: 11, color: schoolType === opt.value ? colors.primaryLight : colors.textMuted, marginTop: 2 }}>
-                      {opt.hint}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
 
             {/* Ville — optionnelle */}
             <View style={{ marginTop: spacing.md }}>
-              <Text style={styles.label}>📍 Ta ville</Text>
+              <Text style={styles.label}>Ta ville <Text style={{ color: colors.textMuted, fontWeight: 'normal' }}>(facultatif)</Text></Text>
               <Text style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8 }}>
                 Certaines mairies offrent des aides directes aux jeunes — renseigne ta ville pour ne rien rater.
               </Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ex: Lyon, Marseille, 75001…"
+                placeholder="Ex : Lyon, Marseille, 75001…"
+                aria-label="Ta ville ou ton code postal"
                 placeholderTextColor={colors.textMuted}
                 value={villeInput}
                 onChangeText={handleVilleChange}
@@ -350,7 +353,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       case 2:
         return (
           <View style={styles.stepContent}>
-            <Text style={styles.emoji} aria-hidden>💰</Text>
+            <View style={styles.iconeEtape} aria-hidden><Ionicons name="wallet-outline" size={26} color={colors.primaryLight} /></View>
             <Text style={styles.stepTitle}>
               {firstName ? `${firstName}, combien tu gagnes ?` : 'Tes revenus'}
             </Text>
@@ -360,6 +363,7 @@ export default function OnboardingScreen({ navigation }: Props) {
             <TextInput
               style={[styles.input, styles.inputLarge]}
               placeholder="Revenu mensuel en €"
+              aria-label="Ton revenu mensuel, en euros"
               placeholderTextColor={colors.textMuted}
               keyboardType="numeric"
               value={salary}
@@ -367,15 +371,15 @@ export default function OnboardingScreen({ navigation }: Props) {
               autoFocus
             />
             <Text style={{ fontSize: 13, color: colors.textMuted, marginTop: spacing.sm, lineHeight: 19 }}>
-              💡 Compte ce qui rentre chaque mois : bourse, salaire, job, aide de tes parents. Ne compte pas l'APL : on l'estime à part.
+              Compte ce qui rentre chaque mois : bourse, salaire, job, aide de tes parents. Ne compte pas l'APL : on l'estime à part.
             </Text>
 
             {/* Exemple contextualisé */}
             <View style={styles.exampleCard}>
               <Text style={styles.exampleTitle}>
-                {status === 'etudiant' ? '🎓 Pas sûr·e du montant ?' :
-                 status === 'apprenti' ? '🔧 Alternant·e au SMIC' :
-                 '💼 Premier emploi'}
+                {status === 'etudiant' ? 'Pas sûr·e du montant ?' :
+                 status === 'apprenti' ? 'Alternant·e au SMIC' :
+                 'Premier emploi'}
               </Text>
               <Text style={styles.exampleText}>
                 {status === 'etudiant' ? 'Une estimation suffit. Si tu n\'as encore aucun revenu, mets 0 : tu pourras le changer dans ton profil.' :
@@ -386,47 +390,6 @@ export default function OnboardingScreen({ navigation }: Props) {
           </View>
         );
 
-      /* ── ÉTAPE 3 : Intention principale ── */
-      case 3:
-        return (
-          <View style={styles.stepContent}>
-            <Text style={styles.emoji} aria-hidden>🎯</Text>
-            <Text style={styles.stepTitle}>Qu'est-ce qui t'aiderait le plus maintenant ?</Text>
-            <Text style={styles.stepDesc}>
-              On personnalise ton accueil selon ta priorité.
-            </Text>
-            {([
-              {
-                value: 'aides' as PrimaryGoal,
-                label: '🎯 Trouver les aides que je peux avoir',
-                hint: 'APL, bourse, prime d\'activité, aides locales…',
-              },
-              {
-                value: 'budget' as PrimaryGoal,
-                label: '💰 Gérer mon mois',
-                hint: 'Voir clair sur mes dépenses et mon reste à vivre',
-              },
-              {
-                value: 'admin' as PrimaryGoal,
-                label: '📋 Comprendre mes démarches',
-                hint: 'Impôts, bail, CAF, contrat, fiche de paie…',
-              },
-            ]).map((opt) => (
-              <TouchableOpacity role="radio" aria-checked={primaryGoal === opt.value}
-                key={opt.value}
-                style={[styles.statusOption, primaryGoal === opt.value && styles.statusActive]}
-                onPress={() => setPrimaryGoal(opt.value)}
-              >
-                <Text style={[styles.statusText, primaryGoal === opt.value && styles.statusTextActive]}>
-                  {opt.label}
-                </Text>
-                <Text style={{ fontSize: 11, color: primaryGoal === opt.value ? colors.primaryLight : colors.textMuted, marginTop: 2 }}>
-                  {opt.hint}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        );
     }
   };
 
@@ -436,11 +399,17 @@ export default function OnboardingScreen({ navigation }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        {/* Progress dots */}
-        <View style={styles.dotsRow}>
-          {Array.from({ length: totalSteps }).map((_, i) => (
-            <View key={i} style={[styles.dot, i <= step && styles.dotActive]} />
-          ))}
+        {/* Progression : on dit combien il en reste, c'est ce qui fait finir. */}
+        <Text style={styles.progressLabel}>Étape {step + 1} sur {totalSteps}</Text>
+        <View
+          style={styles.progressTrack}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={totalSteps}
+          aria-valuenow={step + 1}
+          aria-label={`Étape ${step + 1} sur ${totalSteps}`}
+        >
+          <View style={[styles.progressFill, { width: `${((step + 1) / totalSteps) * 100}%` }]} />
         </View>
 
         {renderStep()}
@@ -465,13 +434,7 @@ export default function OnboardingScreen({ navigation }: Props) {
           disabled={!canNext()}
         >
           <Text style={styles.nextText}>
-            {step < totalSteps - 1
-              ? 'Suivant →'
-              : primaryGoal === 'budget'
-                ? '💰 Voir mon mois'
-                : primaryGoal === 'admin'
-                  ? '💬 Parler au Parrain'
-                  : '🎯 Voir mes aides'}
+            {step < totalSteps - 1 ? 'Suivant' : 'Voir mes aides'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -490,27 +453,24 @@ const styles = StyleSheet.create({
     paddingTop: 60,
   },
 
-  // Progress dots
-  dotsRow: {
-    flexDirection: 'row',
-    gap: 8,
+  // Progression
+  progressLabel: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, marginBottom: 8 },
+  progressTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
     marginBottom: spacing.xl,
   },
-  dot: {
-    width: 32,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.surface,
-  },
-  dotActive: {
-    backgroundColor: colors.primary,
-  },
+  progressFill: { height: '100%', borderRadius: 3, backgroundColor: colors.primary },
 
   stepContent: {
     flex: 1,
   },
-  emoji: {
-    fontSize: 48,
+  iconeEtape: {
+    width: 52, height: 52, borderRadius: 26,
+    backgroundColor: colors.primaryGlow,
+    alignItems: 'center', justifyContent: 'center',
     marginBottom: spacing.md,
   },
   stepTitle: {

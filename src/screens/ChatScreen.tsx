@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     maxHeight: 100, borderWidth: 1, borderColor: colors.border,
   },
   sendBtn: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary,
+    width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center',
   },
   sendText: { color: colors.white, fontSize: 20, fontWeight: 'bold' },

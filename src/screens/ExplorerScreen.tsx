@@ -5,39 +5,40 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, UserProfile, UserProgress } from '../types';
 import { loadProfile, loadProgress } from '../utils/storage';
 import { colors, radius, spacing } from '../theme';
+import ListeGroupee, { TitreSection, NomIcone } from '../components/ListeGroupee';
 
 interface Feature {
   key: string;
-  emoji: string;
+  icon: NomIcone;
+  teinte: string;
   title: string;
   desc: string;
-  badge?: string;
 }
 
 const SECTIONS: { title: string; features: Feature[] }[] = [
   {
-    title: '💰 Finances',
+    title: 'Démarches',
     features: [
-      { key: 'Budget',           emoji: '💰', title: 'Mon mois',              desc: 'Tes dépenses et ton reste à vivre' },
-      { key: 'SimulateurEpargne',emoji: '📈', title: 'Simulateur d\'épargne', desc: 'Combien tu auras dans 10 ans ?' },
+      { key: 'Guides',       icon: 'book-outline',          teinte: '#A78BFA', title: 'Fiches pratiques',         desc: 'Guides pas-à-pas pour tes démarches' },
+      { key: 'Courriers',    icon: 'mail-outline',          teinte: '#60A5FA', title: 'Modèles de courriers',     desc: 'Prêts à copier, compléter et envoyer' },
+      { key: 'Checklist',    icon: 'checkbox-outline',      teinte: '#34D399', title: 'Checklist premier appart', desc: 'Ne rien oublier pour emménager' },
+      { key: 'Agenda',       icon: 'calendar-outline',      teinte: '#F472B6', title: 'Mon agenda',               desc: 'Dates limites et paiements à venir' },
+      { key: 'MesDocuments', icon: 'folder-open-outline',   teinte: '#FBBF24', title: 'Mes documents clés',       desc: 'N° fiscal, CAF, IBAN… au même endroit' },
     ],
   },
   {
-    title: '📋 Démarches',
+    title: 'Argent',
     features: [
-      { key: 'Guides',       emoji: '📖', title: 'Fiches pratiques',        desc: 'Guides pas-à-pas pour tes démarches' },
-      { key: 'Courriers',    emoji: '📝', title: 'Modèles de courriers',    desc: 'Templates prêts à copier-coller' },
-      { key: 'Checklist',    emoji: '🏠', title: 'Checklist premier appart', desc: 'Ne rien oublier pour emménager' },
-      { key: 'Agenda',       emoji: '📅', title: 'Mon agenda',              desc: 'Deadlines + tes paiements à venir' },
-      { key: 'MesDocuments', emoji: '🗂️', title: 'Mes documents clés',      desc: 'N° fiscal, CAF, IBAN… en un endroit' },
+      { key: 'Budget',            icon: 'wallet-outline',      teinte: '#34D399', title: 'Mon mois',              desc: 'Tes dépenses et ton reste à vivre' },
+      { key: 'SimulateurEpargne', icon: 'trending-up-outline', teinte: '#2DD4BF', title: 'Simulateur d\'épargne', desc: 'Combien tu auras dans 10 ans ?' },
     ],
   },
   {
-    title: '🧠 Apprendre',
+    title: 'Apprendre',
     features: [
-      { key: 'Quiz',     emoji: '🧠', title: 'Quiz impôts & aides',     desc: 'Teste tes connaissances' },
-      { key: 'Parcours', emoji: '🗺️', title: 'Parcours thématiques',    desc: 'Un parcours adapté à ta situation' },
-      { key: 'Badges',   emoji: '🏆', title: 'Mes badges',              desc: 'Ta progression et tes récompenses' },
+      { key: 'Quiz',     icon: 'help-circle-outline', teinte: '#FB923C', title: 'Quiz impôts et aides',  desc: 'Teste tes connaissances' },
+      { key: 'Parcours', icon: 'map-outline',         teinte: '#60A5FA', title: 'Parcours thématiques',  desc: 'Un parcours adapté à ta situation' },
+      { key: 'Badges',   icon: 'trophy-outline',      teinte: '#FBBF24', title: 'Mes badges',            desc: 'Ta progression et tes récompenses' },
     ],
   },
 ];
@@ -73,7 +74,7 @@ export default function ExplorerScreen() {
             <View>
               <Text style={styles.headerName}>{firstName}</Text>
               <Text style={styles.headerSub}>
-                {profile.ville ? `📍 ${profile.ville}` : ''}
+                {profile.ville ?? ''}
               </Text>
             </View>
           </View>
@@ -101,34 +102,20 @@ export default function ExplorerScreen() {
         </TouchableOpacity>
       )}
 
-      {/* Sections features */}
+      {/* Sections : même liste groupée que l'Accueil */}
       {SECTIONS.map((section) => (
         <View key={section.title}>
-          <Text style={styles.sectionHeader}>{section.title}</Text>
-          {section.features.map((f) => (
-            <TouchableOpacity role="button"
-              key={f.key}
-              style={styles.card}
-              onPress={() => navigation.navigate(f.key as any)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.iconBubble}>
-                <Text style={styles.iconText} aria-hidden>{f.emoji}</Text>
-              </View>
-              <View style={styles.textContainer}>
-                <View style={styles.titleRow}>
-                  <Text style={styles.title}>{f.title}</Text>
-                  {f.badge && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{f.badge}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.desc}>{f.desc}</Text>
-              </View>
-              <Text style={styles.arrow}>›</Text>
-            </TouchableOpacity>
-          ))}
+          <TitreSection>{section.title}</TitreSection>
+          <ListeGroupee
+            lignes={section.features.map((f) => ({
+              key: f.key,
+              icon: f.icon,
+              teinte: f.teinte,
+              titre: f.title,
+              detail: f.desc,
+              onPress: () => navigation.navigate(f.key as any),
+            }))}
+          />
         </View>
       ))}
     </ScrollView>
@@ -156,16 +143,4 @@ const styles = StyleSheet.create({
   goalTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
   goalSub: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
 
-  // Sections
-  sectionHeader: { fontSize: 13, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginTop: spacing.lg, marginBottom: spacing.sm },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.border },
-  iconBubble: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: 'rgba(124,58,237,0.1)', alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
-  iconText: { fontSize: 22 },
-  textContainer: { flex: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  badge: { backgroundColor: 'rgba(16,185,129,0.15)', borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' },
-  badgeText: { fontSize: 10, fontWeight: '600', color: colors.success },
-  desc: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
-  arrow: { fontSize: 24, color: colors.textMuted, marginLeft: spacing.sm },
 });

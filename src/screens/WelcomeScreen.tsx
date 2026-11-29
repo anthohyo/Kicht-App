@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { colors, radius, spacing } from '../theme';
@@ -11,23 +12,26 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
 const ENTRY_POINTS = [
   {
-    emoji: '🎯',
+    icon: 'cash-outline' as const,
+    tint: '#34D399',
     title: 'Découvre tes aides',
     desc: 'APL, bourse CROUS, prime d\'activité, Visale… la plupart des jeunes ratent des centaines d\'euros par mois.',
     color: 'rgba(16, 185, 129, 0.10)',
     border: 'rgba(16, 185, 129, 0.25)',
   },
   {
-    emoji: '📋',
+    icon: 'list-outline' as const,
+    tint: '#A78BFA',
     title: 'Tes prochaines démarches, dans l\'ordre',
     desc: 'Pas besoin de tout savoir. L\'app te dit juste quoi faire maintenant, étape par étape.',
     color: 'rgba(124, 58, 237, 0.08)',
     border: 'rgba(124, 58, 237, 0.25)',
   },
   {
-    emoji: '💬',
+    icon: 'chatbubbles-outline' as const,
+    tint: '#60A5FA',
     title: 'Pose tes questions',
-    desc: 'Le Parrain répond à tout : impôts, fiche de paie, premier appart, contrat de travail.',
+    desc: 'Le Parrain t\'explique les démarches clés : impôts, fiche de paie, premier appart, carte bancaire.',
     color: 'rgba(59, 130, 246, 0.08)',
     border: 'rgba(59, 130, 246, 0.25)',
   },
@@ -40,13 +44,15 @@ export default function WelcomeScreen({ navigation }: Props) {
 
         {/* Hero */}
         <View style={styles.hero}>
-          <Text style={styles.logo}>💸</Text>
-          <Text style={styles.appName}>KichtApp</Text>
+          <View style={styles.logo} aria-hidden>
+            <Ionicons name="wallet" size={36} color={colors.white} />
+          </View>
+          <Text style={styles.appName} maxFontSizeMultiplier={1.4}>KichtApp</Text>
           <Text style={styles.tagline}>
             Tu pars de chez tes parents ?{'\n'}Voilà tout ce que tu dois faire, dans l'ordre.
           </Text>
           <Text style={styles.social}>
-            Gratuit · 2 minutes · Sans inscription
+            Gratuit · sans compte · sans pub
           </Text>
         </View>
 
@@ -54,9 +60,11 @@ export default function WelcomeScreen({ navigation }: Props) {
         {ENTRY_POINTS.map((f) => (
           <View
             key={f.title}
-            style={[styles.featureCard, { backgroundColor: f.color, borderColor: f.border }]}
+            style={styles.featureCard}
           >
-            <Text style={styles.featureEmoji} aria-hidden>{f.emoji}</Text>
+            <View style={[styles.featureIcon, { backgroundColor: f.color }]} aria-hidden>
+              <Ionicons name={f.icon} size={22} color={f.tint} />
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.featureTitle}>{f.title}</Text>
               <Text style={styles.featureDesc}>{f.desc}</Text>
@@ -94,9 +102,9 @@ export default function WelcomeScreen({ navigation }: Props) {
           }}
           activeOpacity={0.85}
         >
-          <Text style={styles.ctaText}>Trouver l'argent que je rate →</Text>
+          <Text style={styles.ctaText}>Voir combien je peux toucher</Text>
         </TouchableOpacity>
-        <Text style={styles.ctaHint}>2 minutes · 4 questions · 0 inscription</Text>
+        <Text style={styles.ctaHint}>1 minute · 3 étapes · sans inscription</Text>
         {/* Nouveau téléphone : restaurer avant l'onboarding, pas après l'avoir refait. */}
         <TouchableOpacity
           onPress={() => navigation.navigate('Confidentialite')}
@@ -117,7 +125,12 @@ const styles = StyleSheet.create({
 
   // Hero
   hero: { alignItems: 'center', paddingVertical: spacing.xl },
-  logo: { fontSize: 64, marginBottom: spacing.sm },
+  logo: {
+    width: 72, height: 72, borderRadius: 22,
+    backgroundColor: colors.primary,
+    alignItems: 'center', justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
   appName: {
     fontSize: 36,
     fontWeight: 'bold',
@@ -154,8 +167,13 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.sm,
     borderWidth: 1,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
   },
-  featureEmoji: { fontSize: 28, marginTop: 2 },
+  featureIcon: {
+    width: 44, height: 44, borderRadius: 22,
+    alignItems: 'center', justifyContent: 'center',
+  },
   featureTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 3 },
   featureDesc: { fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
 

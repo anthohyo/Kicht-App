@@ -304,3 +304,16 @@ function fichiers_dans(dossier) {
     .filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))
     .map((f) => `${dossier}/${f}`);
 }
+
+test('l\'entrée tient en 3 étapes et atterrit sur l\'Accueil', () => {
+  const onboarding = lire('src/screens/OnboardingScreen.tsx');
+  assert.match(onboarding, /const totalSteps = 3;/, 'l\'onboarding doit rester à 3 étapes');
+  assert.match(onboarding, /const landingIndex = 0;/, 'la fin de l\'onboarding doit mener à l\'Accueil');
+  assert.doesNotMatch(onboarding, /setPrimaryGoal/, 'la question de priorité est revenue');
+});
+
+test('Explorer, fiches et courriers utilisent la liste groupée commune', () => {
+  for (const f of ['ExplorerScreen', 'GuidesScreen', 'CourriersScreen']) {
+    assert.match(lire(`src/screens/${f}.tsx`), /<ListeGroupee/, `${f} n'utilise pas ListeGroupee`);
+  }
+});

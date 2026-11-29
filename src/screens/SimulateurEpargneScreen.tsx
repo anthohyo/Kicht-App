@@ -235,7 +235,7 @@ export default function SimulateurEpargneScreen() {
       {/* ── Résultat ── */}
       <View style={styles.resultCard}>
         <Text style={styles.resultTitle}>Dans {years} ans, tu auras</Text>
-        <Text style={styles.resultAmount}>{fmt(Math.round(finalAmount))}</Text>
+        <Text style={styles.resultAmount} maxFontSizeMultiplier={1.4}>{fmt(Math.round(finalAmount))}</Text>
 
         <TouchableOpacity role="button" onPress={() => setShowInflation(!showInflation)} style={styles.inflationToggle}>
           <Text style={styles.inflationToggleText}>
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   amountUnit: { fontSize: 16, color: colors.textSecondary, marginLeft: 10 },
 
   quickRow:       { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  quickBtn:       { paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  quickBtn:       { paddingHorizontal: 16, paddingVertical: 8, minHeight: 44, justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   quickBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   quickText:      { fontSize: 13, color: colors.textSecondary, fontWeight: '500' },
   quickTextActive:{ color: colors.white, fontWeight: '700' },
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   realValueText:       { fontSize: 15, color: colors.textSecondary, fontWeight: '600', marginBottom: 4 },
   inflationExplain:    { fontSize: 11, color: colors.textMuted, textAlign: 'center', marginBottom: 8, lineHeight: 15 },
   inflationChips:      { flexDirection: 'row', gap: 8 },
-  inflationChip:       { paddingHorizontal: 14, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  inflationChip:       { paddingHorizontal: 14, paddingVertical: 5, minHeight: 44, justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   inflationChipActive: { backgroundColor: colors.warning, borderColor: colors.warning },
   inflationChipText:   { fontSize: 12, color: colors.textSecondary, fontWeight: '600' },
   inflationChipTextActive: { color: colors.white },

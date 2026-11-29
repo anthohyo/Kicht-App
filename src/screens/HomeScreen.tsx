@@ -193,7 +193,7 @@ export default function HomeScreen() {
             aria-label={`Jusqu'à ${formatEuros(totalAides)} euros par an d'aides possibles. Voir mes aides`}
           >
             <Text style={styles.heroLabel}>Aides que tu pourrais toucher</Text>
-            <Text style={styles.heroAmount}>{formatEuros(totalAides)} €</Text>
+            <Text style={styles.heroAmount} maxFontSizeMultiplier={1.4} adjustsFontSizeToFit numberOfLines={1}>{formatEuros(totalAides)} €</Text>
             <Text style={styles.heroSub}>par an, au maximum · estimation</Text>
             <View style={styles.heroBtn}>
               <Text style={styles.heroBtnText}>Voir mes aides</Text>
