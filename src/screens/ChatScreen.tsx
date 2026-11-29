@@ -21,6 +21,7 @@ import { getParrainResponse, ParrainResult, THEMES_PARRAIN } from '../utils/parr
 import { trackAction } from '../utils/gamification';
 import { colors, radius, spacing } from '../theme';
 import MarkdownText from '../components/MarkdownText';
+import { Ionicons } from '@expo/vector-icons';
 
 
 // Réponses urgences hard-codées — jamais routées vers keywords ni IA
@@ -368,7 +369,7 @@ export default function ChatScreen() {
                   onPress={() => setThemeOuvert(t.id)}
                   activeOpacity={0.7}
                 >
-                  <Text style={styles.themeIcon} aria-hidden>{t.icon}</Text>
+                  <Ionicons name={t.icon as any} size={18} color={colors.primaryLight} />
                   <Text style={styles.themeLabel}>{t.label}</Text>
                 </TouchableOpacity>
               ))}

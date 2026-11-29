@@ -7,6 +7,8 @@ import { RootStackParamList, UserProfile, Transaction, ChecklistItem } from '../
 import { loadProfile, loadTransactions, loadChecklist, saveChecklist } from '../utils/storage';
 import { getChecklistItems } from '../data/checklistItems';
 import { colors, radius, spacing } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { simulerAides, totalAnnuelMax, formatEuros } from '../data/aidesData';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -51,7 +53,7 @@ export default function HomeScreen() {
   const isDépassé = !budgetNonRenseigne && reste < 0;
 
   // ── Priorité n°1 — une seule action, la plus utile ──
-  type Action = { emoji: string; title: string; sub: string; onPress: () => void };
+  type Action = { emoji: string; title: string; sub: string; onPress: () => void; defaut?: boolean };
 
   const getPrioriteAction = (): Action | null => {
     // Budget critique — priorité absolue, toujours en premier
@@ -142,6 +144,7 @@ export default function HomeScreen() {
       title: 'Première priorité : découvre l\'argent que tu rates',
       sub: 'APL, bourse, prime d\'activité… 2 min pour tout trouver.',
       onPress: () => navigation.navigate('Aides' as any),
+      defaut: true,
     };
   };
 
@@ -153,6 +156,9 @@ export default function HomeScreen() {
     await AsyncStorage.setItem('@kichtapp_pending_chat', msg);
     navigation.navigate('Main' as any, { screen: 'Chat' } as any);
   };
+
+  // Le grand chiffre de l'Accueil : même calcul que l'écran Mes aides.
+  const totalAides = profile ? totalAnnuelMax(simulerAides(profile), profile.claimedAids ?? []) : 0;
 
   const firstName = profile?.firstName
     ? profile.firstName.charAt(0).toUpperCase() + profile.firstName.slice(1)
@@ -173,67 +179,74 @@ export default function HomeScreen() {
     <View style={styles.wrapper}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
-        {/* ── Greeting ── */}
+        {/* ── Salutation ── */}
         <Text style={styles.greeting}>
           {firstName ? `Salut ${firstName} 👋` : 'Salut 👋'}
         </Text>
 
-        {/* ── Reste à vivre ── */}
-        <View style={[styles.resteCard, isDépassé && styles.resteCardDanger, isSerré && styles.resteCardWarning]}>
-          {budgetNonRenseigne ? (
-            <Text style={styles.resteLabel}>Ton budget n'est pas encore rempli</Text>
-          ) : (
-            <Text style={styles.resteLabel}>
-              Il te reste <Text style={[styles.resteLabelAmount, { color: resteColor }]}>{reste} €</Text> ce mois-ci
-            </Text>
-          )}
-
-          {budgetNonRenseigne && (
-            <Text style={styles.resteSubline}>
-              Ajoute ce qui rentre et ce qui sort pour savoir où tu en es. Deux minutes suffisent.
-            </Text>
-          )}
-
-          {isDépassé && (
-            <Text style={[styles.resteSubline, { color: colors.dangerText }]}>
-              Tu es dans le rouge — il faut agir maintenant
-            </Text>
-          )}
-          {isSerré && parJourStr && (
-            <Text style={[styles.resteSubline, { color: colors.warning }]}>
-              {joursRestants} {joursRestants > 1 ? 'jours restants' : 'jour restant'}, soit environ {parJourStr} par jour.
-            </Text>
-          )}
-          {isSerré && !parJourStr && (
-            <Text style={[styles.resteSubline, { color: colors.warning }]}>
-              Il reste peu pour finir le mois.
-            </Text>
-          )}
-          {!isDépassé && !isSerré && displayIncome > 0 && parJourStr && (
-            <Text style={styles.resteSubline}>
-              {joursRestants} {joursRestants > 1 ? 'jours restants' : 'jour restant'}, soit environ {parJourStr} par jour.
-            </Text>
-          )}
-          {!isDépassé && !isSerré && displayIncome > 0 && !parJourStr && (
-            <Text style={styles.resteSubline}>
-              Revenus {displayIncome} € · Dépenses {displayExpenses} €
-            </Text>
-          )}
-
+        {/* ── 1. Le chiffre qui compte (un seul grand nombre, comme les apps de banque) ── */}
+        {totalAides > 0 && (
           <TouchableOpacity role="button"
-            onPress={async () => {
-              await AsyncStorage.setItem('@kichtapp_open_budget_form', '1');
-              navigation.navigate('Budget');
-            }}
-            style={styles.addExpenseBtn}
-            activeOpacity={0.7}
+            style={styles.hero}
+            onPress={() => navigation.navigate('Main' as any, { screen: 'Aides' } as any)}
+            activeOpacity={0.9}
+            aria-label={`Jusqu'à ${formatEuros(totalAides)} euros par an d'aides possibles. Voir mes aides`}
           >
-            <Text style={styles.addExpenseBtnText}>+ Ajouter une dépense</Text>
+            <Text style={styles.heroLabel}>Aides que tu pourrais toucher</Text>
+            <Text style={styles.heroAmount}>{formatEuros(totalAides)} €</Text>
+            <Text style={styles.heroSub}>par an, au maximum · estimation</Text>
+            <View style={styles.heroBtn}>
+              <Text style={styles.heroBtnText}>Voir mes aides</Text>
+              <Ionicons name="arrow-forward" size={16} color={colors.primaryDark} />
+            </View>
           </TouchableOpacity>
-        </View>
+        )}
 
-        {/* ── Priorité n°1 ── */}
-        {priorité && (
+        {/* ── 2. Une seule prochaine étape, qu'on peut cocher d'ici ── */}
+        {(() => {
+          const total = checklist.length;
+          const done = checklist.filter((c) => c.checked).length;
+          const next = checklist.find((c) => !c.checked);
+          if (total === 0) return null;
+          const pct = Math.round((done / total) * 100);
+          return (
+            <View style={styles.stepCard}>
+              <View style={styles.stepHeader}>
+                <Text style={styles.stepEyebrow}>
+                  {profile?.housingType === 'futur' ? 'AVANT D\'EMMÉNAGER' : 'TON DÉPART'} · {done}/{total}
+                </Text>
+                <TouchableOpacity role="button" onPress={() => navigation.navigate('Main' as any, { screen: 'MonParcours' } as any)} hitSlop={12}>
+                  <Text style={styles.stepAll}>Tout voir</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.progressBarTrack}>
+                <View style={[styles.progressBarFill, { width: `${pct}%` as any }]} />
+              </View>
+              {next ? (
+                <>
+                  <Text style={styles.stepTitle}>{next.label}</Text>
+                  <TouchableOpacity role="button"
+                    style={styles.stepBtn}
+                    onPress={() => {
+                      const maj = checklist.map((c) => (c.id === next.id ? { ...c, checked: true } : c));
+                      setChecklist(maj);
+                      saveChecklist(maj);
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons name="checkmark" size={18} color={colors.white} />
+                    <Text style={styles.stepBtnText}>C'est fait</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <Text style={styles.stepTitle}>Tout est fait. Bravo 🎉</Text>
+              )}
+            </View>
+          );
+        })()}
+
+        {/* ── 3. Une alerte seulement si elle est vraiment utile ── */}
+        {priorité && !priorité.defaut && (
           <TouchableOpacity role="button"
             style={styles.priorityCard}
             onPress={priorité.onPress}
@@ -241,84 +254,65 @@ export default function HomeScreen() {
           >
             <View style={styles.priorityTop}>
               <Text style={styles.priorityEmoji} aria-hidden>{priorité.emoji}</Text>
-              <Text style={styles.priorityLabel}>PRIORITÉ N°1</Text>
+              <Text style={styles.priorityLabel}>À FAIRE EN PRIORITÉ</Text>
             </View>
             <Text style={styles.priorityTitle}>{priorité.title}</Text>
             <Text style={styles.prioritySub}>{priorité.sub}</Text>
-            <View style={styles.priorityCta}>
-              <Text style={styles.priorityCtaText}>Je m'en occupe →</Text>
-            </View>
+            <Text style={styles.priorityLien}>Je m'en occupe →</Text>
           </TouchableOpacity>
         )}
 
-        {/* ── Checklist premier mois ── */}
-        {(() => {
-          const total = checklist.length;
-          const done = checklist.filter((c) => c.checked).length;
-          const nextItem = checklist.find((c) => !c.checked);
-          if (total === 0 || done === total) return null;
-          const pct = Math.round((done / total) * 100);
-          return (
+        {/* ── 4. Le reste en liste compacte : icône ronde, titre, détail, chevron ── */}
+        <View style={styles.liste}>
+          {[
+            {
+              icon: 'wallet-outline' as const,
+              teinte: isDépassé ? colors.danger : isSerré ? colors.warning : colors.success,
+              titre: 'Mon mois',
+              detail: budgetNonRenseigne
+                ? 'Pas encore rempli'
+                : `Il te reste ${reste} €${isDépassé ? ' · à surveiller' : ''}`,
+              onPress: () => navigation.navigate('Budget'),
+            },
+            {
+              icon: 'calendar-outline' as const,
+              teinte: colors.primaryLight,
+              titre: 'Mes échéances',
+              detail: 'Loyer, dossiers, dates limites',
+              onPress: () => navigation.navigate('Agenda'),
+            },
+            {
+              icon: 'chatbubbles-outline' as const,
+              teinte: colors.accent,
+              titre: 'Le Parrain',
+              detail: 'Une question ? Réponse simple',
+              onPress: () => navigation.navigate('Main' as any, { screen: 'Chat' } as any),
+            },
+            {
+              icon: 'grid-outline' as const,
+              teinte: colors.textSecondary,
+              titre: 'Explorer',
+              detail: 'Courriers, guides, quiz, épargne…',
+              onPress: () => navigation.navigate('Explorer'),
+            },
+          ].map((r, i) => (
             <TouchableOpacity role="button"
-              style={styles.checklistCard}
-              onPress={() => navigation.navigate('Checklist')}
-              activeOpacity={0.8}
+              key={r.titre}
+              style={[styles.ligne, i > 0 && styles.ligneSeparee]}
+              onPress={r.onPress}
+              activeOpacity={0.7}
             >
-              <View style={styles.checklistHeader}>
-                <Text style={styles.checklistTitle}>
-                  {profile?.housingType === 'futur' ? '📦 Avant d\'emménager' : '🗓 Premier mois'}
-                </Text>
-                <Text style={styles.checklistProgress}>{done}/{total} faits</Text>
+              <View style={[styles.ligneIcone, { backgroundColor: r.teinte + '22' }]}>
+                <Ionicons name={r.icon} size={20} color={r.teinte} />
               </View>
-              <View style={styles.progressBarTrack}>
-                <View style={[styles.progressBarFill, { width: `${pct}%` as any }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.ligneTitre}>{r.titre}</Text>
+                <Text style={[styles.ligneDetail, r.titre === 'Mon mois' && isDépassé && { color: colors.dangerText }]}>{r.detail}</Text>
               </View>
-              {nextItem && (
-                <Text style={styles.checklistNext} numberOfLines={1}>
-                  Prochain : {nextItem.label}
-                </Text>
-              )}
-              <Text style={styles.checklistCta}>Voir la liste →</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </TouchableOpacity>
-          );
-        })()}
-
-        {/* ── Agenda ──
-            Seule porte d'entrée vers l'agenda : il n'était accessible que depuis
-            l'écran Explorer, lui-même inaccessible. Les rappels d'échéances en
-            dépendent — un écran introuvable ne rappelle rien à personne. */}
-        <TouchableOpacity
-          style={[styles.parrainCard, { marginBottom: spacing.sm }]}
-          onPress={() => navigation.navigate('Agenda')}
-          activeOpacity={0.8}
-          role="button"
-          aria-label="Mes échéances et rappels"
-        >
-          <Text style={styles.parrainEmoji} aria-hidden>📅</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.parrainTitle}>Mes échéances</Text>
-            <Text style={styles.parrainSub}>
-              Loyer, prélèvements, dossiers à rendre : note tes dates, l'app te prévient avant.
-            </Text>
-            <Text style={styles.parrainCta}>Ouvrir mon agenda →</Text>
-          </View>
-        </TouchableOpacity>
-
-        {/* ── Le Parrain ── */}
-        <TouchableOpacity role="button"
-          style={styles.parrainCard}
-          onPress={() => navigation.navigate('Main' as any, { screen: 'Chat' } as any)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.parrainEmoji} aria-hidden>🤝</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.parrainTitle}>Besoin d'aide ?</Text>
-            <Text style={styles.parrainSub}>
-              APL, fiche de paie, impôts, CAF, caution, bail… Le Parrain t'explique tout simplement.
-            </Text>
-            <Text style={styles.parrainCta}>Parler au Parrain →</Text>
-          </View>
-        </TouchableOpacity>
+          ))}
+        </View>
 
       </ScrollView>
     </View>
@@ -327,6 +321,46 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   wrapper: { flex: 1, backgroundColor: colors.bg },
+  priorityLien: { fontSize: 14, fontWeight: '700', color: colors.primaryLight, marginTop: 10 },
+  hero: {
+    backgroundColor: colors.primary,
+    borderRadius: 24,
+    paddingVertical: 28,
+    paddingHorizontal: spacing.lg,
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  heroLabel: { fontSize: 14, fontWeight: '600', color: '#EDE4FF' },
+  heroAmount: { fontSize: 48, fontWeight: '800', color: colors.white, letterSpacing: -1, marginTop: 4 },
+  heroSub: { fontSize: 13, color: '#EDE4FF', marginTop: 2 },
+  heroBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: colors.white, borderRadius: 999,
+    paddingHorizontal: 20, minHeight: 44, marginTop: spacing.lg,
+  },
+  heroBtnText: { fontSize: 15, fontWeight: '700', color: colors.primaryDark },
+  stepCard: {
+    backgroundColor: colors.card, borderRadius: 20, padding: spacing.lg,
+    borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md,
+  },
+  stepHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  stepEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: colors.primaryLight },
+  stepAll: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
+  stepTitle: { fontSize: 19, fontWeight: '700', color: colors.text, lineHeight: 25, marginTop: 14 },
+  stepBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    backgroundColor: colors.primary, borderRadius: 14, minHeight: 48, marginTop: spacing.md,
+  },
+  stepBtnText: { fontSize: 16, fontWeight: '700', color: colors.white },
+  liste: {
+    backgroundColor: colors.card, borderRadius: 20, borderWidth: 1, borderColor: colors.border,
+    overflow: 'hidden', marginTop: spacing.sm,
+  },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: spacing.md, minHeight: 68 },
+  ligneSeparee: { borderTopWidth: 1, borderTopColor: colors.border },
+  ligneIcone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  ligneTitre: { fontSize: 15, fontWeight: '600', color: colors.text },
+  ligneDetail: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
   container: { flex: 1 },
   content: { padding: spacing.lg, paddingBottom: 60 },
 

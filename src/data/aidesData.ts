@@ -756,3 +756,19 @@ const CONDITIONS_PRIME = [
 
   return aides;
 }
+
+
+/**
+ * Borne haute de ce qu'on peut toucher en un an, aides déjà obtenues exclues.
+ * La bourse est versée sur 10 mois, les autres aides sur 12.
+ */
+export function totalAnnuelMax(aides: AideResult[], dejaObtenues: string[] = []): number {
+  return aides
+    .filter((a) => a.eligible !== 'non' && !dejaObtenues.includes(a.id))
+    .reduce((sum, a) => sum + (a.montantMensuelMax ?? 0) * (a.id === 'bourse' ? 10 : 12), 0);
+}
+
+/** 9900 → « 9 900 » (espace fine insécable, comme en français). */
+export function formatEuros(n: number): string {
+  return String(Math.round(n / 10) * 10).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+}

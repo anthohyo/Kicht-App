@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserProfile, RootStackParamList } from '../types';
 import { loadProfile, saveProfile } from '../utils/storage';
-import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes } from '../data/aidesData';
+import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, totalAnnuelMax, formatEuros } from '../data/aidesData';
 import { getAidesDomicileEtEtudes, AideLocale } from '../data/aidesLocales';
 import BoutonSignaler from '../components/BoutonSignaler';
 import InscriptionLettre from '../components/InscriptionLettre';
@@ -116,12 +116,9 @@ export default function AidesScreen() {
   const totalSecondairesMin = secondaires.reduce((sum, a) => sum + (a.montantMensuelMin ?? 0), 0);
   const totalSecondairesMax = secondaires.reduce((sum, a) => sum + (a.montantMensuelMax ?? 0), 0);
 
-  // Total annuel, borne haute : la promesse en un chiffre. La bourse est versée sur 10 mois.
-  const totalAnnuelMax = actionables.reduce(
-    (sum, a) => sum + (a.montantMensuelMax ?? 0) * (a.id === 'bourse' ? 10 : 12),
-    0,
-  );
-  const totalAnnuelTexte = String(Math.round(totalAnnuelMax / 10) * 10).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  // Total annuel, borne haute : la promesse en un chiffre.
+  const totalAnnuelMaxValeur = totalAnnuelMax(aides, claimedAids);
+  const totalAnnuelTexte = formatEuros(totalAnnuelMaxValeur);
 
   // Intro centrée sur la vedette
   const firstName = profile.firstName
@@ -155,7 +152,7 @@ export default function AidesScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
       {/* ── Niveau 0 : le total, en gros ── */}
-      {totalAnnuelMax > 0 && (
+      {totalAnnuelMaxValeur > 0 && (
         <View style={styles.totalCard}>
           <Text style={styles.totalCardLabel}>Ce que tu pourrais toucher</Text>
           <Text style={styles.totalCardAmount}>jusqu'à {totalAnnuelTexte} € par an</Text>

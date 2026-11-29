@@ -449,15 +449,16 @@ export function getParrainResponse(message: string, profile: UserProfile | null)
 export interface ThemeParrain {
   id: string;
   label: string;
+  /** Nom d'icône Ionicons. */
   icon: string;
   questions: string[];
 }
 
 export const THEMES_PARRAIN: ThemeParrain[] = [
-  { id: 'depart', label: 'Je pars de chez mes parents', icon: '🧳', questions: ['Par quoi je commence ?', 'Mon premier appart : les étapes', "Comment faire l'état des lieux ?"] },
-  { id: 'logement', label: 'Logement et APL', icon: '🏠', questions: ["Comment demander l'APL ?", "Je n'ai pas de garant", "C'est quoi l'assurance habitation ?"] },
-  { id: 'etudes', label: 'Bourse et études', icon: '🎓', questions: ['Comment avoir la bourse CROUS ?', 'Je suis dans une école privée', "C'est quoi le dossier social étudiant ?"] },
-  { id: 'argent', label: 'Budget et banque', icon: '💶', questions: ['Comment faire mon budget ?', 'Quelle banque choisir ?', 'Ma carte bancaire est perdue', 'Je finis le mois à découvert'] },
-  { id: 'travail', label: 'Job et alternance', icon: '💼', questions: ["J'ai droit à la prime d'activité ?", 'Comprendre ma fiche de paie'] },
-  { id: 'admin', label: 'Impôts et santé', icon: '🏛️', questions: ['Je dois déclarer mes impôts ?', 'Comment avoir ma carte Vitale ?', 'Je crois que c\'est une arnaque'] },
+  { id: 'depart', label: 'Je pars de chez mes parents', icon: 'airplane-outline', questions: ['Par quoi je commence ?', 'Mon premier appart : les étapes', "Comment faire l'état des lieux ?"] },
+  { id: 'logement', label: 'Logement et APL', icon: 'home-outline', questions: ["Comment demander l'APL ?", "Je n'ai pas de garant", "C'est quoi l'assurance habitation ?"] },
+  { id: 'etudes', label: 'Bourse et études', icon: 'school-outline', questions: ['Comment avoir la bourse CROUS ?', 'Je suis dans une école privée', "C'est quoi le dossier social étudiant ?"] },
+  { id: 'argent', label: 'Budget et banque', icon: 'wallet-outline', questions: ['Comment faire mon budget ?', 'Quelle banque choisir ?', 'Ma carte bancaire est perdue', 'Je finis le mois à découvert'] },
+  { id: 'travail', label: 'Job et alternance', icon: 'briefcase-outline', questions: ["J'ai droit à la prime d'activité ?", 'Comprendre ma fiche de paie'] },
+  { id: 'admin', label: 'Impôts et santé', icon: 'document-text-outline', questions: ['Je dois déclarer mes impôts ?', 'Comment avoir ma carte Vitale ?', 'Je crois que c\'est une arnaque'] },
 ];

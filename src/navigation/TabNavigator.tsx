@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabParamList } from '../types';
 import { colors } from '../theme';
 import BadgeToast from '../components/BadgeToast';
+import { Ionicons } from '@expo/vector-icons';
 
 import HomeScreen from '../screens/HomeScreen';
 import AidesScreen from '../screens/AidesScreen';
@@ -14,10 +15,11 @@ import ChatScreen from '../screens/ChatScreen';
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const TABS = [
-  { name: 'Home' as const,   label: 'Accueil',    icon: '🏠' },
-  { name: 'Aides' as const,  label: 'Mes aides',  icon: '🎯' },
-  { name: 'MonParcours' as const, label: 'Mon parcours', icon: '🧭' },
-  { name: 'Chat' as const,   label: 'Le Parrain', icon: '💬' },
+  // Icônes pleines quand l'onglet est actif, au trait sinon (comme iOS).
+  { name: 'Home' as const,        label: 'Accueil',      icon: 'home' },
+  { name: 'Aides' as const,       label: 'Mes aides',    icon: 'cash' },
+  { name: 'MonParcours' as const, label: 'Mon parcours', icon: 'compass' },
+  { name: 'Chat' as const,        label: 'Le Parrain',   icon: 'chatbubbles' },
 ];
 
 export default function TabNavigator() {
@@ -53,10 +55,12 @@ export default function TabNavigator() {
               fontWeight: '600',
               marginTop: 2,
             },
-            tabBarIcon: ({ focused }) => (
-              <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.45 }}>
-                {tab?.icon ?? '•'}
-              </Text>
+            tabBarIcon: ({ focused, color }) => (
+              <Ionicons
+                name={(focused ? tab?.icon : `${tab?.icon}-outline`) as any}
+                size={23}
+                color={color}
+              />
             ),
           };
         }}
@@ -77,7 +81,7 @@ export default function TabNavigator() {
                 role="button"
                 aria-label="Mon profil"
               >
-                <Text style={{ fontSize: 20, opacity: 0.7 }}>👤</Text>
+                <Ionicons name="person-circle-outline" size={26} color={colors.textSecondary} />
               </TouchableOpacity>
             ),
           })}
