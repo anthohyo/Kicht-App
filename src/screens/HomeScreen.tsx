@@ -11,6 +11,7 @@ import { getChecklistItems } from '../data/checklistItems';
 import { colors, radius, spacing } from '../theme';
 import { Ionicons } from '@expo/vector-icons';
 import { simulerAides, totalAnnuelMax, formatEuros, decomposerTotal, SEUIL_APL_PROBABLE, SEUIL_APL_PEU_PROBABLE } from '../data/aidesData';
+import { montantPrimeActivite } from '../data/primeActivite';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -124,12 +125,16 @@ export default function HomeScreen() {
       };
     }
 
-    // Prime d'activité pour apprentis éligibles
-    if (profile?.status === 'apprenti' && (profile?.monthlySalary ?? 0) > 1144) {
+    // Prime d'activité pour apprentis : même calcul que la fiche « Mes aides »,
+    // plus de montant écrit en dur (il annonçait 150–200 € à 1 800 €/mois de salaire).
+    const montantPrime = profile?.status === 'apprenti' && (profile?.monthlySalary ?? 0) > 1144
+      ? montantPrimeActivite(profile.monthlySalary)
+      : 0;
+    if (montantPrime > 0) {
       return {
         emoji: '💶',
-        title: 'Tu es éligible à la prime d\'activité',
-        sub: '~150–200 €/mois directement sur ton compte. 2 min pour la demander.',
+        title: 'Vérifie ta prime d\'activité',
+        sub: `Environ ${montantPrime} €/mois d'après ton salaire. 2 min de simulation sur caf.fr pour en être sûr.`,
         onPress: () => navigation.navigate('Aides' as any),
       };
     }

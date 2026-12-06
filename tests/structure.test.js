@@ -391,3 +391,10 @@ test('le total des aides se décompose en probable / à vérifier', () => {
   assert.equal(bourse.eligible, 'peut-etre');
   assert.match(bourse.lien, /simulateur\.lescrous\.fr/);
 });
+
+test("l'Accueil ne promet plus de montant de prime d'activité écrit en dur", () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+  assert.doesNotMatch(src, /150–200 €\/mois/);
+  assert.doesNotMatch(src, /Tu es éligible à la prime/);
+  assert.match(src, /montantPrimeActivite\(/);
+});
