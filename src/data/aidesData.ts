@@ -60,8 +60,9 @@ export interface AideResult {
 }
 
 /**
- * APL : on ne dit jamais « éligible ». La CAF regarde les revenus (ceux d'il y a
- * deux ans), la zone, la composition du foyer — on n'a qu'une partie de tout ça.
+ * APL : on ne dit jamais « éligible ». La CAF regarde les revenus des 12 derniers
+ * mois (recalculés chaque trimestre depuis 2021), la zone, la composition du
+ * foyer — on n'a qu'une partie de tout ça.
  * Seuils volontairement prudents pour une personne seule : au-dessus de
  * ~1 500 €/mois, l'APL est faible ou nulle dans la plupart des villes.
  */
@@ -71,6 +72,21 @@ export const SEUIL_APL_PEU_PROBABLE = 1500;
 export const LIEN_SIMULATEUR_CAF = 'https://www.caf.fr';
 const ETAPE_SIMULATION_CAF =
   'D\'abord, fais la simulation officielle sur caf.fr (Mes services en ligne → Faire une simulation → Le logement) : 5 minutes, et tu sais si tu y as droit et combien.';
+
+/**
+ * Salaire d'apprenti : la CAF ne le compte qu'au-delà d'un abattement proche du
+ * SMIC annuel. Valeur prudente : SMIC net mensuel (1 144 € = 78 % du SMIC net,
+ * donc SMIC net ≈ 1 467 €). Sans ça, un alternant à 1 700 €/mois se voyait
+ * annoncer « peu probable » alors que ses ressources retenues sont faibles.
+ */
+export const ABATTEMENT_APPRENTI_APL = 1467;
+
+export function revenuRetenuAPL(status: string | undefined, salaireMensuel: number): number {
+  return status === 'apprenti' ? Math.max(0, salaireMensuel - ABATTEMENT_APPRENTI_APL) : salaireMensuel;
+}
+
+const PHRASE_APL_APPRENTI =
+  ' Bon à savoir : la CAF ne compte ton salaire d\'apprenti qu\'au-delà d\'environ 1 470 € par mois.';
 
 export type NiveauAPL = 'probable' | 'a-verifier' | 'peu-probable';
 
@@ -128,17 +144,18 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     montantMensuelMin: f ? f.min : undefined,
     montantMensuelMax: f ? f.max : undefined,
   });
+  const noteApprenti = profile.status === 'apprenti' && profile.monthlySalary > 0 ? PHRASE_APL_APPRENTI : '';
   const nuanceRevenus = (niveau: NiveauAPL) =>
-    niveau === 'peu-probable' ? ` ${PHRASE_APL_PEU_PROBABLE}` : niveau === 'a-verifier' ? ` ${PHRASE_APL_A_VERIFIER}` : '';
+    (niveau === 'peu-probable' ? ` ${PHRASE_APL_PEU_PROBABLE}` : niveau === 'a-verifier' ? ` ${PHRASE_APL_A_VERIFIER}` : '') + noteApprenti;
 
   if (profile.housingType === 'futur') {
     // Emménagement à venir : l'APL n'est pas "non", elle est "pas encore".
     // Ce qui compte ici c'est le calendrier — la demande se fait dès le bail signé,
     // et le montant estimé aide à choisir un loyer soutenable AVANT de s'engager.
-    const { niveau, f } = evaluerAPL(profile.monthlySalary, loyer);
+    const { niveau, f } = evaluerAPL(revenuRetenuAPL(profile.status, profile.monthlySalary), loyer);
     const resteACharge = f && loyer > 0 ? resteSur(loyer, f) : '';
     const debut = niveau === 'probable'
-      ? `Tu devrais y avoir droit dès que tu auras un bail à ton nom.${resteACharge}`
+      ? `Tu devrais y avoir droit dès que tu auras un bail à ton nom.${resteACharge}${noteApprenti}`
       : `Elle se demande dès que tu auras un bail à ton nom.${resteACharge}${nuanceRevenus(niveau)}`;
 
     aides.push({
@@ -154,7 +171,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
       conditions: [
         'Avoir un bail à ton nom (ou être colocataire déclaré)',
         'Le logement doit être ta résidence principale',
-        'Avoir des revenus modestes (la CAF regarde tes revenus d\'il y a deux ans)',
+        'Avoir des revenus modestes (la CAF regarde tes revenus des 12 derniers mois)',
         'Faire la demande le mois de l\'emménagement — aucun rattrapage possible',
         'Le logement doit être conventionné ou décent (la plupart le sont)',
       ],
@@ -185,7 +202,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     // Locataire (seul, coloc, foyer, résidence CROUS) — même calcul partout :
     // le loyer d'une résidence CROUS est un vrai loyer.
     const enCrous = profile.housingType === 'crous';
-    const { niveau, f } = evaluerAPL(profile.monthlySalary, loyer);
+    const { niveau, f } = evaluerAPL(revenuRetenuAPL(profile.status, profile.monthlySalary), loyer);
     const base = enCrous
       ? 'En résidence CROUS, l\'APL fonctionne comme ailleurs.'
       : 'Aide mensuelle pour réduire ton loyer, versée par la CAF.';
@@ -194,7 +211,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
       : loyer > 0 || niveau !== 'probable'
         ? ''
         : ' Renseigne ton loyer dans ton profil pour affiner l\'estimation.';
-    const fin = ' Le montant exact dépend aussi de ta ville et de tes revenus d\'il y a deux ans — la simulation de la CAF te donne le vrai chiffre. Elle n\'est pas rétroactive : demande-la dès ton entrée dans le logement.';
+    const fin = ' Le montant exact dépend aussi de ta ville et de tes revenus des 12 derniers mois — la simulation de la CAF te donne le vrai chiffre. Elle n\'est pas rétroactive : demande-la dès ton entrée dans le logement.';
 
     aides.push({
       id: 'apl',
@@ -206,7 +223,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
       conditions: [
         'Être locataire (ou colocataire)',
         'Le logement doit être ta résidence principale',
-        'Avoir des revenus modestes (la CAF regarde tes revenus d\'il y a deux ans)',
+        'Avoir des revenus modestes (la CAF regarde tes revenus des 12 derniers mois)',
         'Avoir un bail à ton nom',
       ],
       commentFaire: [

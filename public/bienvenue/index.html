@@ -425,6 +425,8 @@ footer nav{all:unset;display:flex;gap:18px}
   // ── Règle APL : copie de evaluerAPL (src/data/aidesData.ts). Ne pas diverger. ──
   const SEUIL_APL_PROBABLE = 1000;
   const SEUIL_APL_PEU_PROBABLE = 1500;
+  // Salaire d'apprenti compté seulement au-delà de ~1 SMIC net (ABATTEMENT_APPRENTI_APL).
+  const ABATTEMENT_APPRENTI_APL = 1467;
   // Revenu d'activité minimum pour la prime d'activité d'un étudiant ou alternant (78 % du SMIC net).
   const SEUIL_PRIME_APPRENTI = 1144;
   const PLAFOND_PRIME = 1950;
@@ -469,7 +471,8 @@ footer nav{all:unset;display:flex;gap:18px}
       big.innerHTML = 'Pas encore';
       note.textContent = 'L\'APL est pour les locataires. Mais simule-la avant de partir : elle aide à choisir un loyer tenable.';
     } else {
-      const { niveau, f } = evaluerAPL(r, l);
+      const retenu = etat.statut === 'apprenti' ? Math.max(0, r - ABATTEMENT_APPRENTI_APL) : r;
+      const { niveau, f } = evaluerAPL(retenu, l);
       $('res-l').textContent = 'APL estimée';
       if (niveau === 'peu-probable') {
         big.innerHTML = 'Peu probable';
@@ -484,6 +487,7 @@ footer nav{all:unset;display:flex;gap:18px}
         note.textContent = 'Avec tes revenus, ça se joue à peu de chose : la simulation de la CAF tranche.';
       }
       items.push(ligne('🏠 APL', niveau === 'probable' ? 'ok' : niveau === 'a-verifier' ? 'w' : 'm'));
+      if (etat.statut === 'apprenti' && r > 0) note.textContent += ' Ton salaire d\'apprenti n\'est compté qu\'au-delà d\'environ 1 470 €/mois.';
     }
     if (etat.statut === 'etudiant') items.push(ligne('🎓 Bourse CROUS', 'w'));
     items.push(ligne('🛡️ Garantie Visale (18-30 ans)', 'ok'));

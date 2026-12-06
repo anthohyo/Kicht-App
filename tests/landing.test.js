@@ -5,13 +5,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { evaluerAPL, SEUIL_APL_PROBABLE, SEUIL_APL_PEU_PROBABLE } = require('../.test-build/src/data/aidesData.js');
+const { evaluerAPL, SEUIL_APL_PROBABLE, SEUIL_APL_PEU_PROBABLE, ABATTEMENT_APPRENTI_APL } = require('../.test-build/src/data/aidesData.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'bienvenue', 'index.html'), 'utf8');
 
 test('la landing reprend les mêmes seuils APL que l\'app', () => {
   assert.match(html, new RegExp(`SEUIL_APL_PROBABLE = ${SEUIL_APL_PROBABLE};`));
   assert.match(html, new RegExp(`SEUIL_APL_PEU_PROBABLE = ${SEUIL_APL_PEU_PROBABLE};`));
+  assert.match(html, new RegExp(`ABATTEMENT_APPRENTI_APL = ${ABATTEMENT_APPRENTI_APL};`));
 });
 
 test('le simulateur de la landing donne les mêmes fourchettes APL que l\'app', () => {

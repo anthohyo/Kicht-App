@@ -334,7 +334,7 @@ test('la bourse n\'est jamais affichée « éligible » : elle dépend des reven
 });
 
 // --- APL : jamais « éligible », et l'estimation suit les revenus (6 déc. 2026) ---
-const aplDe = (p) => simulerAides({ ...base, status: 'apprenti', ville: 'Lyon', departement: '69', region: 'Auvergne-Rhône-Alpes', ...p }).find((a) => a.id === 'apl');
+const aplDe = (p) => simulerAides({ ...base, status: 'salarie', ville: 'Lyon', departement: '69', region: 'Auvergne-Rhône-Alpes', ...p }).find((a) => a.id === 'apl');
 
 test("l'APL n'est jamais présentée comme un droit certain : « probable » au mieux", () => {
   for (const housingType of ['seul', 'coloc', 'foyer', 'crous', 'futur']) {
@@ -382,4 +382,14 @@ test("une APL peu probable n'entre pas dans le total « probable » de l'Accueil
   const apl = aides.find((a) => a.id === 'apl');
   assert.equal(apl.certitude, 'peu-probable');
   assert.ok(d.principale === null || !/APL/.test(d.principale.nom));
+});
+
+test("alternant : le salaire d'apprenti n'est compté qu'au-delà de l'abattement (1 700 €/mois → APL probable)", () => {
+  const alternant = aplDe({ status: 'apprenti', housingType: 'seul', monthlySalary: 1700, expenses: depenses(800) });
+  const salarie = aplDe({ status: 'salarie', housingType: 'seul', monthlySalary: 1700, expenses: depenses(800) });
+  assert.equal(alternant.certitude, 'probable');
+  assert.ok(alternant.montantMensuelMax > 0);
+  assert.match(alternant.description, /salaire d'apprenti/);
+  assert.equal(salarie.certitude, 'peu-probable');
+  assert.doesNotMatch(alternant.description + alternant.conditions.join(' '), /deux ans/);
 });
