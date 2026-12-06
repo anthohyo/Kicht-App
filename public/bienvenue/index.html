@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!--
+  Landing page de KichtApp. Page autonome, comme confidentialite.html :
+  aucune police distante, aucun traceur, aucune image externe. Le seul script
+  fait tourner le mini-simulateur, en local : rien n'est envoyé ni enregistré.
+
+  Le simulateur reprend la règle APL de src/data/aidesData.ts (evaluerAPL) :
+  probable sous 1 000 €/mois, à vérifier jusqu'à 1 500 €, peu probable au-delà.
+  tests/landing.test.js échoue si les seuils divergent.
+-->
+<title>KichtApp — Tu pars de chez tes parents ? Voilà tout ce que tu dois faire, dans l'ordre.</title>
+<meta name="description" content="Les aides auxquelles tu as droit (APL, bourse, Visale…), tes démarches dans l'ordre et l'argent expliqué en 2 minutes. Gratuit, sans compte, sans pub." />
+<meta name="theme-color" content="#0A0A0F" />
+<meta name="color-scheme" content="dark" />
+<meta property="og:title" content="KichtApp — ton premier argent à toi" />
+<meta property="og:description" content="Tu pars de chez tes parents ? Voilà tout ce que tu dois faire, dans l'ordre." />
+<meta property="og:image" content="/og-image.png" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<style>
+:root{
+  --bg:#0A0A0F; --card:#14141F; --card2:#1C1C2E; --surface:#22223A;
+  --violet:#7C3AED; --violet-l:#A78BFA; --violet-d:#5B21B6; --accent:#C084FC;
+  --or:#FBBF24; --or-d:#F59E0B;
+  --text:#F1F1F6; --text2:#9CA3AF; --muted:#868D99;
+  --ok:#10B981; --warn:#F59E0B;
+  --border:#2A2A40; --border2:#3A3A55;
+  --r:24px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--violet-l);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* Fond : halo violet + grain très léger */
+.halo{position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(60vmax 40vmax at 85% -10%,rgba(124,58,237,.28),transparent 60%),
+    radial-gradient(40vmax 30vmax at -10% 30%,rgba(192,132,252,.12),transparent 60%),
+    var(--bg)}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(10,10,15,.6);border-bottom:1px solid rgba(42,42,64,.6)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.02em}
+.logo-k{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8B5CF6,var(--violet-d));
+  display:grid;place-items:center;position:relative;font-weight:900;font-size:19px;color:#fff}
+.logo-k::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--or);right:4px;top:15px;box-shadow:inset 0 0 0 1.5px var(--or-d)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;
+  font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,background .15s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--violet);color:#fff;box-shadow:0 8px 30px -8px rgba(124,58,237,.8)}
+.btn-p:hover{background:#8B5CF6}
+.btn-g{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border2)}
+.btn-g:hover{background:rgba(255,255,255,.1)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+
+/* ── Hero ── */
+.hero{padding:72px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--violet-l);
+  background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.35);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 12px var(--or)}
+h1{font-size:clamp(38px,6.4vw,76px);line-height:1.02;letter-spacing:-.045em;font-weight:850}
+h1 .hl{background:linear-gradient(100deg,var(--violet-l),var(--accent) 50%,var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--text2);margin:22px 0 30px;max-width:34ch}
+.lead b{color:var(--text);font-weight:650}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.promesses{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;color:var(--muted);font-size:14px;font-weight:600}
+.promesses span::before{content:"✓ ";color:var(--ok)}
+
+/* Téléphone : maquette fidèle de l'Accueil */
+.phone-zone{position:relative;display:grid;place-items:center;perspective:1200px}
+.phone{width:min(300px,78vw);aspect-ratio:9/19;border-radius:46px;padding:12px;background:#1a1a26;
+  border:1px solid #33334a;box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 6px #0f0f17,0 0 120px -20px rgba(124,58,237,.55);
+  transform:rotateY(-14deg) rotateX(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.phone-zone:hover .phone{transform:rotateY(-4deg) rotateX(2deg)}
+.screen{height:100%;border-radius:36px;background:var(--bg);overflow:hidden;padding:46px 16px 16px;position:relative;font-size:12px}
+.screen::before{content:"";position:absolute;top:12px;left:50%;translate:-50% 0;width:90px;height:26px;border-radius:20px;background:#000}
+.s-ex{position:absolute;top:14px;right:18px;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);z-index:2}
+.s-hello{font-weight:800;font-size:19px;margin-bottom:12px;letter-spacing:-.02em}
+.s-hero{border-radius:20px;padding:16px;background:linear-gradient(150deg,#8B5CF6,var(--violet-d));color:#fff;margin-bottom:12px}
+.s-hero small{opacity:.85;font-weight:600}
+.s-big{font-size:34px;font-weight:850;letter-spacing:-.04em;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.s-chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.s-chip{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px;font-weight:650;font-size:10.5px}
+.s-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px}
+.s-card .t{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.06em}
+.s-card .b{font-weight:700;margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+.s-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--violet-l);flex:none}
+.s-tabs{position:absolute;left:0;right:0;bottom:0;height:54px;border-top:1px solid var(--border);background:#0d0d14;display:flex;justify-content:space-around;align-items:center}
+.s-tabs i{width:18px;height:18px;border-radius:6px;background:var(--surface)}
+.s-tabs i:nth-child(2){background:var(--violet)}
+
+/* Pièces qui flottent */
+.coin{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FDE68A,var(--or) 45%,var(--or-d));
+  box-shadow:inset 0 0 0 4px rgba(245,158,11,.75),0 10px 30px -6px rgba(251,191,36,.5)}
+.c1{width:64px;height:64px;right:4%;top:6%;animation:flotte 6s ease-in-out infinite}
+.c2{width:36px;height:36px;left:6%;bottom:18%;animation:flotte 7s ease-in-out -2s infinite}
+.c3{width:22px;height:22px;right:14%;bottom:8%;animation:flotte 5s ease-in-out -1s infinite}
+@keyframes flotte{50%{transform:translateY(-14px) rotate(14deg)}}
+
+/* ── Sections ── */
+section{padding:72px 0}
+.eyebrow{color:var(--violet-l);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.04em;font-weight:820;max-width:18ch}
+.sub{color:var(--text2);font-size:18px;margin-top:14px;max-width:52ch}
+
+/* ── Simulateur ── */
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:26px}
+.q{margin-bottom:24px}
+.q:last-child{margin-bottom:0}
+.q-l{font-weight:750;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.q-l output{white-space:nowrap;color:var(--violet-l);font-variant-numeric:tabular-nums;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border2);background:var(--card2);color:var(--text);
+  font:600 15px var(--font);cursor:pointer;transition:all .15s}
+.chip:active,.btn:active{transform:scale(.94);transition:transform .08s}
+.chip:hover{border-color:var(--violet-l)}
+.chip[aria-checked="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--violet) var(--p,30%),var(--surface) var(--p,30%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--surface)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--violet)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 0 0 6px rgba(124,58,237,.35)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(124,58,237,.35)}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.res{position:relative;isolation:isolate}
+.res::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;z-index:-1;
+  background:conic-gradient(from var(--ang),transparent 0 70%,var(--violet-l) 80%,var(--or) 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:tour 5s linear infinite}
+@keyframes tour{to{--ang:360deg}}
+.res{background:linear-gradient(160deg,rgba(124,58,237,.22),var(--card) 55%);display:flex;flex-direction:column}
+.res-l{color:var(--text2);font-weight:650}
+.res-big{font-size:clamp(40px,6vw,64px);font-weight:860;letter-spacing:-.05em;line-height:1.05;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.res-big small{font-size:.38em;letter-spacing:-.01em;color:var(--text2);font-weight:700}
+.res-note{color:var(--text2);font-size:15px;min-height:46px}
+.liste{list-style:none;margin:18px 0 22px;display:grid;gap:8px}
+.liste li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(10,10,15,.55);border:1px solid var(--border);
+  border-radius:14px;padding:12px 14px;font-weight:650}
+.badge{font-size:12.5px;font-weight:750;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.b-ok{color:var(--ok);background:rgba(16,185,129,.12)}
+.b-w{color:var(--warn);background:rgba(245,158,11,.12)}
+.b-m{color:var(--muted);background:rgba(120,120,128,.14)}
+.res .btn{margin-top:auto}
+.legal{color:var(--muted);font-size:13px;margin-top:12px}
+
+/* ── Frise du départ (cochée au scroll) ── */
+.frise{position:relative;margin-top:40px;display:grid;gap:14px;max-width:720px}
+.frise::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:var(--border)}
+.etape{position:relative;display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;padding:18px 20px 18px 0}
+.dot{width:48px;height:48px;border-radius:50%;background:var(--card);border:2px solid var(--border2);display:grid;place-items:center;
+  font-weight:800;color:var(--muted);position:relative;z-index:1;transition:all .4s}
+.etape h3{font-size:20px;letter-spacing:-.02em;margin-top:10px}
+.etape p{color:var(--text2);margin-top:4px}
+.etape .quand{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--or)}
+.etape.on .dot{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:0 0 0 6px rgba(124,58,237,.2)}
+.etape.on .dot span{display:none}
+.etape.on .dot::after{content:"✓";font-size:22px}
+
+/* ── Bento ── */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:40px}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:26px;position:relative;overflow:hidden;min-height:220px}
+.tile h3{font-size:24px;letter-spacing:-.03em;margin:14px 0 8px}
+.tile p{color:var(--text2)}
+.num{font-weight:850;font-size:14px;color:var(--violet-l)}
+.t1{grid-column:span 3;background:linear-gradient(160deg,rgba(124,58,237,.25),var(--card) 60%)}
+.t2{grid-column:span 3}
+.t3{grid-column:span 2}.t4{grid-column:span 2}.t5{grid-column:span 2}
+.mini{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.mini span{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-weight:650;font-size:14px}
+.progress{margin-top:18px;height:10px;border-radius:10px;background:var(--surface);overflow:hidden}
+.progress i{display:block;height:100%;width:64%;border-radius:10px;background:linear-gradient(90deg,var(--violet),var(--accent))}
+.serie{margin-top:16px;display:flex;gap:6px}
+.serie i{width:28px;height:28px;border-radius:8px;background:var(--surface)}
+.serie i.f{background:var(--or)}
+
+/* ── Confiance ── */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.trust div{border-top:2px solid var(--violet);padding-top:16px}
+.trust b{display:block;font-size:19px;letter-spacing:-.02em;margin-bottom:6px}
+.trust p{color:var(--text2);font-size:15px}
+
+/* ── Final ── */
+.final{text-align:center;padding:96px 0 120px}
+.final h2{margin-inline:auto;max-width:16ch}
+.final .sub{margin-inline:auto}
+.final .cta-row{justify-content:center;margin-top:30px}
+.soon{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:650;margin-top:18px;font-size:14px}
+footer{border-top:1px solid var(--border);padding:28px 0 110px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer nav{all:unset;display:flex;gap:18px}
+
+/* CTA collant en bas sur mobile */
+.sticky{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;display:none;
+  transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sticky.show{transform:none}
+.sticky .btn{width:100%;min-height:56px;font-size:17px}
+
+/* Apparition au scroll : animations CSS natives liées au défilement quand le
+   navigateur les gère, sinon IntersectionObserver (classe .vu). */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.vu{opacity:1;transform:none}
+@supports (animation-timeline: view()){
+  .rv{opacity:1;transform:none;transition:none;animation:monte linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+  @keyframes monte{from{opacity:0;transform:translateY(32px) scale(.98)}to{opacity:1;transform:none}}
+}
+
+@media (max-width:900px){
+  .hero{padding-top:40px}
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .phone{transform:none}
+  .phone-zone{display:none}
+  .hero{padding-bottom:0}
+  .sim{grid-template-columns:1fr}
+  .bento{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-20px;padding:0 20px 8px;scrollbar-width:none}
+  .bento::-webkit-scrollbar{display:none}
+  .tile{flex:0 0 84%;scroll-snap-align:center;min-height:0}
+  .trust{grid-template-columns:1fr 1fr}
+  .sticky{display:block}
+  nav .btn{display:none}
+}
+@media (max-width:520px){ .trust{grid-template-columns:1fr} section{padding:56px 0} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="halo" aria-hidden="true"></div>
+
+<nav aria-label="Navigation principale">
+  <div class="wrap">
+    <a class="logo" href="#haut" aria-label="KichtApp, retour en haut"><span class="logo-k" aria-hidden="true">K</span>KichtApp</a>
+    <a class="btn btn-g" href="/">Ouvrir l'app</a>
+  </div>
+</nav>
+
+<main id="haut">
+  <!-- ── Hero ── -->
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <p class="kicker"><i aria-hidden="true"></i>Ton premier argent à toi</p>
+        <h1>Tu pars de chez tes parents&nbsp;? <span class="hl">Voilà tout ce que tu dois faire, dans l'ordre.</span></h1>
+        <p class="lead">Les <b>aides que tu peux toucher</b>, tes <b>démarches dans le bon ordre</b> et l'argent <b>expliqué en 2 minutes</b>. Pour les étudiants, alternants et jeunes actifs.</p>
+        <div class="cta-row">
+          <a class="btn btn-p" href="#simulateur">Voir combien je peux toucher</a>
+          <a class="btn btn-g" href="/">Ouvrir l'app</a>
+        </div>
+        <p class="promesses"><span>Gratuit</span><span>Sans compte</span><span>Sans pub</span><span>Tes données restent sur ton téléphone</span></p>
+      </div>
+
+      <div class="phone-zone" aria-hidden="true">
+        <span class="coin c1"></span><span class="coin c2"></span><span class="coin c3"></span>
+        <div class="phone">
+          <div class="screen">
+            <p class="s-ex">Exemple</p><p class="s-hello">Salut Léa 👋</p>
+            <div class="s-hero">
+              <small>Aides que tu pourrais toucher</small>
+              <p class="s-big"><span id="compteur">0</span>&nbsp;€</p>
+              <small>par an, au maximum · estimation</small>
+              <div class="s-chips"><span class="s-chip">3 600 € probables</span><span class="s-chip">6 300 € à vérifier</span></div>
+            </div>
+            <div class="s-card"><p class="t">TON DÉPART · 1/10</p><p class="b">Demander ta garantie Visale <span class="s-check"></span></p></div>
+            <div class="s-card"><p class="t">À FAIRE EN PRIORITÉ</p><p class="b">Vérifie ton APL sur caf.fr</p></div>
+            <div class="s-card"><p class="t">APPRENDRE · 2 MIN</p><p class="b">Le Livret A, c'est quoi ?</p></div>
+            <div class="s-tabs"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Simulateur ── -->
+  <section id="simulateur" aria-labelledby="sim-titre">
+    <div class="wrap">
+      <p class="eyebrow rv">30 secondes, rien n'est enregistré</p>
+      <h2 id="sim-titre" class="rv">Combien tu laisses sur la table&nbsp;?</h2>
+      <p class="sub rv">Trois réponses, et tu vois ce qui pourrait te revenir. On ne te dira jamais « éligible » quand on n'en est pas sûrs.</p>
+
+      <div class="sim">
+        <form class="panel rv" id="sim-form" onsubmit="return false">
+          <fieldset class="q" style="border:0">
+            <legend class="q-l">Tu es…</legend>
+            <div class="chips" role="radiogroup" aria-label="Ton statut" data-q="statut">
+              <button type="button" class="chip" role="radio" data-v="etudiant" aria-checked="true" tabindex="0">Étudiant·e</button>
+              <button type="button" class="chip" role="radio" data-v="apprenti" aria-checked="false" tabindex="-1">Alternant·e</button>
+              <button type="button" class="chip" role="radio" data-v="salarie" aria-checked="false" tabindex="-1">Salarié·e</button>
+              <button type="button" class="chip" role="radio" data-v="recherche" aria-checked="false" tabindex="-1">En recherche</button>
+            </div>
+          </fieldset>
+          <fieldset class="q" style="border:0">
+            <legend class="q-l">Tu vis…</legend>
+            <div class="chips" role="radiogroup" aria-label="Ton logement" data-q="logement">
+              <button type="button" class="chip" role="radio" data-v="seul" aria-checked="true" tabindex="0">Seul·e</button>
+              <button type="button" class="chip" role="radio" data-v="coloc" aria-checked="false" tabindex="-1">En coloc</button>
+              <button type="button" class="chip" role="radio" data-v="crous" aria-checked="false" tabindex="-1">Résidence CROUS</button>
+              <button type="button" class="chip" role="radio" data-v="parents" aria-checked="false" tabindex="-1">Encore chez mes parents</button>
+            </div>
+          </fieldset>
+          <div class="q">
+            <label class="q-l" for="revenu">Tes revenus par mois <output id="revenu-v" for="revenu">400 €</output></label>
+            <input type="range" id="revenu" min="0" max="2500" step="50" value="400" />
+          </div>
+          <div class="q" id="q-loyer">
+            <label class="q-l" for="loyer">Ton loyer (ou celui que tu vises) <output id="loyer-v" for="loyer">500 €</output></label>
+            <input type="range" id="loyer" min="0" max="1200" step="10" value="500" />
+          </div>
+        </form>
+
+        <div class="panel res rv" aria-live="polite">
+          <p class="res-l" id="res-l">APL estimée</p>
+          <p class="res-big" id="res-big">—</p>
+          <p class="res-note" id="res-note"></p>
+          <ul class="liste" id="liste"></ul>
+          <a class="btn btn-p" href="/">Voir tout le détail dans l'app</a>
+          <p class="legal">Estimation indicative, pas tes droits définitifs : le vrai chiffre se calcule sur caf.fr. Rien de ce que tu touches ici n'est enregistré ni envoyé.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Frise ── -->
+  <section aria-labelledby="frise-titre">
+    <div class="wrap">
+      <p class="eyebrow rv">Le départ, dans l'ordre</p>
+      <h2 id="frise-titre" class="rv">La plupart des galères viennent d'une chose faite trop tard.</h2>
+      <p class="sub rv">KichtApp te donne la prochaine étape, une à la fois. Descends, on coche avec toi.</p>
+      <ol class="frise" id="frise">
+        <li class="etape"><span class="dot"><span>1</span></span><div><h3>Demander ta garantie Visale</h3><p>La caution gratuite d'Action Logement, de 18 à 30 ans. C'est souvent elle qui fait passer ton dossier.</p><span class="quand">Avant même de visiter</span></div></li>
+        <li class="etape"><span class="dot"><span>2</span></span><div><h3>Préparer ton dossier en PDF</h3><p>Pièce d'identité, justificatifs, avis d'imposition des garants. Tu iras plus vite que les autres.</p><span class="quand">Avant les visites</span></div></li>
+        <li class="etape"><span class="dot"><span>3</span></span><div><h3>Assurer ton logement</h3><p>Obligatoire pour signer le bail. Compte 5 à 12 € par mois.</p><span class="quand">À la signature</span></div></li>
+        <li class="etape"><span class="dot"><span>4</span></span><div><h3>Photographier tout à l'état des lieux</h3><p>Même ce qui te semble sans importance. C'est ce qui te rendra ta caution.</p><span class="quand">Le jour des clés</span></div></li>
+        <li class="etape"><span class="dot"><span>5</span></span><div><h3>Demander ton APL</h3><p>Elle n'est jamais rétroactive : chaque mois de retard est perdu.</p><span class="quand">Le mois où tu emménages</span></div></li>
+        <li class="etape"><span class="dot"><span>6</span></span><div><h3>Changer ton adresse partout</h3><p>Impôts, sécu, banque, CAF. KichtApp a les courriers prêts à envoyer.</p><span class="quand">Le premier mois</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Bento ── -->
+  <section aria-labelledby="bento-titre">
+    <div class="wrap">
+      <p class="eyebrow rv">Ce qu'il y a dedans</p>
+      <h2 id="bento-titre" class="rv">Récupère. Organise. Fais-le grandir.</h2>
+      <div class="bento">
+        <article class="tile t1 rv">
+          <p class="num">01 · Récupère</p>
+          <h3>Les aides que tu peux toucher</h3>
+          <p>APL, bourse, Visale, prime d'activité, Mobili-Jeune, aides de ta ville… avec une estimation honnête et le lien officiel pour chacune.</p>
+          <div class="mini"><span>🏠 APL</span><span>🎓 Bourse</span><span>🛡️ Visale</span><span>💶 Prime d'activité</span></div>
+        </article>
+        <article class="tile t2 rv">
+          <p class="num">02 · Organise</p>
+          <h3>Ton départ et ton mois, sous contrôle</h3>
+          <p>Une checklist dans le bon ordre, ton budget et ton vrai reste à vivre, tes échéances.</p>
+          <div class="progress" role="img" aria-label="Exemple : départ terminé à 64 %"><i></i></div>
+        </article>
+        <article class="tile t3 rv">
+          <p class="num">03 · Fais-le grandir</p>
+          <h3>L'argent en 2 minutes</h3>
+          <p>Livret A, découvert, impôts : des mini-leçons, une question, et c'est compris.</p>
+          <div class="serie" role="img" aria-label="Exemple : série de 4 semaines"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+        </article>
+        <article class="tile t4 rv">
+          <p class="num">Le Parrain</p>
+          <h3>Une question ? Une réponse simple.</h3>
+          <p>« Ma carte vitale est perdue », « je cherche un garant »… tu choisis un thème, il te guide.</p>
+        </article>
+        <article class="tile t5 rv">
+          <p class="num">Courriers</p>
+          <h3>Les lettres, déjà écrites</h3>
+          <p>Préavis, résiliation, changement d'adresse : tu complètes, tu envoies.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Confiance ── -->
+  <section aria-labelledby="trust-titre">
+    <div class="wrap">
+      <p class="eyebrow rv">Pourquoi tu peux lui faire confiance</p>
+      <h2 id="trust-titre" class="rv">Pas de compte. Pas de pub. Pas de blabla.</h2>
+      <div class="trust">
+        <div class="rv"><b>Rien ne quitte ton téléphone</b><p>Pas de serveur, pas de compte : ton profil et ton budget restent chez toi.</p></div>
+        <div class="rv"><b>Des sources officielles</b><p>caf.fr, service-public.fr, le CROUS. Les barèmes sont datés et vérifiés.</p></div>
+        <div class="rv"><b>Jamais « éligible » au hasard</b><p>Quand on ne sait pas, on l'écrit, et on t'envoie vers le simulateur officiel.</p></div>
+        <div class="rv"><b>Gratuit, vraiment</b><p>Pas d'abonnement, pas de lien sponsorisé, pas de conseil intéressé.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Final ── -->
+  <section class="final" aria-labelledby="final-titre">
+    <div class="wrap">
+      <h2 id="final-titre" class="rv">Ton premier argent à toi commence ici.</h2>
+      <p class="sub rv">Ouvre l'app dans ton navigateur, réponds à 3 questions, et tu sais quoi faire en premier.</p>
+      <div class="cta-row rv"><a class="btn btn-p" href="/">Ouvrir KichtApp</a></div>
+      <p class="soon rv"><span aria-hidden="true"></span>Bientôt sur iPhone</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>KichtApp · information générale, pas un conseil personnalisé.</span>
+    <nav aria-label="Pages légales"><a href="/confidentialite.html">Confidentialité</a><a href="/mentions-legales.html">Mentions légales</a></nav>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky"><a class="btn btn-p" href="/">Ouvrir l'app, c'est gratuit</a></div>
+
+<script>
+(() => {
+  // ── Règle APL : copie de evaluerAPL (src/data/aidesData.ts). Ne pas diverger. ──
+  const SEUIL_APL_PROBABLE = 1000;
+  const SEUIL_APL_PEU_PROBABLE = 1500;
+  // Revenu d'activité minimum pour la prime d'activité d'un étudiant ou alternant (78 % du SMIC net).
+  const SEUIL_PRIME_APPRENTI = 1144;
+  const PLAFOND_PRIME = 1950;
+
+  function fourchette(est, plafond, marge = 0.25) {
+    const min = Math.max(0, Math.round((est * (1 - marge)) / 5) * 5);
+    const brut = Math.round((est * (1 + marge)) / 5) * 5;
+    const max = Math.min(brut, plafond);
+    return { min: Math.min(min, max), max };
+  }
+  function evaluerAPL(revenu, loyer) {
+    if (revenu >= SEUIL_APL_PEU_PROBABLE) return { niveau: 'peu-probable', f: null };
+    const niveau = revenu < SEUIL_APL_PROBABLE ? 'probable' : 'a-verifier';
+    if (loyer <= 0) return { niveau, f: niveau === 'probable' ? { min: 100, max: 300 } : null };
+    let plafond, est;
+    if (revenu < 500) { plafond = 300; est = Math.min(loyer * 0.6, plafond); }
+    else if (revenu < SEUIL_APL_PROBABLE) { plafond = 250; est = Math.min(loyer * 0.45, plafond); }
+    else { plafond = 150; est = Math.min(loyer * 0.2, plafond); }
+    return { niveau, f: fourchette(Math.round(est), plafond) };
+  }
+
+  const etat = { statut: 'etudiant', logement: 'seul' };
+  const $ = (id) => document.getElementById(id);
+  const revenu = $('revenu'), loyer = $('loyer');
+  const euros = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const BADGE = {
+    ok: ['b-ok', '✓ Probable'], w: ['b-w', 'À vérifier'], m: ['b-m', 'Peu probable'],
+  };
+  const ligne = (nom, b) => `<li>${nom}<span class="badge ${BADGE[b][0]}">${BADGE[b][1]}</span></li>`;
+
+  function rendre() {
+    const r = +revenu.value, l = +loyer.value;
+    $('revenu-v').textContent = `${euros(r)} €`;
+    $('loyer-v').textContent = `${euros(l)} €`;
+    for (const el of [revenu, loyer]) el.style.setProperty('--p', `${(el.value / el.max) * 100}%`);
+    $('q-loyer').hidden = etat.logement === 'parents';
+
+    const big = $('res-big'), note = $('res-note');
+    const items = [];
+    if (etat.logement === 'parents') {
+      $('res-l').textContent = 'APL';
+      big.innerHTML = 'Pas encore';
+      note.textContent = 'L\'APL est pour les locataires. Mais simule-la avant de partir : elle aide à choisir un loyer tenable.';
+    } else {
+      const { niveau, f } = evaluerAPL(r, l);
+      $('res-l').textContent = 'APL estimée';
+      if (niveau === 'peu-probable') {
+        big.innerHTML = 'Peu probable';
+        note.textContent = 'Avec tes revenus, l\'APL sera sans doute faible ou nulle. 5 minutes de simulation sur caf.fr pour en être sûr·e.';
+      } else if (f) {
+        big.innerHTML = `${euros(f.min)} à ${euros(f.max)} €<small> / mois</small>`;
+        note.textContent = niveau === 'probable'
+          ? `Soit jusqu'à ${euros(f.max * 12)} € par an. Le montant exact dépend aussi de ta ville.`
+          : 'Possible, mais plus faible avec tes revenus : la simulation de la CAF te donnera le vrai chiffre.';
+      } else {
+        big.innerHTML = 'À vérifier';
+        note.textContent = 'Avec tes revenus, ça se joue à peu de chose : la simulation de la CAF tranche.';
+      }
+      items.push(ligne('🏠 APL', niveau === 'probable' ? 'ok' : niveau === 'a-verifier' ? 'w' : 'm'));
+    }
+    if (etat.statut === 'etudiant') items.push(ligne('🎓 Bourse CROUS', 'w'));
+    items.push(ligne('🛡️ Garantie Visale (18-30 ans)', 'ok'));
+    const actif = etat.statut === 'apprenti' || etat.statut === 'salarie' || (etat.statut === 'etudiant' && r > 0);
+    if (actif) {
+      const seuil = etat.statut === 'salarie' ? 1 : SEUIL_PRIME_APPRENTI;
+      if (r >= seuil && r < PLAFOND_PRIME) items.push(ligne('💶 Prime d\'activité', 'w'));
+    }
+    if (etat.statut === 'apprenti' && etat.logement !== 'parents') items.push(ligne('🏘️ Mobili-Jeune', 'w'));
+    if (etat.statut === 'recherche') items.push(ligne('🎯 Fonds d\'aide aux jeunes', 'w'));
+    $('liste').innerHTML = items.join('');
+  }
+
+  // Groupes de choix = boutons radio accessibles (flèches au clavier, un seul arrêt de tabulation).
+  document.querySelectorAll('.chips').forEach((grp) => {
+    const chips = [...grp.querySelectorAll('.chip')];
+    const choisir = (b, focus) => {
+      chips.forEach((c) => { c.setAttribute('aria-checked', String(c === b)); c.tabIndex = c === b ? 0 : -1; });
+      if (focus) b.focus();
+      etat[grp.dataset.q] = b.dataset.v; rendre();
+    };
+    grp.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) choisir(b, false); });
+    grp.addEventListener('keydown', (e) => {
+      const i = chips.indexOf(document.activeElement); if (i < 0) return;
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+      e.preventDefault(); choisir(chips[(i + d + chips.length) % chips.length], true);
+    });
+  });
+  revenu.addEventListener('input', rendre);
+  loyer.addEventListener('input', rendre);
+  rendre();
+
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Compteur du téléphone : monte jusqu'à 9 900 €, comme le vrai Accueil.
+  const cpt = $('compteur'), cible = 9900;
+  if (calme) cpt.textContent = euros(cible);
+  else {
+    const t0 = performance.now(), d = 1600;
+    const pas = (t) => { const k = Math.min(1, (t - t0) / d); cpt.textContent = euros(cible * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  }
+
+  // Apparition au scroll (si pas d'animation CSS native) + frise qui se coche.
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+  const etapes = [...document.querySelectorAll('.etape')];
+  const io2 = new IntersectionObserver((es) => es.forEach((e) => {
+    // Une étape est cochée quand elle passe au-dessus du milieu de l'écran ; décochée si on remonte.
+    const dessus = e.boundingClientRect.top < innerHeight / 2;
+    e.target.classList.toggle('on', dessus);
+  }), { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+  etapes.forEach((el) => io2.observe(el));
+
+  // CTA collant (mobile) : visible après le hero, masqué sur le dernier écran.
+  const sticky = $('sticky'), hero = document.querySelector('.hero'), fin = document.querySelector('.final');
+  let heroVu = true, finVue = false;
+  const maj = () => sticky.classList.toggle('show', !heroVu && !finVue);
+  new IntersectionObserver(([e]) => { heroVu = e.isIntersecting; maj(); }).observe(hero);
+  new IntersectionObserver(([e]) => { finVue = e.isIntersecting; maj(); }).observe(fin);
+})();
+</script>
+</body>
+</html>
