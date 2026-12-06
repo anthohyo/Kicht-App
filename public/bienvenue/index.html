@@ -51,9 +51,7 @@ nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop
   background:rgba(10,10,15,.6);border-bottom:1px solid rgba(42,42,64,.6)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.02em}
-.logo-k{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#8B5CF6,var(--violet-d));
-  display:grid;place-items:center;position:relative;font-weight:900;font-size:19px;color:#fff}
-.logo-k::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--or);right:4px;top:15px;box-shadow:inset 0 0 0 1.5px var(--or-d)}
+.logo-k{width:34px;height:34px;display:block;flex:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;
   font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,background .15s,box-shadow .2s}
 .btn:active{transform:scale(.97)}
@@ -241,7 +239,7 @@ footer nav{all:unset;display:flex;gap:18px}
 
 <nav aria-label="Navigation principale">
   <div class="wrap">
-    <a class="logo" href="#haut" aria-label="KichtApp, retour en haut"><span class="logo-k" aria-hidden="true">K</span>KichtApp</a>
+    <a class="logo" href="#haut" aria-label="KichtApp, retour en haut"><svg class="logo-k" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="24" fill="#7C3AED"/><g transform="translate(3 0)"><path d="M16 84 V68 H36 V54 H56 V40 H78 V84 Z" fill="#fff"/><circle cx="67" cy="27" r="11" fill="#FBBF24" stroke="#F59E0B" stroke-width="3"/></g></svg>KichtApp</a>
     <a class="btn btn-g" href="/">Ouvrir l'app</a>
   </div>
 </nav>
