@@ -332,3 +332,54 @@ test('la bourse n\'est jamais affichée « éligible » : elle dépend des reven
   const privee = simulerAides({ ...base, status: 'etudiant', schoolType: 'prive_non_reconnu', monthlySalary: 0, expenses: depenses(450), housingType: 'seul' }).find((a) => a.id === 'bourse');
   assert.equal(privee.eligible, 'non');
 });
+
+// --- APL : jamais « éligible », et l'estimation suit les revenus (6 déc. 2026) ---
+const aplDe = (p) => simulerAides({ ...base, status: 'apprenti', ville: 'Lyon', departement: '69', region: 'Auvergne-Rhône-Alpes', ...p }).find((a) => a.id === 'apl');
+
+test("l'APL n'est jamais présentée comme un droit certain : « probable » au mieux", () => {
+  for (const housingType of ['seul', 'coloc', 'foyer', 'crous', 'futur']) {
+    for (const loyer of [0, 500]) {
+      const apl = aplDe({ housingType, monthlySalary: 300, expenses: depenses(loyer) });
+      assert.equal(apl.certitude, 'probable', `${housingType} / loyer ${loyer}`);
+      assert.doesNotMatch(apl.description, /tu as le droit|Tu y auras droit/);
+    }
+  }
+});
+
+test("revenus élevés : l'APL est « peu probable », sans montant, même sans loyer renseigné", () => {
+  for (const housingType of ['seul', 'coloc', 'foyer', 'crous', 'futur']) {
+    for (const loyer of [0, 800]) {
+      const apl = aplDe({ housingType, monthlySalary: 1800, expenses: depenses(loyer) });
+      assert.equal(apl.eligible, 'peut-etre');
+      assert.equal(apl.certitude, 'peu-probable', `${housingType} / loyer ${loyer}`);
+      assert.equal(apl.montantMensuelMax, undefined);
+      assert.match(apl.description, /faible ou nulle/);
+    }
+  }
+});
+
+test("revenus moyens : APL « à vérifier », estimation plus basse qu'avec des petits revenus", () => {
+  const moyen = aplDe({ housingType: 'seul', monthlySalary: 1200, expenses: depenses(600) });
+  const petit = aplDe({ housingType: 'seul', monthlySalary: 700, expenses: depenses(600) });
+  assert.equal(moyen.eligible, 'peut-etre');
+  assert.equal(moyen.certitude, undefined);
+  assert.ok(moyen.montantMensuelMax < petit.montantMensuelMax);
+  assert.ok(moyen.montantMensuelMax <= 150);
+});
+
+test("l'APL renvoie toujours d'abord vers la simulation officielle de la CAF", () => {
+  for (const monthlySalary of [0, 1200, 2500]) {
+    const apl = aplDe({ housingType: 'seul', monthlySalary, expenses: depenses(500) });
+    assert.match(apl.commentFaire[0], /simulation/);
+    assert.match(apl.lien, /caf\.fr/);
+  }
+});
+
+test("une APL peu probable n'entre pas dans le total « probable » de l'Accueil", () => {
+  const { decomposerTotal } = require('../.test-build/src/data/aidesData.js');
+  const aides = simulerAides({ ...base, status: 'salarie', housingType: 'seul', monthlySalary: 2100, expenses: depenses(750), ville: 'Paris', departement: '75', region: 'Île-de-France' });
+  const d = decomposerTotal(aides);
+  const apl = aides.find((a) => a.id === 'apl');
+  assert.equal(apl.certitude, 'peu-probable');
+  assert.ok(d.principale === null || !/APL/.test(d.principale.nom));
+});

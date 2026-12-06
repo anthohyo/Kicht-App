@@ -10,7 +10,7 @@ import { leconDuMoment, LeconsFaites } from '../data/lecons';
 import { getChecklistItems } from '../data/checklistItems';
 import { colors, radius, spacing } from '../theme';
 import { Ionicons } from '@expo/vector-icons';
-import { simulerAides, totalAnnuelMax, formatEuros, decomposerTotal } from '../data/aidesData';
+import { simulerAides, totalAnnuelMax, formatEuros, decomposerTotal, SEUIL_APL_PROBABLE, SEUIL_APL_PEU_PROBABLE } from '../data/aidesData';
 
 export default function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -101,11 +101,15 @@ export default function HomeScreen() {
     }
 
     // APL — si logement éligible (et intention "aides" ou par défaut)
-    if (profile?.housingType && ['seul', 'coloc', 'crous'].includes(profile.housingType)) {
+    // Au-delà du seuil, l'APL est faible ou nulle : ce n'est plus « la » priorité.
+    if (profile?.housingType && ['seul', 'coloc', 'crous'].includes(profile.housingType)
+      && profile.monthlySalary < SEUIL_APL_PEU_PROBABLE) {
       return {
         emoji: '🏠',
         title: 'Première priorité : vérifie ton APL',
-        sub: 'Tu y as probablement droit. 5 min pour potentiellement +150 €/mois.',
+        sub: profile.monthlySalary < SEUIL_APL_PROBABLE
+          ? 'Tu y as probablement droit. 5 min de simulation sur caf.fr pour connaître ton montant.'
+          : 'Avec tes revenus, ça dépend : 5 min de simulation sur caf.fr pour savoir.',
         onPress: () => navigation.navigate('Aides' as any),
       };
     }

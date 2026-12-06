@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserProfile, RootStackParamList } from '../types';
 import { loadProfile, saveProfile } from '../utils/storage';
-import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, totalAnnuelMax, formatEuros } from '../data/aidesData';
+import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, totalAnnuelMax, formatEuros, rangAide } from '../data/aidesData';
 import { getAidesDomicileEtEtudes, AideLocale } from '../data/aidesLocales';
 import BoutonSignaler from '../components/BoutonSignaler';
 import InscriptionLettre from '../components/InscriptionLettre';
@@ -62,11 +62,8 @@ export default function AidesScreen() {
         if (p) {
           setProfile(p);
           const results = simulerAides(p);
-          const sorted = [...results].sort((a, b) => {
-            const order = { oui: 0, 'peut-etre': 1, non: 2 };
-            if (order[a.eligible] !== order[b.eligible]) return order[a.eligible] - order[b.eligible];
-            return parseMontant(b.montantEstime) - parseMontant(a.montantEstime);
-          });
+          const sorted = [...results].sort((a, b) =>
+            rangAide(a) - rangAide(b) || parseMontant(b.montantEstime) - parseMontant(a.montantEstime));
           setAides(sorted);
           setAidesLocales(
             getAidesDomicileEtEtudes(
@@ -89,11 +86,8 @@ export default function AidesScreen() {
     setProfile(updated);
     setVedetteExpanded(false);
     const results = simulerAides(updated);
-    const sorted = [...results].sort((a, b) => {
-      const order = { oui: 0, 'peut-etre': 1, non: 2 };
-      if (order[a.eligible] !== order[b.eligible]) return order[a.eligible] - order[b.eligible];
-      return parseMontant(b.montantEstime) - parseMontant(a.montantEstime);
-    });
+    const sorted = [...results].sort((a, b) =>
+      rangAide(a) - rangAide(b) || parseMontant(b.montantEstime) - parseMontant(a.montantEstime));
     setAides(sorted);
   };
 
@@ -110,7 +104,9 @@ export default function AidesScreen() {
     .filter((a) => a.eligible !== 'non')
     .filter((a) => !claimedAids.includes(a.id));
   const nonEligible = aides.filter((a) => a.eligible === 'non');
-  const [vedette, ...secondaires] = actionables;
+  // Une aide « peu probable » ne doit jamais être présentée comme la bonne nouvelle du jour.
+  const vedette = actionables.find((a) => a.certitude !== 'peu-probable');
+  const secondaires = actionables.filter((a) => a !== vedette);
 
   // Total mensuel cumulé des aides secondaires (borne basse et haute)
   const totalSecondairesMin = secondaires.reduce((sum, a) => sum + (a.montantMensuelMin ?? 0), 0);
@@ -137,8 +133,12 @@ export default function AidesScreen() {
 
   const ELIGIBLE_BADGE = { label: '✅ Éligible', color: colors.success, bg: colors.successBg };
   const MAYBE_BADGE = { label: '🤔 À vérifier', color: colors.warning, bg: 'rgba(245,158,11,0.12)' };
-  const getBadge = (eligible: AideResult['eligible']) =>
-    eligible === 'oui' ? ELIGIBLE_BADGE : MAYBE_BADGE;
+  const PROBABLE_BADGE = { label: '✅ Probable', color: colors.success, bg: colors.successBg };
+  const PEU_PROBABLE_BADGE = { label: 'Peu probable', color: colors.textMuted, bg: 'rgba(120,120,128,0.12)' };
+  const getBadge = (aide: AideResult) =>
+    aide.certitude === 'peu-probable' ? PEU_PROBABLE_BADGE
+      : aide.certitude === 'probable' ? PROBABLE_BADGE
+      : aide.eligible === 'oui' ? ELIGIBLE_BADGE : MAYBE_BADGE;
 
   const localAides = aidesLocales.filter((a) => a.eligibilite !== 'non-eligible');
   const allHiddenCount = nonEligible.length + localAides.length;
@@ -184,9 +184,9 @@ export default function AidesScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.vedetteName}>{vedette.name}</Text>
               <View style={styles.vedetteBadgeRow}>
-                <View style={[styles.badge, { backgroundColor: getBadge(vedette.eligible).bg }]}>
-                  <Text style={[styles.badgeText, { color: getBadge(vedette.eligible).color }]}>
-                    {getBadge(vedette.eligible).label}
+                <View style={[styles.badge, { backgroundColor: getBadge(vedette).bg }]}>
+                  <Text style={[styles.badgeText, { color: getBadge(vedette).color }]}>
+                    {getBadge(vedette).label}
                   </Text>
                 </View>
                 {vedette.montantEstime && (
@@ -301,7 +301,7 @@ export default function AidesScreen() {
             </View>
           </View>
           {secondaires.map((aide) => {
-            const badge = getBadge(aide.eligible);
+            const badge = getBadge(aide);
             const isOpen = expandedSecondaryId === aide.id;
             return (
               // Le bouton de signalement est rendu HORS de la carte : imbriqué

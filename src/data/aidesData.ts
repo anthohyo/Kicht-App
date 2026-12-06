@@ -51,6 +51,65 @@ export interface AideResult {
   commentFaire: string[];
   lien: string;
   lienLabel: string;
+  /**
+   * Nuance l'affichage quand `eligible` ne suffit pas : « probable » remplace
+   * le badge « Éligible » (on ne connaît pas tous les critères), « peu-probable »
+   * signale une aide qu'on ne doit pas promettre (revenus trop hauts).
+   */
+  certitude?: 'probable' | 'peu-probable';
+}
+
+/**
+ * APL : on ne dit jamais « éligible ». La CAF regarde les revenus (ceux d'il y a
+ * deux ans), la zone, la composition du foyer — on n'a qu'une partie de tout ça.
+ * Seuils volontairement prudents pour une personne seule : au-dessus de
+ * ~1 500 €/mois, l'APL est faible ou nulle dans la plupart des villes.
+ */
+export const SEUIL_APL_PROBABLE = 1000;
+export const SEUIL_APL_PEU_PROBABLE = 1500;
+// Lien vers l'accueil : les adresses profondes de caf.fr changent souvent ; le chemin est donné dans l'étape.
+export const LIEN_SIMULATEUR_CAF = 'https://www.caf.fr';
+const ETAPE_SIMULATION_CAF =
+  'D\'abord, fais la simulation officielle sur caf.fr (Mes services en ligne → Faire une simulation → Le logement) : 5 minutes, et tu sais si tu y as droit et combien.';
+
+export type NiveauAPL = 'probable' | 'a-verifier' | 'peu-probable';
+
+export function evaluerAPL(
+  revenuMensuel: number,
+  loyer: number,
+): { niveau: NiveauAPL; f: { min: number; max: number; label: string } | null } {
+  if (revenuMensuel >= SEUIL_APL_PEU_PROBABLE) return { niveau: 'peu-probable', f: null };
+  const niveau: NiveauAPL = revenuMensuel < SEUIL_APL_PROBABLE ? 'probable' : 'a-verifier';
+  if (loyer <= 0) {
+    // Sans loyer, on ne donne une fourchette que si les revenus sont bas.
+    return { niveau, f: niveau === 'probable' ? { min: 100, max: 300, label: '100 à 300 €/mois' } : null };
+  }
+  let plafond: number;
+  let estimation: number;
+  if (revenuMensuel < 500) { plafond = 300; estimation = Math.min(loyer * 0.6, plafond); }
+  else if (revenuMensuel < SEUIL_APL_PROBABLE) { plafond = 250; estimation = Math.min(loyer * 0.45, plafond); }
+  else { plafond = 150; estimation = Math.min(loyer * 0.2, plafond); }
+  return { niveau, f: fourchette(Math.round(estimation), plafond) };
+}
+
+/** Champs communs à toutes les fiches APL selon le niveau estimé. */
+function champsAPL(niveau: NiveauAPL): Pick<AideResult, 'eligible' | 'certitude'> {
+  if (niveau === 'probable') return { eligible: 'oui', certitude: 'probable' };
+  if (niveau === 'peu-probable') return { eligible: 'peut-etre', certitude: 'peu-probable' };
+  return { eligible: 'peut-etre' };
+}
+
+const PHRASE_APL_PEU_PROBABLE =
+  'Avec tes revenus, l\'APL sera sans doute faible ou nulle : elle est calculée pour les revenus modestes. ' +
+  'Ça vaut quand même 5 minutes de simulation sur caf.fr, surtout si ton loyer est élevé ou si tes revenus ont baissé.';
+const PHRASE_APL_A_VERIFIER =
+  'Avec tes revenus, l\'APL est possible mais plus faible : seule la simulation de la CAF te donnera le vrai chiffre.';
+
+/** Ordre d'affichage : sûres d'abord, puis à vérifier, puis peu probables, puis non. */
+export function rangAide(a: AideResult): number {
+  if (a.eligible === 'non') return 3;
+  if (a.certitude === 'peu-probable') return 2;
+  return a.eligible === 'oui' ? 0 : 1;
 }
 
 export function simulerAides(profile: UserProfile): AideResult[] {
@@ -59,52 +118,56 @@ export function simulerAides(profile: UserProfile): AideResult[] {
   const reste = profile.monthlySalary - totalExpenses;
 
   // --- APL ---
+  // Une seule règle pour tous les logements (voir evaluerAPL) : jamais « éligible »,
+  // une estimation qui baisse avec les revenus, et toujours la simulation CAF en premier.
   const loyer = profile.expenses.loyer;
+  const resteSur = (l: number, f: { min: number; max: number }) =>
+    ` Sur un loyer de ${l} €, il te resterait environ ${Math.max(0, l - f.max)} à ${Math.max(0, l - f.min)} € à payer.`;
+  const montantsAPL = (f: { min: number; max: number; label: string } | null) => ({
+    montantEstime: f ? `~${f.label}` : undefined,
+    montantMensuelMin: f ? f.min : undefined,
+    montantMensuelMax: f ? f.max : undefined,
+  });
+  const nuanceRevenus = (niveau: NiveauAPL) =>
+    niveau === 'peu-probable' ? ` ${PHRASE_APL_PEU_PROBABLE}` : niveau === 'a-verifier' ? ` ${PHRASE_APL_A_VERIFIER}` : '';
+
   if (profile.housingType === 'futur') {
     // Emménagement à venir : l'APL n'est pas "non", elle est "pas encore".
     // Ce qui compte ici c'est le calendrier — la demande se fait dès le bail signé,
     // et le montant estimé aide à choisir un loyer soutenable AVANT de s'engager.
-    const loyerVise = profile.expenses.loyer;
-    let estimation = 0;
-    let plafond = 0;
-    if (loyerVise > 0) {
-      if (profile.monthlySalary < 500) { plafond = 300; estimation = Math.min(loyerVise * 0.6, plafond); }
-      else if (profile.monthlySalary < 1000) { plafond = 250; estimation = Math.min(loyerVise * 0.45, plafond); }
-      else if (profile.monthlySalary < 1500) { plafond = 200; estimation = Math.min(loyerVise * 0.3, plafond); }
-      else if (profile.monthlySalary < 2000) { plafond = 100; estimation = Math.min(loyerVise * 0.15, plafond); }
-    }
-    const f = estimation > 0 ? fourchette(estimation, plafond) : null;
-    const resteACharge = f && loyerVise > 0
-      ? ` Sur un loyer de ${loyerVise} €, il te resterait environ ${Math.max(0, loyerVise - f.max)} à ${Math.max(0, loyerVise - f.min)} € à payer.`
-      : '';
+    const { niveau, f } = evaluerAPL(profile.monthlySalary, loyer);
+    const resteACharge = f && loyer > 0 ? resteSur(loyer, f) : '';
+    const debut = niveau === 'probable'
+      ? `Tu devrais y avoir droit dès que tu auras un bail à ton nom.${resteACharge}`
+      : `Elle se demande dès que tu auras un bail à ton nom.${resteACharge}${nuanceRevenus(niveau)}`;
 
     aides.push({
       id: 'apl',
       name: 'APL (Aide au logement)',
       emoji: '🏠',
-      eligible: 'oui',
-      montantEstime: f ? `~${f.label}` : '~100 à 300 €/mois',
-      montantMensuelMin: f ? f.min : 100,
-      montantMensuelMax: f ? f.max : 300,
+      ...champsAPL(niveau),
+      ...montantsAPL(f),
       description:
-        `Tu y auras droit dès que tu auras un bail à ton nom.${resteACharge} ` +
+        `${debut} ` +
         'La demande se fait le mois de ton emménagement — pas avant, pas après : ' +
         'l\'APL n\'est jamais versée rétroactivement, chaque mois de retard est perdu.',
       conditions: [
         'Avoir un bail à ton nom (ou être colocataire déclaré)',
         'Le logement doit être ta résidence principale',
+        'Avoir des revenus modestes (la CAF regarde tes revenus d\'il y a deux ans)',
         'Faire la demande le mois de l\'emménagement — aucun rattrapage possible',
         'Le logement doit être conventionné ou décent (la plupart le sont)',
       ],
       commentFaire: [
         'AVANT de chercher : demande ta garantie Visale (caution gratuite d\'Action Logement)',
+        ETAPE_SIMULATION_CAF,
         'Crée ton compte sur caf.fr dès maintenant, ça prend 10 minutes',
         'Garde sous la main : pièce d\'identité, RIB, et le bail dès signature',
         'Le mois de l\'emménagement : fais la demande d\'aide au logement sur caf.fr',
         'Compte environ 2 mois avant le premier versement — prévois ta trésorerie',
       ],
-      lien: 'https://www.caf.fr',
-      lienLabel: 'Créer mon compte sur caf.fr',
+      lien: LIEN_SIMULATEUR_CAF,
+      lienLabel: 'Simuler mon APL sur caf.fr',
     });
   } else if (profile.housingType === 'parents') {
     aides.push({
@@ -118,106 +181,45 @@ export function simulerAides(profile: UserProfile): AideResult[] {
       lien: 'https://www.caf.fr',
       lienLabel: 'En savoir plus sur caf.fr',
     });
-  } else if (profile.housingType === 'crous') {
-    // Le loyer d'une résidence CROUS est un vrai loyer : il n'y a aucune raison
-    // de laisser cette aide sans montant alors qu'on sait la calculer. Sans
-    // chiffre, l'aide la plus importante de l'utilisateur passe inaperçue.
-    const loyerCrous = profile.expenses.loyer;
-    let estCrous = 0, plafCrous = 0;
-    if (loyerCrous > 0) {
-      if (profile.monthlySalary < 500) { plafCrous = 300; estCrous = Math.min(loyerCrous * 0.6, plafCrous); }
-      else if (profile.monthlySalary < 1000) { plafCrous = 250; estCrous = Math.min(loyerCrous * 0.45, plafCrous); }
-      else if (profile.monthlySalary < 1500) { plafCrous = 200; estCrous = Math.min(loyerCrous * 0.3, plafCrous); }
-      else if (profile.monthlySalary < 2000) { plafCrous = 100; estCrous = Math.min(loyerCrous * 0.15, plafCrous); }
-    }
-    const fCrous = estCrous > 0 ? fourchette(estCrous, plafCrous) : null;
+  } else {
+    // Locataire (seul, coloc, foyer, résidence CROUS) — même calcul partout :
+    // le loyer d'une résidence CROUS est un vrai loyer.
+    const enCrous = profile.housingType === 'crous';
+    const { niveau, f } = evaluerAPL(profile.monthlySalary, loyer);
+    const base = enCrous
+      ? 'En résidence CROUS, l\'APL fonctionne comme ailleurs.'
+      : 'Aide mensuelle pour réduire ton loyer, versée par la CAF.';
+    const detail = f && loyer > 0
+      ? resteSur(loyer, f)
+      : loyer > 0 || niveau !== 'probable'
+        ? ''
+        : ' Renseigne ton loyer dans ton profil pour affiner l\'estimation.';
+    const fin = ' Le montant exact dépend aussi de ta ville et de tes revenus d\'il y a deux ans — la simulation de la CAF te donne le vrai chiffre. Elle n\'est pas rétroactive : demande-la dès ton entrée dans le logement.';
+
     aides.push({
       id: 'apl',
       name: 'APL (Aide au logement)',
       emoji: '🏠',
-      eligible: fCrous ? 'oui' : 'peut-etre',
-      montantEstime: fCrous ? `~${fCrous.label}` : undefined,
-      montantMensuelMin: fCrous ? fCrous.min : undefined,
-      montantMensuelMax: fCrous ? fCrous.max : undefined,
-      description: fCrous
-        ? `En résidence CROUS, l'APL fonctionne comme ailleurs. Sur ton loyer de ${loyerCrous} €, il te resterait environ ${Math.max(0, loyerCrous - fCrous.max)} à ${Math.max(0, loyerCrous - fCrous.min)} € à payer. Fais ta demande sur caf.fr dès ton entrée en résidence — elle n'est pas rétroactive.`
-        : 'En résidence CROUS, tu peux toucher l\'APL résidence. Le montant dépend de ton loyer et de tes revenus. Fais ta demande sur caf.fr dès ton entrée en résidence.',
+      ...champsAPL(niveau),
+      ...montantsAPL(f),
+      description: `${base}${detail}${nuanceRevenus(niveau)}${fin}`,
       conditions: [
         'Être locataire (ou colocataire)',
         'Le logement doit être ta résidence principale',
-        'Avoir des revenus modestes',
+        'Avoir des revenus modestes (la CAF regarde tes revenus d\'il y a deux ans)',
         'Avoir un bail à ton nom',
       ],
       commentFaire: [
+        ETAPE_SIMULATION_CAF,
         'Crée ton compte sur caf.fr',
         'Va dans "Faire une demande de prestation"',
         'Sélectionne "Aide au logement"',
         'Remplis le formulaire (bail, RIB, revenus)',
         'Délai : environ 2 mois pour le 1er versement',
       ],
-      lien: 'https://www.caf.fr',
-      lienLabel: 'Faire ma demande sur caf.fr',
+      lien: LIEN_SIMULATEUR_CAF,
+      lienLabel: 'Simuler mon APL sur caf.fr',
     });
-  } else {
-    // Logement éligible (seul, coloc, foyer) — on a ou pas le montant du loyer
-    const CONDITIONS_APL = [
-      'Être locataire (ou colocataire)',
-      'Le logement doit être ta résidence principale',
-      'Avoir des revenus modestes',
-      'Avoir un bail à ton nom',
-    ];
-    const COMMENT_FAIRE_APL = [
-      'Crée ton compte sur caf.fr',
-      'Va dans "Faire une demande de prestation"',
-      'Sélectionne "Aide au logement"',
-      'Remplis le formulaire (bail, RIB, revenus)',
-      'Délai : environ 2 mois pour le 1er versement',
-    ];
-
-    if (loyer > 0) {
-      // Estimation précise avec le loyer connu
-      let montantAPL = 0;
-      let plafondAPL = 0;
-      if (profile.monthlySalary < 500) { plafondAPL = 300; montantAPL = Math.min(loyer * 0.6, plafondAPL); }
-      else if (profile.monthlySalary < 1000) { plafondAPL = 250; montantAPL = Math.min(loyer * 0.45, plafondAPL); }
-      else if (profile.monthlySalary < 1500) { plafondAPL = 200; montantAPL = Math.min(loyer * 0.3, plafondAPL); }
-      else if (profile.monthlySalary < 2000) { plafondAPL = 100; montantAPL = Math.min(loyer * 0.15, plafondAPL); }
-      montantAPL = Math.round(montantAPL);
-      // Fourchette plutôt qu'un chiffre unique : on ignore la zone géographique,
-      // qui fait varier l'APL du simple au double entre Paris et une petite ville.
-      const fAPL = montantAPL > 0 ? fourchette(montantAPL, plafondAPL) : null;
-
-      aides.push({
-        id: 'apl',
-        name: 'APL (Aide au logement)',
-        emoji: '🏠',
-        eligible: montantAPL > 0 ? 'oui' : 'peut-etre',
-        montantEstime: fAPL ? `~${fAPL.label}` : undefined,
-        montantMensuelMin: fAPL ? fAPL.min : undefined,
-        montantMensuelMax: fAPL ? fAPL.max : undefined,
-        description: 'Aide mensuelle pour réduire ton loyer, versée par la CAF. Le montant exact dépend aussi de ta ville — le simulateur de la CAF te donnera le chiffre définitif.',
-        conditions: CONDITIONS_APL,
-        commentFaire: COMMENT_FAIRE_APL,
-        lien: 'https://www.caf.fr',
-        lienLabel: 'Faire ma demande sur caf.fr',
-      });
-    } else {
-      // Loyer non renseigné, mais situation éligible — c'est un droit, pas un "peut-être"
-      aides.push({
-        id: 'apl',
-        name: 'APL (Aide au logement)',
-        emoji: '🏠',
-        eligible: 'oui',
-        montantEstime: '~100–300 €/mois',
-        montantMensuelMin: 100,
-        montantMensuelMax: 300,
-        description: 'Tu es locataire — tu as le droit à l\'APL. Renseigne ton loyer dans "Mon mois" → Profil pour calculer le montant exact.',
-        conditions: CONDITIONS_APL,
-        commentFaire: COMMENT_FAIRE_APL,
-        lien: 'https://www.caf.fr',
-        lienLabel: 'Faire ma demande sur caf.fr',
-      });
-    }
   }
 
   // --- Restriction APL des étudiants internationaux ---
