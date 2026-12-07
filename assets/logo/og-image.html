@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>og</title>
+<style>body{margin:0;background:#000}canvas{display:block;width:1200px;height:630px}</style>
+<canvas id="c" width="1200" height="630"></canvas>
+<script>
+(async () => {
+  const f = new FontFace('Bricolage', 'url(police/BricolageGrotesque.ttf)', { weight: '200 800' });
+  await f.load(); document.fonts.add(f);
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 1200, 630);
+  g.addColorStop(0, '#22124A'); g.addColorStop(0.55, '#140C2A'); g.addColorStop(1, '#0A0A0F');
+  x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
+  // icône
+  x.save(); x.translate(90, 165); x.scale(3, 3);
+  x.fillStyle = '#7C3AED'; x.beginPath(); x.roundRect(2, 2, 96, 96, 24); x.fill();
+  x.translate(3, 0);
+  x.fillStyle = '#FFFFFF'; x.fill(new Path2D('M16 84 V68 H36 V54 H56 V40 H78 V84 Z'));
+  x.beginPath(); x.arc(67, 27, 11, 0, Math.PI * 2); x.fillStyle = '#FBBF24'; x.fill();
+  x.lineWidth = 3; x.strokeStyle = '#F59E0B'; x.stroke();
+  x.restore();
+  // mot
+  const T = 118, X0 = 440, B = 282;
+  x.font = `800 ${T}px Bricolage`; x.letterSpacing = `${-0.025 * T}px`; x.textBaseline = 'alphabetic';
+  let px = X0;
+  const parts = [['k', '#F1F1F6'], ['ı', '#F1F1F6'], ['cht', '#F1F1F6'], ['app', '#A78BFA']];
+  let coin;
+  for (const [t, col] of parts) {
+    x.fillStyle = col; x.fillText(t, px, B);
+    const m = x.measureText(t);
+    if (t === 'ı') coin = { cx: px + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 - m.actualBoundingBoxLeft, top: B - m.actualBoundingBoxAscent };
+    px += m.width;
+  }
+  const r = 0.14 * T;
+  x.beginPath(); x.arc(coin.cx, coin.top - r - 0.035 * T, r, 0, Math.PI * 2);
+  x.fillStyle = '#FBBF24'; x.fill(); x.lineWidth = 0.045 * T; x.strokeStyle = '#F59E0B'; x.stroke();
+  // textes
+  x.letterSpacing = '0px';
+  x.font = '600 36px system-ui, -apple-system, sans-serif'; x.fillStyle = '#C4B5FD';
+  x.fillText('Tes aides et tes démarches', X0 + 4, 362);
+  x.fillText('quand tu pars vivre seul', X0 + 4, 408);
+  let s = 25; const pied = 'Gratuit · sans compte · tes données restent sur ton téléphone';
+  do { x.font = `400 ${s}px system-ui, -apple-system, sans-serif`; s--; } while (x.measureText(pied).width > 1200 - X0 - 44);
+  x.fillStyle = '#9CA3AF'; x.fillText(pied, X0 + 4, 470);
+  window.fini = { motFin: px, coin };
+})();
+async function envoyer() { return (await fetch('/', { method: 'POST', body: document.getElementById('c').toDataURL('image/png') })).text(); }
+</script>
