@@ -52,12 +52,21 @@ export const VERSION_APP = '1.0.0';
  */
 export const NEWSLETTER_URL = '';
 
+/**
+ * Formulaire Brevo « Préviens-moi quand KichtApp sort sur iPhone ».
+ * Liste « KichtApp — sortie iPhone » : un seul envoi le jour de la sortie, puis
+ * la liste est supprimée. Lien public du formulaire uniquement, jamais de clé.
+ * Utilisé par la landing (public/bienvenue) et la page confidentialité.
+ */
+export const LISTE_IPHONE_URL =
+  'https://6183687a.sibforms.com/serve/MUIFAAS6Dz9-plexI8l_-M2ZoIX1sdcpsHyY23Pnkol19nyyAQgr3OGrFIMzv66HAJy-lRFJxeQt7H65u2Mb4faJ23q72aMWxzTA1MZsUS_xo4QTiu_3I9R1CogKIoYJ0g4L6l6kkBowbJ28J7QHYdcTyrZHRi-nwIG3bNSdtUOiKExZowHl3SkOCGbzyLjeUDpttaVX-VTFl9U2NA==';
+
 export function newsletterActive(): boolean {
   return NEWSLETTER_URL.startsWith('https://');
 }
 
 /** Date de la dernière révision des textes légaux, affichée en bas de chaque page. */
-export const DERNIERE_MAJ_LEGAL = '19 octobre 2026';
+export const DERNIERE_MAJ_LEGAL = '8 décembre 2026';
 
 /** Lien « écrire à l'éditeur » avec un objet pré-rempli. */
 export function mailto(objet: string): string {

@@ -239,7 +239,7 @@ test('la configuration de la newsletter ne contient jamais de clé', () => {
 // même interrupteur, pour qu'ils ne puissent pas diverger.
 test('les textes de confidentialité suivent l\'état réel de la newsletter', () => {
   const ecran = lire('src/screens/ConfidentialiteScreen.tsx');
-  assert.match(ecran, /newsletterActive\(\)\s*\?[\s\S]*?:\s*'Aucun compte, aucune inscription, aucune adresse e-mail demandée\.'/,
+  assert.match(ecran, /newsletterActive\(\)\s*\?[\s\S]*?:\s*'Aucun compte, aucune inscription, aucune adresse e-mail demandée dans l\\'app\.'/,
     'la promesse « aucune adresse e-mail » doit dépendre de newsletterActive()');
   assert.match(ecran, /newsletterActive\(\) && \([\s\S]*?La lettre du Parrain/,
     'la section consacrée à la lettre doit n\'apparaître que si elle est active');
@@ -397,4 +397,13 @@ test("l'Accueil ne promet plus de montant de prime d'activité écrit en dur", (
   assert.doesNotMatch(src, /150–200 €\/mois/);
   assert.doesNotMatch(src, /Tu es éligible à la prime/);
   assert.match(src, /montantPrimeActivite\(/);
+});
+
+test('LISTE_IPHONE_URL est une adresse https publique, sans clé', () => {
+  const { LISTE_IPHONE_URL } = require('../.test-build/src/legal.js');
+  assert.match(LISTE_IPHONE_URL, /^https:\/\/\S+$/);
+  assert.doesNotMatch(LISTE_IPHONE_URL, /xkeysib|xsmtpsib|api[-_]?key|token|secret/i);
+  const fs = require('fs');
+  assert.ok(fs.readFileSync('public/bienvenue/index.html', 'utf8').includes(LISTE_IPHONE_URL),
+    'la landing doit pointer vers le même formulaire que src/legal.ts');
 });

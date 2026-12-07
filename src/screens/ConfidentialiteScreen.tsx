@@ -158,7 +158,7 @@ export default function ConfidentialiteScreen() {
           // reste absolue ; ensuite, elle dit précisément où est l'exception.
           newsletterActive()
             ? 'Aucun compte, aucune inscription. Aucune adresse e-mail demandée dans l\'app — seulement si tu t\'abonnes à la lettre, sur une page à part.'
-            : 'Aucun compte, aucune inscription, aucune adresse e-mail demandée.',
+            : 'Aucun compte, aucune inscription, aucune adresse e-mail demandée dans l\'app.',
           'Aucun traceur, aucune statistique d\'usage, aucun cookie publicitaire.',
           'Aucune revente ni partage de tes données — il n\'y a rien à vendre, rien ne sort d\'ici.',
           'Aucune publicité.',
@@ -254,6 +254,18 @@ export default function ConfidentialiteScreen() {
         >
           <Text style={styles.dangerBtnText}>Effacer toutes mes données</Text>
         </TouchableOpacity>
+      </View>
+
+      <Text style={styles.sectionTitle}>La liste « Préviens-moi » (sortie iPhone)</Text>
+      <View style={styles.card}>
+        <Text style={styles.plainText}>
+          Elle est facultative et se trouve sur une page à part, pas dans l'app. Si tu t'y inscris, ton
+          adresse e-mail est recueillie par Brevo, prestataire français, avec une double confirmation.
+          {'\n\n'}
+          Elle sert à une seule chose : t'envoyer un mail le jour où KichtApp sort sur l'App Store. Elle
+          n'est jamais reliée à ce que tu saisis dans l'app. Après cet envoi, la liste est supprimée. Tu
+          peux te désinscrire à tout moment avec le lien du mail, ou en écrivant à l'éditeur.
+        </Text>
       </View>
 
       {/* ── Cookies : la question revient tout le temps, autant y répondre ici ── */}
