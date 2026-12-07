@@ -22,3 +22,5 @@ npm-debug.log*
 
 # Build des tests
 .test-build/
+
+assets/logo/frames/
