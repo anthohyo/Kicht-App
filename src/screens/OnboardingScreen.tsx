@@ -15,6 +15,7 @@ import { RootStackParamList, UserProfile, UserStatus, SchoolType, HousingType } 
 import { saveProfile } from '../utils/storage';
 import { colors, radius, spacing } from '../theme';
 import { detectGeo, Commune } from '../data/geoFrance';
+import { prendrePreremplissage } from '../utils/preremplissage';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
@@ -39,6 +40,8 @@ const HOUSING_OPTIONS: { value: HousingType; label: string; hint: string }[] = [
 
 export default function OnboardingScreen({ navigation }: Props) {
   const [step, setStep] = useState(0);
+  // Réponses déjà données dans le simulateur de la landing page : on ne les redemande pas.
+  const [pre] = useState(prendrePreremplissage);
 
   // Étape 0 — identité + statut
   const [firstName, setFirstName] = useState('');
@@ -47,11 +50,11 @@ export default function OnboardingScreen({ navigation }: Props) {
   // réputé avoir 20 ans : un jeune de 28 ans se voyait proposer des aides
   // auxquelles il n'a pas droit.
   const [age, setAge] = useState('');
-  const [status, setStatus] = useState<UserStatus>('etudiant');
+  const [status, setStatus] = useState<UserStatus>(pre?.status ?? 'etudiant');
 
   // Étape 1 — logement + loyer + école + ville
-  const [housingType, setHousingType] = useState<HousingType>('seul');
-  const [loyer, setLoyer] = useState('');
+  const [housingType, setHousingType] = useState<HousingType>(pre?.housingType ?? 'seul');
+  const [loyer, setLoyer] = useState(pre?.loyer ? String(pre.loyer) : '');
   const [schoolType, setSchoolType] = useState<SchoolType>('public');
   const [villeInput, setVilleInput] = useState('');
   const [detectedGeo, setDetectedGeo] = useState<Commune | null>(null);
@@ -64,7 +67,7 @@ export default function OnboardingScreen({ navigation }: Props) {
   const [geoEtudes, setGeoEtudes] = useState<Commune | null>(null);
 
   // Étape 2 — revenus
-  const [salary, setSalary] = useState('');
+  const [salary, setSalary] = useState(pre?.revenu !== undefined ? String(pre.revenu) : '');
 
   // La question « qu'est-ce qui t'aiderait le plus ? » a été retirée : elle
   // rallongeait l'entrée sans rien changer d'utile, puisque l'Accueil affiche
@@ -156,6 +159,11 @@ export default function OnboardingScreen({ navigation }: Props) {
               Ton prénom et ton âge, c'est tout ce qu'on demande. L'âge sert à savoir quelles
               aides te concernent : beaucoup s'arrêtent à 25, 26 ou 30 ans.
             </Text>
+            {pre && (
+              <Text style={styles.repris} aria-live="polite">
+                On a repris tes réponses du simulateur : statut, logement, loyer et revenus. Tu peux les changer.
+              </Text>
+            )}
             <TextInput
               style={styles.input}
               placeholder="Ton prénom"
@@ -542,6 +550,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     fontSize: 13,
     color: colors.textMuted,
+  },
+  repris: {
+    color: colors.primaryLight,
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: spacing.md,
   },
   statusOption: {
     padding: 14,

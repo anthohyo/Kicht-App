@@ -22,6 +22,7 @@
     "src/utils/parrainAI.ts",
     "src/utils/sauvegarde.ts",
     "src/legal.ts",
-    "src/utils/signalement.ts"
+    "src/utils/signalement.ts",
+    "src/utils/preremplissage.ts"
   ]
 }

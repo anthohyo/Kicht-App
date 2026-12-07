@@ -7,6 +7,8 @@ import RootNavigator from './src/navigation/RootNavigator';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { colors } from './src/theme';
 import { resynchroniserRappels } from './src/utils/notifications';
+// Lit tout de suite les réponses du simulateur de la landing, avant que la navigation réécrive l'adresse.
+import './src/utils/preremplissage';
 
 // Thème sombre pour React Navigation
 const DarkTheme = {

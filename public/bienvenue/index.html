@@ -52,6 +52,7 @@ nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.02em}
 .logo-k{width:34px;height:34px;display:block;flex:none}
+.logo-mot{display:block;height:25px;width:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;
   font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s,background .15s,box-shadow .2s}
 .btn:active{transform:scale(.97)}
@@ -131,12 +132,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(
 input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:var(--violet)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 0 0 6px rgba(124,58,237,.35)}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(124,58,237,.35)}
-@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
-.res{position:relative;isolation:isolate}
-.res::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;z-index:-1;
-  background:conic-gradient(from var(--ang),transparent 0 70%,var(--violet-l) 80%,var(--or) 88%,transparent 96%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:tour 5s linear infinite}
-@keyframes tour{to{--ang:360deg}}
+.res{border-color:rgba(167,139,250,.38)}
 .res{background:linear-gradient(160deg,rgba(124,58,237,.22),var(--card) 55%);display:flex;flex-direction:column}
 .res-l{color:var(--text2);font-weight:650}
 .res-big{font-size:clamp(40px,6vw,64px);font-weight:860;letter-spacing:-.05em;line-height:1.05;margin:6px 0 4px;font-variant-numeric:tabular-nums}
@@ -189,6 +185,14 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .trust p{color:var(--text2);font-size:15px}
 
 /* ── Final ── */
+.faq{margin-top:32px;max-width:760px;display:flex;flex-direction:column;gap:10px}
+.faq details{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:0 20px}
+.faq summary{cursor:pointer;list-style:none;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:700;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;color:var(--violet-l);font-size:24px;font-weight:400;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq summary:focus-visible{outline:2px solid var(--violet-l);outline-offset:4px;border-radius:8px}
+.faq details p{color:var(--text2);font-size:16px;line-height:1.55;padding-bottom:18px}
 .final{text-align:center;padding:96px 0 120px}
 .final h2{margin-inline:auto;max-width:16ch}
 .final .sub{margin-inline:auto}
@@ -239,7 +243,7 @@ footer nav{all:unset;display:flex;gap:18px}
 
 <nav aria-label="Navigation principale">
   <div class="wrap">
-    <a class="logo" href="#haut" aria-label="KichtApp, retour en haut"><svg class="logo-k" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="24" fill="#7C3AED"/><g transform="translate(3 0)"><path d="M16 84 V68 H36 V54 H56 V40 H78 V84 Z" fill="#fff"/><circle cx="67" cy="27" r="11" fill="#FBBF24" stroke="#F59E0B" stroke-width="3"/></g></svg>KichtApp</a>
+    <a class="logo" href="#haut" aria-label="KichtApp, retour en haut"><svg class="logo-k" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="24" fill="#7C3AED"/><g transform="translate(3 0)"><path d="M16 84 V68 H36 V54 H56 V40 H78 V84 Z" fill="#fff"/><circle cx="67" cy="27" r="11" fill="#FBBF24" stroke="#F59E0B" stroke-width="3"/></g></svg><img class="logo-mot" src="mot-kichtapp.png" width="93" height="25" alt=""></a>
     <a class="btn btn-g" href="/">Ouvrir l'app</a>
   </div>
 </nav>
@@ -322,8 +326,8 @@ footer nav{all:unset;display:flex;gap:18px}
           <p class="res-big" id="res-big">—</p>
           <p class="res-note" id="res-note"></p>
           <ul class="liste" id="liste"></ul>
-          <a class="btn btn-p" href="/">Voir tout le détail dans l'app</a>
-          <p class="legal">Estimation indicative, pas tes droits définitifs : le vrai chiffre se calcule sur caf.fr. Rien de ce que tu touches ici n'est enregistré ni envoyé.</p>
+          <a class="btn btn-p" id="vers-app" href="/">Retrouver tout ça dans l'app</a>
+          <p class="legal">Estimation indicative, pas tes droits définitifs : le vrai chiffre se calcule sur caf.fr. Rien n'est enregistré ni envoyé : si tu ouvres l'app, tes réponses y passent directement, sans quitter ton téléphone.</p>
         </div>
       </div>
     </div>
@@ -398,6 +402,22 @@ footer nav{all:unset;display:flex;gap:18px}
     </div>
   </section>
 
+  <!-- ── FAQ ── -->
+  <section aria-labelledby="faq-titre">
+    <div class="wrap">
+      <p class="eyebrow rv">Questions</p>
+      <h2 id="faq-titre" class="rv">Ce que tout le monde demande.</h2>
+      <div class="faq rv">
+        <details><summary>Pourquoi c'est gratuit ?</summary><p>Aujourd'hui, KichtApp ne gagne rien : c'est un projet indépendant. Pas de pub, pas de lien sponsorisé, et tes données ne sont pas revendues : elles ne quittent même pas ton téléphone.</p></details>
+        <details><summary>Qui est derrière ?</summary><p>Un projet indépendant, né en France, par quelqu'un qui est passé par ces démarches. Ce n'est ni une banque, ni une assurance, ni un organisme public : on n'a rien à te vendre.</p></details>
+        <details><summary>Mes données vont où ?</summary><p>Nulle part. Ce que tu renseignes reste sur ton téléphone : pas de compte, pas de serveur qui garde ton profil. Si tu supprimes l'app, tout part avec.</p></details>
+        <details><summary>Les montants sont fiables ?</summary><p>Ce sont des estimations faites avec les règles officielles (CAF, CROUS, service-public.fr). Elles te disent quoi demander, pas combien tu toucheras au centime : le chiffre exact, c'est l'organisme qui le calcule. C'est pour ça qu'on écrit « probable » ou « à vérifier », jamais « tu y as droit ».</p></details>
+        <details><summary>Ça remplace la CAF ?</summary><p>Non. KichtApp te dit quelles aides demander, dans quel ordre et avec quels papiers. La demande se fait toujours sur le site officiel (caf.fr, messervices.etudiant.gouv.fr…) : on te donne le lien direct.</p></details>
+      </div>
+    </div>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi c'est gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Aujourd'hui, KichtApp ne gagne rien : c'est un projet indépendant. Pas de pub, pas de lien sponsorisé, et tes données ne sont pas revendues : elles ne quittent même pas ton téléphone."}}, {"@type": "Question", "name": "Qui est derrière ?", "acceptedAnswer": {"@type": "Answer", "text": "Un projet indépendant, né en France, par quelqu'un qui est passé par ces démarches. Ce n'est ni une banque, ni une assurance, ni un organisme public : on n'a rien à te vendre."}}, {"@type": "Question", "name": "Mes données vont où ?", "acceptedAnswer": {"@type": "Answer", "text": "Nulle part. Ce que tu renseignes reste sur ton téléphone : pas de compte, pas de serveur qui garde ton profil. Si tu supprimes l'app, tout part avec."}}, {"@type": "Question", "name": "Les montants sont fiables ?", "acceptedAnswer": {"@type": "Answer", "text": "Ce sont des estimations faites avec les règles officielles (CAF, CROUS, service-public.fr). Elles te disent quoi demander, pas combien tu toucheras au centime : le chiffre exact, c'est l'organisme qui le calcule. C'est pour ça qu'on écrit « probable » ou « à vérifier », jamais « tu y as droit »."}}, {"@type": "Question", "name": "Ça remplace la CAF ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. KichtApp te dit quelles aides demander, dans quel ordre et avec quels papiers. La demande se fait toujours sur le site officiel (caf.fr, messervices.etudiant.gouv.fr…) : on te donne le lien direct."}}]}</script>
+  </section>
+
   <!-- ── Final ── -->
   <section class="final" aria-labelledby="final-titre">
     <div class="wrap">
@@ -458,6 +478,8 @@ footer nav{all:unset;display:flex;gap:18px}
   function rendre() {
     const r = +revenu.value, l = +loyer.value;
     $('revenu-v').textContent = `${euros(r)} €`;
+    // Les réponses passent à l'app après le « # » : cette partie de l'adresse ne quitte jamais le navigateur.
+    $('vers-app').href = '/#' + new URLSearchParams({ depuis: 'simulateur', statut: etat.statut, logement: etat.logement, revenu: r, loyer: etat.logement === 'parents' ? 0 : l });
     $('loyer-v').textContent = `${euros(l)} €`;
     for (const el of [revenu, loyer]) el.style.setProperty('--p', `${(el.value / el.max) * 100}%`);
     $('q-loyer').hidden = etat.logement === 'parents';
