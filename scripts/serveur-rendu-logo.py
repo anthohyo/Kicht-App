@@ -1,5 +1,5 @@
 import base64, http.server, os, urllib.parse
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'logo'))  # sert assets/logo/, images dans assets/logo/frames/
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
