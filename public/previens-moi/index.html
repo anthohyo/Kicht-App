@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!--
+  Page « Préviens-moi » (sortie iPhone). Page autonome, comme la landing :
+  aucune police distante, aucun traceur, aucune image externe.
+  Le formulaire envoie l'adresse au formulaire Brevo (même adresse que
+  LISTE_IPHONE_URL dans src/legal.ts, vérifié par tests/structure.test.js).
+  Brevo envoie ensuite le mail de double confirmation (modèle « KichtApp —
+  confirmation sortie iPhone ») : sans clic dans ce mail, personne n'est inscrit.
+  Sans JavaScript, le formulaire marche quand même (envoi classique vers Brevo).
+-->
+<title>Préviens-moi · KichtApp sur iPhone</title>
+<meta name="description" content="Un seul mail, le jour où KichtApp arrive sur l'App Store. Ton adresse est supprimée ensuite." />
+<meta name="theme-color" content="#0A0A0F" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex" />
+<meta property="og:title" content="KichtApp arrive sur iPhone" />
+<meta property="og:description" content="Un seul mail, le jour de la sortie. Ton adresse est supprimée ensuite." />
+<meta property="og:image" content="/og-image.png" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<style>
+:root{
+  --bg:#0A0A0F; --card:#14141F; --card2:#1C1C2E;
+  --violet:#7C3AED; --violet-l:#A78BFA; --accent:#C084FC;
+  --or:#FBBF24; --or-d:#F59E0B;
+  --text:#F1F1F6; --text2:#9CA3AF; --muted:#868D99;
+  --ok:#10B981; --err:#F87171;
+  --border:#2A2A40; --border2:#3A3A55;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;min-height:100svh;
+  display:flex;flex-direction:column;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--violet-l);outline-offset:3px;border-radius:8px}
+
+/* Fond : halo violet qui respire */
+.halo{position:fixed;inset:-20%;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(50vmax 36vmax at 80% 0%,rgba(124,58,237,.32),transparent 60%),
+    radial-gradient(40vmax 30vmax at 0% 40%,rgba(192,132,252,.14),transparent 60%),
+    radial-gradient(30vmax 24vmax at 60% 100%,rgba(251,191,36,.07),transparent 60%);
+  animation:respire 12s ease-in-out infinite alternate}
+@keyframes respire{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+
+header{width:min(560px,100% - 40px);margin:0 auto;padding:22px 0;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:34px;height:34px;display:block}
+.logo img{display:block;height:25px;width:auto}
+.retour{color:var(--text2);font-size:14px;font-weight:600;text-decoration:none}
+.retour:hover{color:var(--text)}
+
+main{flex:1;display:grid;place-items:center;padding:8px 20px 40px}
+.carte{position:relative;width:min(520px,100%);background:linear-gradient(180deg,rgba(28,28,46,.92),rgba(20,20,31,.92));
+  border:1px solid var(--border2);border-radius:32px;padding:40px 32px 32px;
+  box-shadow:0 40px 100px -40px rgba(124,58,237,.6),inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Bordure qui tourne doucement */
+.carte::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--a,0deg),transparent 0 70%,rgba(167,139,250,.9) 82%,rgba(251,191,36,.8) 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:tourne 6s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes tourne{to{--a:360deg}}
+
+/* Les marches : elles montent une à une, puis la pièce tombe en haut */
+.scene{width:150px;height:120px;margin:0 auto 22px;display:block;overflow:visible}
+.marche{transform-box:fill-box;transform-origin:bottom;animation:pousse .55s cubic-bezier(.2,.9,.3,1.3) both}
+.m1{animation-delay:.15s}.m2{animation-delay:.3s}.m3{animation-delay:.45s}
+@keyframes pousse{from{transform:scaleY(0)}to{transform:none}}
+.piece{animation:tombe .9s cubic-bezier(.3,0,.3,1) .8s both}
+@keyframes tombe{
+  0%{transform:translateY(-120px);opacity:0}
+  45%{transform:translateY(0);opacity:1}
+  62%{transform:translateY(-16px)}
+  78%{transform:translateY(0)}
+  88%{transform:translateY(-4px)}
+  100%{transform:none;opacity:1}}
+.eclat{transform-box:fill-box;transform-origin:center;animation:eclat .7s ease-out 1.2s both}
+@keyframes eclat{from{transform:scale(.3);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.lueur{transform-box:fill-box;transform-origin:center;animation:lueur 2.6s ease-in-out 1.8s infinite}
+@keyframes lueur{50%{opacity:.35}}
+
+.entre{animation:entre .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entre{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.d1{animation-delay:1s}.d2{animation-delay:1.1s}.d3{animation-delay:1.2s}.d4{animation-delay:1.3s}.d5{animation-delay:1.4s}
+
+.badge{display:flex;width:max-content;margin:0 auto 16px;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--violet-l);
+  background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.35);padding:5px 13px;border-radius:999px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 12px var(--or);animation:pouls 1.6s ease-in-out infinite}
+@keyframes pouls{50%{transform:scale(.6);opacity:.6}}
+h1{font-size:clamp(30px,7vw,42px);line-height:1.05;letter-spacing:-.04em;font-weight:850;text-align:center}
+h1 .hl{background:linear-gradient(100deg,var(--violet-l),var(--accent) 45%,var(--or) 70%,var(--violet-l));background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 5s linear infinite}
+@keyframes brille{to{background-position:-220% 0}}
+.lead{color:var(--text2);text-align:center;margin:14px auto 26px;max-width:34ch;font-size:17px}
+.lead b{color:var(--text);font-weight:650}
+
+form{display:flex;flex-direction:column;gap:12px}
+label.titre{font-size:14px;font-weight:700;color:var(--text2)}
+.champ{position:relative}
+input[type=email]{width:100%;height:58px;padding:0 18px;border-radius:18px;border:1.5px solid var(--border2);background:rgba(10,10,15,.6);
+  color:var(--text);font:600 17px var(--font);transition:border-color .2s,box-shadow .2s,background .2s}
+input[type=email]::placeholder{color:#5C6270}
+input[type=email]:focus{outline:none;border-color:var(--violet-l);background:rgba(10,10,15,.85);box-shadow:0 0 0 5px rgba(124,58,237,.22)}
+.champ.faux input{border-color:var(--err);animation:secoue .4s}
+@keyframes secoue{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.erreur{min-height:20px;font-size:14px;color:var(--err);font-weight:600}
+.pot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+.btn{position:relative;overflow:hidden;height:58px;border:0;border-radius:999px;cursor:pointer;font:800 17px var(--font);color:#fff;
+  background:var(--violet);box-shadow:0 12px 34px -10px rgba(124,58,237,.9);transition:transform .15s,background .2s,box-shadow .2s;
+  display:flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{background:#8B5CF6;box-shadow:0 16px 40px -10px rgba(124,58,237,1)}
+.btn:active{transform:scale(.97)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);
+  transform:translateX(-100%);animation:reflet 3.2s ease-in-out 2s infinite}
+@keyframes reflet{40%,100%{transform:translateX(100%)}}
+.btn .rond{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;display:none;animation:rond .7s linear infinite}
+@keyframes rond{to{transform:rotate(360deg)}}
+.btn[aria-busy=true]{pointer-events:none;background:#6D28D9}
+.btn[aria-busy=true] .rond{display:block}
+.btn[aria-busy=true] .txt{opacity:.85}
+
+.promesses{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:22px;color:var(--text2);font-size:14px;font-weight:600}
+.promesses li{display:flex;gap:10px;align-items:flex-start}
+.promesses li::before{content:"";flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--or);box-shadow:0 0 10px rgba(251,191,36,.6)}
+.promesses a{color:var(--violet-l);text-underline-offset:3px}
+
+/* Succès */
+.succes{display:none;text-align:center}
+.carte.fini .avant{display:none}
+.carte.fini .succes{display:block}
+.enveloppe{width:110px;height:110px;margin:0 auto 18px;display:block;animation:arrive .8s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes arrive{from{transform:translateY(30px) scale(.5) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.enveloppe .rabat{transform-box:fill-box;transform-origin:top;animation:ouvre .5s ease-out .7s both}
+@keyframes ouvre{from{transform:scaleY(1)}to{transform:scaleY(-1)}}
+.enveloppe .lettre{animation:sort .6s cubic-bezier(.2,.9,.3,1.3) 1s both}
+@keyframes sort{from{transform:translateY(16px)}to{transform:translateY(-14px)}}
+.succes h2{font-size:clamp(26px,6vw,34px);letter-spacing:-.035em;line-height:1.1;font-weight:850}
+.succes p{color:var(--text2);margin:12px auto 0;max-width:32ch}
+.succes p b{color:var(--text)}
+.succes .btn{margin-top:24px;text-decoration:none}
+.etapes{display:flex;justify-content:center;gap:8px;margin-top:20px;font-size:13px;font-weight:700;color:var(--muted)}
+.etapes span{white-space:nowrap;padding:5px 11px;border-radius:999px;border:1px solid var(--border2)}
+.etapes .ok{color:var(--ok);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)}
+.etapes .la{color:var(--or);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08);animation:attend 1.8s ease-in-out infinite}
+@keyframes attend{50%{box-shadow:0 0 18px rgba(251,191,36,.45)}}
+
+/* Pluie de pièces au succès */
+.pluie{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.pluie i{position:absolute;top:-40px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FDE68A,var(--or) 45%,var(--or-d));
+  box-shadow:0 0 12px rgba(251,191,36,.5);animation:chute linear forwards}
+@keyframes chute{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+
+footer{width:min(560px,100% - 40px);margin:0 auto;padding:0 0 28px;display:flex;justify-content:center;gap:18px;color:var(--muted);font-size:13px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--text)}
+
+@media (max-width:420px){.carte{padding:32px 22px 26px;border-radius:28px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .pluie{display:none}
+}
+</style>
+</head>
+<body>
+<div class="halo" aria-hidden="true"></div>
+
+<header>
+  <a class="logo" href="/bienvenue/" aria-label="KichtApp, page d'accueil"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="24" fill="#7C3AED"/><g transform="translate(3 0)"><path d="M16 84 V68 H36 V54 H56 V40 H78 V84 Z" fill="#fff"/><circle cx="67" cy="27" r="11" fill="#FBBF24" stroke="#F59E0B" stroke-width="3"/></g></svg><img src="/bienvenue/mot-kichtapp.png" width="93" height="25" alt=""></a>
+  <a class="retour" href="/">Ouvrir l'app →</a>
+</header>
+
+<main>
+  <div class="carte" id="carte">
+    <div class="avant">
+      <svg class="scene" viewBox="0 0 150 120" aria-hidden="true">
+        <rect class="marche m1" x="10" y="92" width="44" height="26" rx="6" fill="#7C3AED"/>
+        <rect class="marche m2" x="52" y="68" width="44" height="50" rx="6" fill="#8B5CF6"/>
+        <rect class="marche m3" x="94" y="44" width="46" height="74" rx="6" fill="#A78BFA"/>
+        <circle class="eclat" cx="117" cy="28" r="14" fill="none" stroke="#FBBF24" stroke-width="2"/>
+        <g class="piece">
+          <circle class="lueur" cx="117" cy="28" r="20" fill="#FBBF24" opacity=".18"/>
+          <circle cx="117" cy="28" r="14" fill="#FBBF24" stroke="#F59E0B" stroke-width="3"/>
+        </g>
+      </svg>
+
+      <p class="badge entre d1"><i></i>Bientôt sur l'App Store</p>
+      <h1 class="entre d2">Préviens-moi quand KichtApp sort <span class="hl">sur iPhone</span></h1>
+      <p class="lead entre d3"><b>Un seul mail</b>, le jour de la sortie. Ton adresse sert uniquement à ça, puis elle est supprimée.</p>
+
+      <form id="form" class="entre d4" method="POST" action="https://6183687a.sibforms.com/serve/MUIFAAS6Dz9-plexI8l_-M2ZoIX1sdcpsHyY23Pnkol19nyyAQgr3OGrFIMzv66HAJy-lRFJxeQt7H65u2Mb4faJ23q72aMWxzTA1MZsUS_xo4QTiu_3I9R1CogKIoYJ0g4L6l6kkBowbJ28J7QHYdcTyrZHRi-nwIG3bNSdtUOiKExZowHl3SkOCGbzyLjeUDpttaVX-VTFl9U2NA==" novalidate>
+        <label class="titre" for="email">Ton adresse mail</label>
+        <div class="champ" id="champ">
+          <input id="email" name="EMAIL" type="email" inputmode="email" autocomplete="email" placeholder="toi@exemple.fr" required aria-describedby="erreur" />
+        </div>
+        <input class="pot" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="hidden" name="locale" value="fr" />
+        <p class="erreur" id="erreur" role="alert"></p>
+        <button class="btn" type="submit" id="bouton"><span class="rond" aria-hidden="true"></span><span class="txt">Préviens-moi</span></button>
+      </form>
+
+      <ul class="promesses entre d5">
+        <li>Tu confirmes d'un clic dans le mail qu'on t'envoie : sans ce clic, tu n'es pas inscrit.</li>
+        <li>Aucun lien avec tes données dans l'app. Désinscription en un clic.</li>
+        <li>En attendant, l'app marche déjà dans ton navigateur : <a href="/">ouvre-la</a>.</li>
+      </ul>
+    </div>
+
+    <div class="succes" aria-live="polite">
+      <svg class="enveloppe" viewBox="0 0 110 110" aria-hidden="true">
+        <g class="lettre"><rect x="30" y="34" width="50" height="44" rx="6" fill="#F1F1F6"/><path d="M38 46 h34 M38 54 h26" stroke="#A78BFA" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="66" r="6" fill="#FBBF24"/></g>
+        <rect x="18" y="48" width="74" height="50" rx="10" fill="#7C3AED"/>
+        <path d="M18 56 L55 80 L92 56" fill="none" stroke="#5B21B6" stroke-width="4" stroke-linejoin="round"/>
+        <path class="rabat" d="M22 50 L55 74 L88 50 Z" fill="#8B5CF6"/>
+      </svg>
+      <h2>Dernière marche : <span style="color:var(--or)">ta boîte mail</span></h2>
+      <p>On vient de t'envoyer un mail. Clique sur <b>« Oui, préviens-moi »</b> pour confirmer. Pense à regarder dans les spams.</p>
+      <div class="etapes" aria-hidden="true"><span class="ok">✓ Adresse</span><span class="la">Confirmer</span><span>La sortie</span></div>
+      <a class="btn" href="/">Ouvrir KichtApp maintenant</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <a href="/bienvenue/">Accueil</a>
+  <a href="/confidentialite.html">Confidentialité</a>
+  <a href="/mentions-legales.html">Mentions légales</a>
+</footer>
+
+<script>
+(() => {
+  const form = document.getElementById('form');
+  const champ = document.getElementById('champ');
+  const email = document.getElementById('email');
+  const erreur = document.getElementById('erreur');
+  const bouton = document.getElementById('bouton');
+  const carte = document.getElementById('carte');
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const valide = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+  const montreErreur = (msg) => {
+    erreur.textContent = msg;
+    champ.classList.remove('faux'); void champ.offsetWidth; champ.classList.add('faux');
+    email.focus();
+  };
+  email.addEventListener('input', () => { erreur.textContent = ''; champ.classList.remove('faux'); });
+
+  const pluie = () => {
+    if (calme) return;
+    const zone = document.createElement('div');
+    zone.className = 'pluie';
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      p.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      p.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+      p.style.animationDelay = (Math.random() * .6) + 's';
+      const t = 10 + Math.random() * 12; p.style.width = p.style.height = t + 'px';
+      zone.appendChild(p);
+    }
+    document.body.appendChild(zone);
+    setTimeout(() => zone.remove(), 4000);
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = email.value.trim();
+    if (!v) return montreErreur('Écris ton adresse mail pour être prévenu.');
+    if (!valide(v)) return montreErreur("Cette adresse n'a pas l'air complète. Vérifie-la ?");
+    email.value = v;
+    bouton.setAttribute('aria-busy', 'true');
+    try {
+      const rep = await fetch(form.action + '?isAjax=1', { method: 'POST', body: new FormData(form) });
+      const data = await rep.json().catch(() => ({}));
+      if (!rep.ok || data.success === false) throw new Error('refus');
+      carte.classList.add('fini');
+      pluie();
+      carte.querySelector('.succes h2').setAttribute('tabindex', '-1');
+      carte.querySelector('.succes h2').focus({ preventScroll: true });
+    } catch {
+      bouton.removeAttribute('aria-busy');
+      montreErreur("Ça n'est pas passé. Vérifie ta connexion et réessaie.");
+    }
+  });
+})();
+</script>
+</body>
+</html>

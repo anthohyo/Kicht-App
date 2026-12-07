@@ -404,6 +404,8 @@ test('LISTE_IPHONE_URL est une adresse https publique, sans clé', () => {
   assert.match(LISTE_IPHONE_URL, /^https:\/\/\S+$/);
   assert.doesNotMatch(LISTE_IPHONE_URL, /xkeysib|xsmtpsib|api[-_]?key|token|secret/i);
   const fs = require('fs');
-  assert.ok(fs.readFileSync('public/bienvenue/index.html', 'utf8').includes(LISTE_IPHONE_URL),
-    'la landing doit pointer vers le même formulaire que src/legal.ts');
+  assert.ok(fs.readFileSync('public/previens-moi/index.html', 'utf8').includes(`action="${LISTE_IPHONE_URL}"`),
+    'la page Préviens-moi doit envoyer au même formulaire que src/legal.ts');
+  assert.ok(fs.readFileSync('public/bienvenue/index.html', 'utf8').includes('href="/previens-moi/"'),
+    'la landing doit mener à la page Préviens-moi');
 });
