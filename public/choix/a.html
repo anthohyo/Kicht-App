@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>KichtApp · Version A</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0A0F">
+<style>
+html,body{margin:0;height:100%;background:#0A0A0F;overflow:hidden}
+x-dc{display:block;position:fixed;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
+html.capture x-dc{left:0;top:0;transform:none}
+</style>
+<script>function fit(){var k=Math.min(innerWidth/390,innerHeight/844);document.documentElement.style.setProperty('--k',k)}addEventListener('resize',fit);fit()</script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0F}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes drop{0%{transform:translateY(-140px);opacity:0}45%{transform:translateY(0);opacity:1}62%{transform:translateY(-14px)}78%{transform:translateY(0)}90%{transform:translateY(-3px)}100%{transform:none;opacity:1}}
+@keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(2.8);opacity:0}}
+@keyframes out{to{opacity:0;transform:scale(1.08)}}
+@keyframes word{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:-.02em}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes coin{0%{transform:translateY(-60px);opacity:0}50%{transform:translateY(0);opacity:1}70%{transform:translateY(-8px)}100%{transform:translateY(0);opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(251,191,36,.18)}}
+.st{transform-origin:bottom;animation:grow .5s cubic-bezier(.2,.9,.3,1.25) both}
+.up{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.tap{transition:transform .15s}.tap:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A0A0F; color: #F4F2FA; font-family: Inter, system-ui, sans-serif; border-radius: 44px">
+
+<sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; background: radial-gradient(120% 60% at 80% -10%, rgba(124,58,237,.35), transparent 60%)"></div>
+<div style="position: relative; height: 100%; display: flex; flex-direction: column; padding: 58px 20px 0">
+
+<div class="up" style="display: flex; align-items: center; justify-content: space-between; animation-delay: .05s">
+<button class="tap" onClick="{{ replay }}" aria-label="Revoir l'intro" style="display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; color: #F4F2FA; cursor: pointer">
+<svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="26" fill="#7C3AED"/><path d="M19 84V68h20V54h20V40h22v44z" fill="#fff"/><circle cx="70" cy="27" r="11" fill="#FBBF24"/></svg>
+<span style="font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 17px">Salut Inès</span>
+</button>
+<button class="tap" aria-label="Profil" style="width: 40px; height: 40px; border-radius: 20px; border: 0; background: rgba(255,255,255,.07); display: grid; place-items: center; color: #C9C3DB">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+</button>
+</div>
+
+<div class="up" style="margin-top: 34px; text-align: center; animation-delay: .12s">
+<p style="margin: 0; font-size: 14px; color: #A9A3BC">Ce que tu pourrais toucher par an</p>
+<p style="margin: 6px 0 0; font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums">{{ total }}<span style="font-size: 34px; color: #A78BFA"> €</span></p>
+<div style="display: flex; justify-content: center; gap: 8px; margin-top: 14px">
+<span style="font-size: 13px; padding: 6px 11px; border-radius: 99px; background: rgba(16,185,129,.12); color: #6EE7B7">3 600 € probables</span>
+<span style="font-size: 13px; padding: 6px 11px; border-radius: 99px; background: rgba(251,191,36,.12); color: #FCD34D">6 300 € à vérifier</span>
+</div>
+</div>
+
+<div class="up" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 28px; animation-delay: .2s">
+<sc-for list="{{ actions }}" as="a" hint-placeholder-count="4">
+<button class="tap" style="display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; color: #DDD8EA; font: 500 12px Inter, sans-serif; cursor: pointer">
+<span style="width: 52px; height: 52px; border-radius: 26px; background: rgba(255,255,255,.07); display: grid; place-items: center; color: #C4B5FD">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.d }}"/></svg>
+</span>{{ a.label }}</button>
+</sc-for>
+</div>
+
+<div class="up" style="margin-top: 26px; padding: 20px; border-radius: 26px; background: linear-gradient(180deg, #1A1828, #14131F); border: 1px solid rgba(255,255,255,.06); position: relative; overflow: hidden; animation-delay: .28s">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #A78BFA">Ton départ</p>
+<p style="margin: 0; font-size: 13px; color: #A9A3BC; font-variant-numeric: tabular-nums">{{ doneLabel }}</p>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 5px; height: 46px; margin-top: 14px; position: relative">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="10">
+<div style="flex: 1; border-radius: 5px; height: {{ b.h }}px; background: {{ b.bg }}; animation: {{ b.anim }}; transition: background .4s"></div>
+</sc-for>
+<sc-if value="{{ celebrate }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ coinLeft }}; top: -6px; width: 16px; height: 16px; border-radius: 8px; background: #FBBF24; animation: coin .9s ease-out both"></div>
+</sc-if>
+</div>
+<p style="margin: 18px 0 0; font-size: 12px; color: #A9A3BC">Prochaine marche</p>
+<p style="margin: 4px 0 0; font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 21px; line-height: 1.2">{{ next }}</p>
+<button class="tap" onClick="{{ done }}" style="margin-top: 16px; width: 100%; height: 50px; border-radius: 25px; border: 0; background: #7C3AED; color: #fff; font: 600 16px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>C'est fait</button>
+</div>
+
+<div class="up" style="margin-top: 14px; padding: 16px 18px; border-radius: 22px; background: #14131F; border: 1px solid rgba(255,255,255,.06); display: flex; align-items: center; gap: 14px; animation-delay: .36s">
+<span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(251,191,36,.12); color: #FBBF24; display: grid; place-items: center; animation: glow 2.4s ease-in-out infinite">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+</span>
+<div style="flex: 1">
+<p style="margin: 0; font-size: 15px; font-weight: 600">Bourse CROUS</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: #A9A3BC">Dossier à déposer avant le 15 mai</p>
+</div>
+<p style="margin: 0; font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 15px; color: #FCD34D">J-158</p>
+</div>
+
+<div style="flex: 1"></div>
+<nav style="margin: 0 -8px 26px; padding: 8px; border-radius: 32px; background: rgba(30,28,44,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.08); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+<button class="tap" aria-label="{{ t.label }}" style="height: 52px; border: 0; border-radius: 24px; background: {{ t.bg }}; color: {{ t.color }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 10px Inter, sans-serif">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"/></svg>{{ t.label }}</button>
+</sc-for>
+</nav>
+</div>
+</sc-if>
+
+<sc-if value="{{ showSplash }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #0A0A0F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; animation: out .45s ease-in 1.9s both">
+<svg width="132" height="112" viewBox="0 0 132 112" aria-hidden="true" style="overflow: visible">
+<rect class="st" x="4" y="78" width="38" height="30" rx="7" fill="#7C3AED" style="animation-delay: .1s"/>
+<rect class="st" x="46" y="54" width="38" height="54" rx="7" fill="#8B5CF6" style="animation-delay: .25s"/>
+<rect class="st" x="88" y="28" width="40" height="80" rx="7" fill="#A78BFA" style="animation-delay: .4s"/>
+<circle cx="108" cy="12" r="12" fill="none" stroke="#FBBF24" stroke-width="2" style="transform-box: fill-box; transform-origin: center; animation: ring .7s ease-out 1.05s both"/>
+<circle cx="108" cy="12" r="12" fill="#FBBF24" style="animation: drop .85s cubic-bezier(.3,0,.3,1) .6s both"/>
+</svg>
+<p style="margin: 0; font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 30px; animation: word .8s cubic-bezier(.2,.8,.2,1) 1s both">kicht<span style="color: #A78BFA">app</span></p>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor() { super(...arguments); this.state = { phase: 'splash', n: 0, done: 2, celebrate: false }; }
+  componentDidMount() { this.start(); }
+  componentWillUnmount() { this.clear(); }
+  clear() { (this.timers || []).forEach(clearTimeout); clearInterval(this.iv); this.timers = []; }
+  start() {
+    this.clear();
+    this.setState({ phase: 'splash', n: 0 });
+    this.timers.push(setTimeout(() => {
+      this.setState({ phase: 'home' });
+      const t0 = Date.now();
+      this.iv = setInterval(() => {
+        const k = Math.min(1, (Date.now() - t0) / 1100);
+        const e = 1 - Math.pow(1 - k, 3);
+        this.setState({ n: Math.round(9900 * e) });
+        if (k >= 1) clearInterval(this.iv);
+      }, 30);
+    }, 2300));
+  }
+  renderVals() {
+    const s = this.state;
+    const steps = ['Demander ta garantie Visale', 'Ouvrir ton compte bancaire', "Faire ta demande d'APL sur caf.fr", 'Vérifier ton numéro de Sécu', 'Souscrire une mutuelle', 'Déclarer ton adresse aux impôts', 'Créer ton compte CAF', 'Rentrer tes dépenses du mois', 'Comprendre ta fiche de paie', 'Mettre de côté ton premier 50 €'];
+    const d = Math.min(s.done, 10);
+    const bars = steps.map((_, i) => ({
+      h: 10 + i * 4,
+      bg: i < d ? '#8B5CF6' : (i === d ? 'rgba(251,191,36,.55)' : 'rgba(255,255,255,.08)'),
+      anim: i === d - 1 && s.celebrate ? 'pop .5s ease-out both' : 'none'
+    }));
+    const ic = {
+      aides: 'M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.2 5 1.4 5 3.3-2.2 3-5 3-5-1.1-5-3',
+      parcours: 'M4 20h5v-5h5v-5h6M17 7l3 3-3 3',
+      mois: 'M3 7h18v12H3zM3 11h18M7 15h3',
+      parrain: 'M4 6h16v10H9l-5 4z',
+      home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+      learn: 'M3 9l9-5 9 5-9 5zM7 11.5V16c2.5 2 7.5 2 10 0v-4.5'
+    };
+    const tabs = [['Accueil', ic.home], ['Aides', ic.aides], ['Parcours', ic.parcours], ['Apprendre', ic.learn], ['Parrain', ic.parrain]]
+      .map(([label, dd], i) => ({ label, d: dd, bg: i === 0 ? 'rgba(124,58,237,.28)' : 'transparent', color: i === 0 ? '#F4F2FA' : '#8E88A3' }));
+    return {
+      showSplash: s.phase === 'splash',
+      showHome: s.phase === 'home',
+      total: s.n.toLocaleString('fr-FR').replace(/ | /g, ' '),
+      actions: [{ label: 'Mes aides', d: ic.aides }, { label: 'Parcours', d: ic.parcours }, { label: 'Mon mois', d: ic.mois }, { label: 'Parrain', d: ic.parrain }],
+      bars,
+      tabs,
+      celebrate: s.celebrate,
+      coinLeft: 'calc(' + ((d - 1) * 10 + 3) + '% )',
+      doneLabel: d + ' / 10 marches',
+      next: d >= 10 ? 'Tout est fait. Bravo.' : steps[d],
+      replay: () => this.start(),
+      done: () => {
+        if (this.state.done >= 10) { this.setState({ done: 0 }); return; }
+        this.setState({ done: this.state.done + 1, celebrate: true });
+        this.timers.push(setTimeout(() => this.setState({ celebrate: false }), 950));
+      }
+    };
+  }
+}
+</script>
+<script src="./maquette.js"></script>
+</body>
+</html>
