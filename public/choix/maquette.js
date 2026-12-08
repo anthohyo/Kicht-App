@@ -107,6 +107,6 @@
   if (cap) {
     document.documentElement.classList.add('capture');
     const etats = { accueil: {}, aide: { sheet: 'apl' }, calcul: { sheet: 'calcul' }, notif: { done: 3, apl: 'route', notif: true }, recu: { done: 3, apl: 'obtenu' } };
-    setTimeout(() => comp.setState(Object.assign({ splash: false, phase: 'home', n: 9900 }, etats[cap[1]] || {})), 0);
+    setTimeout(() => comp.setState(Object.assign({ splash: false, phase: 'home', n: 3600 }, etats[cap[1]] || {})), 0);
   }
 })();
