@@ -1,10 +1,12 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabParamList } from '../types';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 import BadgeToast from '../components/BadgeToast';
+import IntroMarches from '../components/IntroMarches';
+import { introFinie, terminerIntro } from '../utils/intro';
 import { Ionicons } from '@expo/vector-icons';
 
 import HomeScreen from '../screens/HomeScreen';
@@ -19,13 +21,14 @@ const TABS = [
   // Icônes pleines quand l'onglet est actif, au trait sinon (comme iOS).
   { name: 'Home' as const,        label: 'Accueil',      icon: 'home' },
   { name: 'Aides' as const,       label: 'Aides',        icon: 'cash' },
-  { name: 'MonParcours' as const, label: 'Parcours',     icon: 'compass' },
+  { name: 'MonParcours' as const, label: 'Escalier',     icon: 'stats-chart' },
   { name: 'Apprendre' as const,   label: 'Apprendre',    icon: 'school' },
   { name: 'Chat' as const,        label: 'Parrain',      icon: 'chatbubbles' },
 ];
 
 export default function TabNavigator() {
   const insets = useSafeAreaInsets();
+  const [intro, setIntro] = useState(!introFinie());
 
   return (
     <View style={{ flex: 1 }}>
@@ -41,18 +44,23 @@ export default function TabNavigator() {
               shadowOpacity: 0,
             },
             headerTintColor: colors.text,
-            headerTitleStyle: { fontWeight: 'bold' },
+            headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 19 },
+            // Barre d'onglets façon maquette V4.1 : sombre, l'onglet actif
+            // posé sur une pastille violette.
             tabBarStyle: {
-              backgroundColor: colors.card,
-              borderTopColor: colors.border,
+              backgroundColor: '#12111C',
+              borderTopColor: 'rgba(255,255,255,0.06)',
               borderTopWidth: 1,
-              height: 60 + (Platform.OS !== 'web' ? insets.bottom : 10),
-              paddingTop: 6,
+              height: 66 + (Platform.OS !== 'web' ? insets.bottom : 10),
+              paddingTop: 8,
+              paddingHorizontal: 8,
               paddingBottom: Platform.OS !== 'web' ? insets.bottom : 10,
             },
+            tabBarItemStyle: { borderRadius: 20, marginHorizontal: 2, overflow: 'hidden' },
+            tabBarActiveBackgroundColor: 'rgba(124,58,237,0.24)',
             // Libellé court sous l'icône (5 onglets : les titres longs étaient coupés).
             tabBarLabel: tab?.label,
-            tabBarActiveTintColor: colors.primaryLight,
+            tabBarActiveTintColor: colors.text,
             tabBarInactiveTintColor: colors.textMuted,
             tabBarLabelStyle: {
               fontSize: 11,
@@ -72,23 +80,8 @@ export default function TabNavigator() {
         <Tab.Screen
           name="Home"
           component={HomeScreen}
-          options={({ navigation }) => ({
-            title: 'Accueil',
-            // Accès au profil depuis le header
-            headerRight: () => (
-              <TouchableOpacity
-                onPress={() => (navigation as any).navigate('Profile')}
-                // Zone tactile portée à 44pt : en dessous, la cible est trop
-                // petite pour être atteinte de façon fiable au pouce.
-                style={{ marginRight: 12, padding: 12 }}
-                activeOpacity={0.7}
-                role="button"
-                aria-label="Mon profil"
-              >
-                <Ionicons name="person-circle-outline" size={26} color={colors.textSecondary} />
-              </TouchableOpacity>
-            ),
-          })}
+          // L'Accueil dessine son propre en-tête (logo, prénom, profil).
+          options={{ title: 'Accueil', headerShown: false }}
         />
         <Tab.Screen
           name="Aides"
@@ -98,7 +91,7 @@ export default function TabNavigator() {
         <Tab.Screen
           name="MonParcours"
           component={ChecklistScreen}
-          options={{ title: 'Mon parcours' }}
+          options={{ title: 'Ton escalier' }}
         />
         <Tab.Screen
           name="Apprendre"
@@ -114,6 +107,9 @@ export default function TabNavigator() {
 
       {/* Badge achievement toast — flotte au-dessus des onglets */}
       <BadgeToast />
+
+      {/* L'intro des marches, une fois par lancement, par-dessus les onglets */}
+      {intro && <IntroMarches onFin={() => { terminerIntro(); setIntro(false); }} />}
     </View>
   );
 }

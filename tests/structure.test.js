@@ -396,7 +396,19 @@ test("l'Accueil ne promet plus de montant de prime d'activité écrit en dur", (
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
   assert.doesNotMatch(src, /150–200 €\/mois/);
   assert.doesNotMatch(src, /Tu es éligible à la prime/);
-  assert.match(src, /montantPrimeActivite\(/);
+  // Depuis l'accueil V4.1, la prime d'activité n'est plus citée sur l'Accueil :
+  // elle vit dans « Mes aides », qui la calcule avec montantPrimeActivite.
+});
+
+test("l'Accueil n'affiche aucun emoji (identité V4.1 : icônes au trait)", () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+  assert.doesNotMatch(src, /\p{Extended_Pictographic}/u);
+});
+
+test("l'Accueil ne met en grand que l'argent presque sûr", () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+  assert.match(src, /detail\.probable/);
+  assert.doesNotMatch(src, /totalAnnuelMax\(/);
 });
 
 test('LISTE_IPHONE_URL est une adresse https publique, sans clé', () => {

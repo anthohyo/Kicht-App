@@ -41,6 +41,13 @@ export const colors = {
   border: '#2A2A40',
   borderLight: '#3A3A55',
 
+  // Or : la pièce, l'argent qui arrive, la marche en cours (identité KichtApp)
+  gold: '#FBBF24',
+  goldDark: '#F59E0B',
+  goldText: '#FCD34D',
+  goldBg: 'rgba(251, 191, 36, 0.14)',
+  onGold: '#1A1206',
+
   // Others
   white: '#FFFFFF',
   overlay: 'rgba(0, 0, 0, 0.6)',
@@ -60,4 +67,13 @@ export const radius = {
   lg: 16,
   xl: 24,
   full: 999,
+};
+
+/**
+ * Typo d'identité : Bricolage Grotesque pour les titres et les chiffres
+ * (chargée dans App.tsx). Le texte courant reste la police système.
+ */
+export const fonts = {
+  display: 'BricolageGrotesque_800ExtraBold',
+  displayBold: 'BricolageGrotesque_700Bold',
 };

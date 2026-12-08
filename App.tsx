@@ -3,6 +3,7 @@ import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View, StyleSheet, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import RootNavigator from './src/navigation/RootNavigator';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import { colors } from './src/theme';
@@ -36,6 +37,13 @@ const documentTitle = {
 export default function App() {
   // Les rappels couvrent quelques semaines : on prolonge la fenêtre à chaque ouverture.
   useEffect(() => { resynchroniserRappels(); }, []);
+  // Bricolage pour les titres et les chiffres. Si le chargement échoue, on
+  // affiche quand même l'app avec la police système plutôt qu'un écran vide.
+  const [policesPretes, erreurPolices] = useFonts({
+    BricolageGrotesque_700Bold: require('@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf'),
+    BricolageGrotesque_800ExtraBold: require('@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf'),
+  });
+  if (!policesPretes && !erreurPolices) return null;
 
   return (
     <SafeAreaProvider>

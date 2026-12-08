@@ -103,5 +103,32 @@ export async function resynchroniserRappels(): Promise<number> {
       },
     });
   }
+  // Suivi de l'APL : « Ton APL est arrivée ? » vers le 5 du mois qui suit la demande.
+  const suivi = await AsyncStorage.getItem(CLE_SUIVI_APL);
+  if (suivi && new Date(suivi) > new Date()) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: 'suivi-apl',
+      content: { title: 'Ton APL est arrivée ?', body: 'La CAF verse vers le 5. Regarde ton compte, puis dis-le dans KichtApp.' },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: new Date(suivi),
+        ...(Platform.OS === 'android' ? { channelId: 'rappels' } : {}),
+      },
+    });
+  }
   return rappels.length;
+}
+
+const CLE_SUIVI_APL = '@kichtapp_suivi_apl';
+
+/**
+ * Après « J'ai envoyé ma demande » sur l'APL : on demandera, le 5 du mois
+ * suivant à 10 h, si le premier versement est arrivé. Rien n'est envoyé hors
+ * du téléphone ; sans rappels activés, la date est gardée pour plus tard.
+ */
+export async function programmerSuiviAPL(maintenant: Date = new Date()): Promise<Date> {
+  const quand = new Date(maintenant.getFullYear(), maintenant.getMonth() + 1, 5, 10, 0, 0);
+  await AsyncStorage.setItem(CLE_SUIVI_APL, quand.toISOString());
+  await resynchroniserRappels();
+  return quand;
 }
