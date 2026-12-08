@@ -66,7 +66,9 @@ export default function HomeScreen() {
   // Le chiffre en grand : seulement ce qui est presque sûr. Le « à vérifier »
   // n'est pas compté (retour des tests : un gros total fait croire qu'on l'a déjà).
   const sur = detail.probable > 0;
-  const montant = sur ? detail.probable : detail.aVerifier;
+  // Rien de probable → pas de chiffre en grand du tout (retour ChatGPT + Gemini,
+  // déc. 2026) : le « à vérifier » passe en lien discret, jamais en héros.
+  const montant = detail.probable;
   const mensuel = Math.round(montant / 12 / 10) * 10;
   const probables = aides.filter((a) => a.eligible === 'oui' && !(profile?.claimedAids ?? []).includes(a.id) && (a.montantMensuelMax ?? 0) > 0);
   // « APL (Aide au logement) » → « APL » : la ligne doit tenir sous le chiffre.
@@ -75,10 +77,12 @@ export default function HomeScreen() {
     ? `${nomCourt(probables[0].name)} · ≈ ${formatEuros(mensuel)} €/mois`
     : `${sur ? `${probables.length} aides` : 'À vérifier'} · ≈ ${formatEuros(mensuel)} €/mois`;
 
+  const moisSerre = (budget.serre || budget.depasse) && budget.revenus > 0;
   const total = checklist.length;
   const faites = checklist.filter((c) => c.checked).length;
   const prochaine = checklist.find((c) => !c.checked) ?? null;
   const rapporte = !!prochaine && MARCHES_ARGENT.includes(prochaine.id);
+  const victoire = total > 0 && !prochaine;
   // Demande faite pour toutes les aides probables → la pastille passe à « demande envoyée ».
   const envoyee = sur && probables.length > 0 && probables.every((a) =>
     checklist.some((c) => c.id === MARCHE_DE_L_AIDE[a.id] && c.checked));
@@ -206,8 +210,18 @@ export default function HomeScreen() {
           </View>
         ) : (
           <TouchableOpacity style={styles.decouvrir} onPress={() => allerA('Aides')} role="button" activeOpacity={0.85}>
-            <Text style={styles.decouvrirTitre}>Découvre l'argent auquel tu as droit</Text>
-            <Text style={styles.decouvrirSous}>APL, bourse, prime d'activité : 2 minutes.</Text>
+            {detail.aVerifier > 0 ? (
+              <>
+                <Text style={styles.decouvrirTitre}>Des aides à vérifier</Text>
+                <Text style={styles.decouvrirSous}>Rien de sûr pour l'instant, mais des pistes. On les regarde une par une ?</Text>
+                <Text style={styles.decouvrirLien}>Jusqu'à {formatEuros(detail.aVerifier)} € par an à vérifier ›</Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.decouvrirTitre}>Découvre l'argent auquel tu as droit</Text>
+                <Text style={styles.decouvrirSous}>APL, bourse, prime d'activité : 2 minutes.</Text>
+              </>
+            )}
           </TouchableOpacity>
         )}
 
@@ -218,6 +232,7 @@ export default function HomeScreen() {
               total={total}
               montant={montantDemande(aides, checklist.filter((c) => c.checked).map((c) => c.id), profile?.claimedAids ?? [])}
               celebrer={derniereCochee !== null}
+              serre={moisSerre}
               onSuite={() => navigation.navigate('Budget')}
             />
           </View>
@@ -264,7 +279,8 @@ export default function HomeScreen() {
         )}
 
         {/* ── 3. Une échéance, ou une alerte si le mois est dans le rouge ── */}
-        {(budget.serre || budget.depasse) && budget.revenus > 0 ? (
+        {/* Victoire + mois serré : la carte de victoire porte déjà le message. */}
+        {moisSerre && victoire ? null : moisSerre ? (
           <TouchableOpacity style={[styles.ligneEcheance, { borderColor: 'rgba(239,68,68,0.35)' }]} onPress={() => navigation.navigate('Budget')} role="button" activeOpacity={0.8}>
             <View style={[styles.iconeEcheance, { backgroundColor: colors.dangerBg }]}>
               <Ionicons name="wallet-outline" size={20} color={colors.dangerText} />
@@ -340,7 +356,8 @@ const styles = StyleSheet.create({
 
   decouvrir: { marginTop: 32, padding: spacing.lg, borderRadius: 26, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   decouvrirTitre: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.text },
-  decouvrirSous: { fontSize: 14, color: colors.textSecondary, marginTop: 6 },
+  decouvrirSous: { fontSize: 14, color: colors.textSecondary, marginTop: 6, lineHeight: 20 },
+  decouvrirLien: { fontSize: 14, color: colors.primaryLight, fontWeight: '700', marginTop: 12 },
 
   depart: { marginTop: 36, padding: 20, borderRadius: 26, backgroundColor: '#17162A', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   departEntete: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },

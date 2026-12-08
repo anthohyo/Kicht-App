@@ -123,7 +123,7 @@ export default function AidesScreen() {
   // Le chiffre en grand : la même somme que sur l'accueil.
   const detail = decomposerTotal(aides, claimedAids);
   const sur = detail.probable > 0;
-  const montant = sur ? detail.probable : detail.aVerifier;
+  const montant = detail.probable;
 
   const shortName = (a: AideResult) => a.name.split(' (')[0];
   const shortVedetteName = vedette ? shortName(vedette) : '';
@@ -188,18 +188,27 @@ export default function AidesScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
       {/* ── Le chiffre : la somme probable, comme sur l'accueil ── */}
-      {montant > 0 && (
+      {/* Rien de probable → pas de montant en héros : un gros chiffre incertain
+          fait croire qu'on l'a déjà (retour ChatGPT + Gemini, déc. 2026). */}
+      {sur ? (
         <View style={styles.tete}>
-          <Text style={styles.teteLabel}>{sur ? 'Ce que tu peux demander, sur un an' : 'À vérifier, sur un an'}</Text>
+          <Text style={styles.teteLabel}>Ce que tu peux demander, sur un an</Text>
           <Text style={styles.teteMontant} adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {formatEuros(montant)}<Text style={styles.teteEuro}> €</Text>
           </Text>
           <Text style={styles.teteSous}>
             ≈ {formatEuros(Math.round(montant / 12))} €/mois
-            {sur && detail.aVerifier > 0 ? `  ·  + ${formatEuros(detail.aVerifier)} € à vérifier` : ''}
+            {detail.aVerifier > 0 ? `  ·  + ${formatEuros(detail.aVerifier)} € à vérifier` : ''}
           </Text>
         </View>
-      )}
+      ) : detail.aVerifier > 0 ? (
+        <View style={styles.tete}>
+          <Text style={styles.teteTitre}>Des aides à vérifier</Text>
+          <Text style={styles.teteSous}>
+            Jusqu'à {formatEuros(detail.aVerifier)} € par an, mais rien de sûr. Regarde-les une par une.
+          </Text>
+        </View>
+      ) : null}
 
       {/* ── États vides : rien d'évident, ou tout est déjà reçu ── */}
       {!vedette && secondaires.length === 0 && (
@@ -500,7 +509,8 @@ const styles = StyleSheet.create({
   teteLabel: { fontSize: 14, color: colors.textSecondary, marginBottom: 2 },
   teteMontant: { fontFamily: fonts.display, fontSize: 60, color: colors.text, letterSpacing: -2 },
   teteEuro: { fontFamily: fonts.display, fontSize: 40, color: colors.primaryLight },
-  teteSous: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
+  teteSous: { fontSize: 14, color: colors.textSecondary, marginTop: 2, textAlign: 'center', lineHeight: 20 },
+  teteTitre: { fontFamily: fonts.display, fontSize: 30, color: colors.text, textAlign: 'center', marginBottom: 4 },
 
   // La vedette
   vedette: {

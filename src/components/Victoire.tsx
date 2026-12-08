@@ -10,6 +10,8 @@ type Props = {
   montant?: number;
   /** Vient de cocher la dernière marche : on fête (vibration en plus). */
   celebrer?: boolean;
+  /** Le mois est serré : on ne dit pas « le plus dur est derrière toi ». */
+  serre?: boolean;
   onSuite?: () => void;
   libelleSuite?: string;
 };
@@ -19,7 +21,7 @@ type Props = {
  * Les trois marches se remplissent, la pièce tombe en haut et rebondit,
  * puis le titre arrive. Sans animation si le téléphone les réduit.
  */
-export default function Victoire({ total, montant = 0, celebrer = false, onSuite, libelleSuite = 'Passer à mon mois' }: Props) {
+export default function Victoire({ total, montant = 0, celebrer = false, serre = false, onSuite, libelleSuite }: Props) {
   const [reduit, setReduit] = useState<boolean | null>(null);
   const marches = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
   const piece = useRef(new Animated.Value(0)).current;
@@ -68,13 +70,14 @@ export default function Victoire({ total, montant = 0, celebrer = false, onSuite
         <Text style={styles.surTitre}>{total} / {total} marches</Text>
         <Text style={styles.titre}>Tu es installé·e.</Text>
         <Text style={styles.sous}>
-          {montant > 0
-            ? `${formatEuros(montant)} € par an demandés, tes papiers en ordre. Le plus dur est derrière toi.`
+          {montant > 0 ? `${formatEuros(montant)} € d'aides demandées par an. ` : ''}
+          {serre
+            ? 'Tes papiers sont en ordre. Prochain défi : ton mois.'
             : 'Tes papiers sont en ordre. Le plus dur est derrière toi.'}
         </Text>
         {onSuite && (
           <TouchableOpacity role="button" style={styles.bouton} onPress={onSuite} activeOpacity={0.85}>
-            <Text style={styles.boutonTexte}>{libelleSuite}</Text>
+            <Text style={styles.boutonTexte}>{libelleSuite ?? (serre ? 'Regarder mon mois' : 'Passer à mon mois')}</Text>
           </TouchableOpacity>
         )}
       </Animated.View>

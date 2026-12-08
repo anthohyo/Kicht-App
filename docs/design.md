@@ -68,10 +68,10 @@ Genre « Data + moment signature » : **un chiffre héros, une action, beaucoup 
 | Composant | Où | Ce qu'il fait |
 |---|---|---|
 | `IntroMarches` | lancement | 3 marches qui montent, la pièce tombe, « kicht**app** ». Touchable pour passer. |
-| Tirelire | Accueil, Aides | **seulement la somme probable** (`decomposerTotal().probable`), jamais le maximum. Le « à vérifier » en petit. |
+| Tirelire | Accueil, Aides | **seulement la somme probable** (`decomposerTotal().probable`), jamais le maximum. Le « à vérifier » en petit. Si rien n'est probable : **pas de chiffre en héros**, un titre « Des aides à vérifier » et le montant en lien discret. |
 | Pastilles d'état | Aides, Accueil | À demander (or) · À vérifier (gris) · Envoyée (violet) · Reçue (vert) · Peu probable (gris pâle) |
 | Barres de marches | Accueil, Escalier | faites = `#8B5CF6`, en cours = or, à venir = blanc 8 % |
-| `Victoire` | Accueil + Escalier à 10/10 | marches + pièce qui rebondit + « Tu es installé·e. » + vibration succès |
+| `Victoire` | Accueil + Escalier à 10/10 | marches + pièce qui rebondit + « Tu es installé·e. » + vibration succès. « X € d'aides demandées » (jamais « perçus »). Mois serré → « Prochain défi : ton mois » et le bandeau rouge disparaît. |
 | États vides | Aides | « Rien d'évident pour l'instant » / « Tu touches tout ce qu'on a trouvé », avec une action |
 
 ## 8. Haptique
