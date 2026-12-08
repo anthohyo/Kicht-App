@@ -1,3 +1,5 @@
+import type { AideResult } from './aidesData';
+
 /** Les marches de l'escalier qui font tomber de l'argent (bouton doré, pièce, haptique). */
 export const MARCHES_ARGENT = ['apl', 'crous'];
 
@@ -29,4 +31,15 @@ export function libelleMarche(label: string): string {
     .replace(/\(.*?\)/g, '')
     .replace(/\bje dois\b/g, 'tu dois').replace(/\bmon\b/g, 'ton').replace(/\bma\b/g, 'ta').replace(/\bmes\b/g, 'tes')
     .trim();
+}
+
+/**
+ * Ce qui a vraiment été demandé, par an : les aides dont la marche est cochée,
+ * plus celles déjà reçues. Sert à l'écran de victoire (« X € par an demandés »).
+ */
+export function montantDemande(aides: AideResult[], marchesFaites: string[], recues: string[] = []): number {
+  return aides
+    .filter((a) => a.eligible !== 'non')
+    .filter((a) => recues.includes(a.id) || (MARCHE_DE_L_AIDE[a.id] && marchesFaites.includes(MARCHE_DE_L_AIDE[a.id])))
+    .reduce((s, a) => s + (a.montantMensuelMax ?? 0) * (a.id === 'bourse' ? 10 : 12), 0);
 }

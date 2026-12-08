@@ -3,10 +3,12 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Animated, Easing,
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { ChecklistItem, RootStackParamList } from '../types';
+import { ChecklistItem, RootStackParamList, UserProfile } from '../types';
 import { getChecklistItems } from '../data/checklistItems';
 import { saveChecklist, loadChecklist, loadProfile } from '../utils/storage';
-import { MARCHES_ARGENT, AIDE_MARCHE, libelleMarche } from '../data/marches';
+import { MARCHES_ARGENT, AIDE_MARCHE, libelleMarche, montantDemande } from '../data/marches';
+import { simulerAides, AideResult } from '../data/aidesData';
+import Victoire from '../components/Victoire';
 import { vibreLeger, vibreSucces } from '../utils/vibre';
 import { programmerSuiviAPL } from '../utils/notifications';
 import { colors, fonts, spacing } from '../theme';
@@ -20,6 +22,9 @@ export default function ChecklistScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [items, setItems] = useState<ChecklistItem[]>([]);
   const [mouvementReduit, setMouvementReduit] = useState(false);
+  const [profil, setProfil] = useState<UserProfile | null>(null);
+  const [aides, setAides] = useState<AideResult[]>([]);
+  const [vientDeCocher, setVientDeCocher] = useState(false);
   const montee = useRef(new Animated.Value(0)).current;
 
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setMouvementReduit); }, []);
@@ -30,6 +35,9 @@ export default function ChecklistScreen() {
       Promise.all([loadChecklist(), loadProfile()]).then(([saved, profile]) => {
         // La liste sauvegardée prime : elle porte la progression de l'utilisateur.
         setItems(saved && saved.length > 0 ? saved : getChecklistItems(profile));
+        setProfil(profile);
+        setAides(profile ? simulerAides(profile) : []);
+        setVientDeCocher(false);
       });
     }, [])
   );
@@ -50,6 +58,7 @@ export default function ChecklistScreen() {
     const maj = items.map((i) => (i.id === id ? { ...i, checked: coche } : i));
     setItems(maj);
     saveChecklist(maj);
+    setVientDeCocher(coche);
     if (coche && MARCHES_ARGENT.includes(id)) {
       vibreSucces();
       if (id === 'apl') programmerSuiviAPL().catch(() => {});
@@ -76,7 +85,7 @@ export default function ChecklistScreen() {
         </Text>
         <Text style={styles.teteSous}>
           {faites === total && total > 0
-            ? 'Tout est fait. Tu es installé·e.'
+            ? 'Toutes les marches sont faites.'
             : faites === 0 ? 'Une marche à la fois. On commence en bas.' : 'Continue, tu montes.'}
         </Text>
         <View style={styles.marches} aria-label={`${faites} marches faites sur ${total}`}>
@@ -93,6 +102,18 @@ export default function ChecklistScreen() {
           })}
         </View>
       </View>
+
+      {/* ── Tout est fait : la victoire ── */}
+      {!prochaine && total > 0 && (
+        <View style={styles.ici}>
+          <Victoire
+            total={total}
+            montant={montantDemande(aides, items.filter((i) => i.checked).map((i) => i.id), profil?.claimedAids ?? [])}
+            celebrer={vientDeCocher}
+            onSuite={() => navigation.navigate('Budget')}
+          />
+        </View>
+      )}
 
       {/* ── Tu es ici ── */}
       {prochaine && (

@@ -201,6 +201,44 @@ export default function AidesScreen() {
         </View>
       )}
 
+      {/* ── États vides : rien d'évident, ou tout est déjà reçu ── */}
+      {!vedette && secondaires.length === 0 && (
+        <View style={styles.vide}>
+          <View style={[styles.videRond, recues.length > 0 && { backgroundColor: colors.successBg }]}>
+            <Ionicons
+              name={recues.length > 0 ? 'checkmark-done-outline' : 'search-outline'}
+              size={28}
+              color={recues.length > 0 ? colors.success : colors.primaryLight}
+            />
+          </View>
+          <Text style={styles.videTitre}>
+            {recues.length > 0 ? 'Tu touches tout ce qu\'on a trouvé.' : 'Rien d\'évident pour l\'instant.'}
+          </Text>
+          <Text style={styles.videTexte}>
+            {recues.length > 0
+              ? 'Pense à déclarer tes revenus chaque trimestre à la CAF : c\'est ce qui garde tes aides à jour.'
+              : 'Avec ce que tu nous as dit, aucune aide ne ressort. Ça bouge vite : un loyer, un job, une rentrée, et tout change.'}
+          </Text>
+          <TouchableOpacity role="button" style={styles.videBouton} onPress={() => navigation.navigate('Profile' as any)} activeOpacity={0.85}>
+            <Text style={styles.videBoutonTexte}>Mettre à jour ma situation</Text>
+          </TouchableOpacity>
+          {recues.length === 0 && (
+            <TouchableOpacity role="link" style={styles.videLien} onPress={() => Linking.openURL('https://www.mesdroitssociaux.gouv.fr')} hitSlop={8}>
+              <Text style={styles.videLienTexte}>Vérifier sur mesdroitssociaux.gouv.fr</Text>
+              <Ionicons name="open-outline" size={13} color={colors.primaryLight} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {/* Pas d'aide sûre, mais des pistes : on le dit avant la liste. */}
+      {!vedette && secondaires.length > 0 && (
+        <View style={styles.pistes}>
+          <Ionicons name="compass-outline" size={18} color={colors.primaryLight} />
+          <Text style={styles.pistesTexte}>Pas d'aide évidente pour toi, mais ces pistes valent une vérification.</Text>
+        </View>
+      )}
+
       {/* ── Une seule aide en avant, un seul bouton ── */}
       {vedette && (
         <View style={[styles.vedette, etatDe(vedette).label === 'À demander' && styles.vedetteOr]}>
@@ -209,9 +247,11 @@ export default function AidesScreen() {
             <View style={styles.rond}><Icone name={vedette.emoji} size={22} color={colors.goldText} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.vedetteNom} aria-label={vedette.name}>{shortVedetteName}</Text>
-              {vedette.montantEstime && <Text style={styles.vedetteMontant}>{mensuel(vedette)}</Text>}
+              <View style={styles.vedetteLigne}>
+                {vedette.montantEstime && <Text style={styles.vedetteMontant}>{mensuel(vedette)}</Text>}
+                <Pastille aide={vedette} />
+              </View>
             </View>
-            <Pastille aide={vedette} />
           </View>
 
           {vedetteExpanded && (
@@ -279,7 +319,7 @@ export default function AidesScreen() {
           activeOpacity={0.85}
         >
           <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.primaryLight} />
-          <Text style={styles.parrainTexte}>Une question sur {deElision(shortVedetteName).replace(/^de /, 'la ').replace(/^d'/, "l'")} ? Demande au Parrain</Text>
+          <Text style={styles.parrainTexte}>Une question ? Demande au Parrain</Text>
           <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
         </TouchableOpacity>
       )}
@@ -287,7 +327,7 @@ export default function AidesScreen() {
       {/* ── Les autres aides : une ligne chacune ── */}
       {secondaires.length > 0 && (
         <>
-          <Text style={styles.titreSection}>Tes autres aides</Text>
+          <Text style={styles.titreSection}>{vedette ? 'Tes autres aides' : 'Les pistes'}</Text>
           {secondaires.map((aide) => {
             const isOpen = expandedSecondaryId === aide.id;
             return (
@@ -472,7 +512,8 @@ const styles = StyleSheet.create({
   vedetteTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rond: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.goldBg, alignItems: 'center', justifyContent: 'center' },
   vedetteNom: { fontFamily: fonts.displayBold, fontSize: 19, color: colors.text },
-  vedetteMontant: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 2 },
+  vedetteMontant: { fontSize: 15, fontWeight: '700', color: colors.text },
+  vedetteLigne: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 },
 
   pastille: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   pastilleTexte: { fontSize: 12, fontWeight: '700' },
@@ -515,6 +556,18 @@ const styles = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: spacing.md,
   },
   parrainTexte: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+
+  // États vides
+  vide: { alignItems: 'center', backgroundColor: colors.card, borderRadius: 24, borderWidth: 1, borderColor: colors.border, padding: 24, marginTop: 8 },
+  videRond: { width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(124,58,237,0.16)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  videTitre: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.text, textAlign: 'center' },
+  videTexte: { fontSize: 14, color: colors.textSecondary, textAlign: 'center', lineHeight: 20, marginTop: 8 },
+  videBouton: { marginTop: 18, alignSelf: 'stretch', backgroundColor: colors.primary, borderRadius: 16, paddingVertical: 14, alignItems: 'center' },
+  videBoutonTexte: { color: colors.white, fontWeight: '800', fontSize: 15 },
+  videLien: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 14 },
+  videLienTexte: { fontSize: 13, color: colors.primaryLight, fontWeight: '600' },
+  pistes: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(124,58,237,0.08)', borderRadius: 16, padding: 14, marginTop: 4 },
+  pistesTexte: { flex: 1, fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
 
   // Listes
   titreSection: { fontFamily: fonts.displayBold, fontSize: 19, color: colors.text, marginTop: 28, marginBottom: 10 },

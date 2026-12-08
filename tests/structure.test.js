@@ -433,3 +433,27 @@ test("aucun emoji dans src/ (identité : icônes au trait Ionicons)", () => {
     .map((f) => path.relative(racine, f));
   assert.deepEqual(fautifs, [], `emojis restants dans : ${fautifs.join(', ')}`);
 });
+
+test('états oubliés : victoire à 10/10 sur l\'accueil et l\'escalier, états vides sur Aides', () => {
+  for (const f of ['src/screens/HomeScreen.tsx', 'src/screens/ChecklistScreen.tsx']) {
+    assert.ok(lire(f).includes('<Victoire'), `${f} doit afficher la victoire quand tout est fait`);
+  }
+  const aides = lire('src/screens/AidesScreen.tsx');
+  assert.ok(aides.includes("Rien d\\'évident pour l\\'instant"), 'écran Aides : état « aucune aide trouvée »');
+  assert.ok(aides.includes("Tu touches tout ce qu\\'on a trouvé"), 'écran Aides : état « tout est déjà reçu »');
+});
+
+test('montantDemande : seulement les aides dont la marche est cochée, ou déjà reçues', () => {
+  const { montantDemande } = require('../.test-build/src/data/marches.js');
+  const aides = [
+    { id: 'apl', eligible: 'oui', montantMensuelMax: 250 },
+    { id: 'bourse', eligible: 'peut-etre', montantMensuelMax: 100 },
+    { id: 'prime_activite', eligible: 'oui', montantMensuelMax: 150 },
+    { id: 'css', eligible: 'non', montantMensuelMax: 50 },
+  ];
+  assert.equal(montantDemande(aides, []), 0);
+  assert.equal(montantDemande(aides, ['apl']), 3000);
+  assert.equal(montantDemande(aides, ['apl', 'crous']), 4000, 'la bourse se compte sur 10 mois');
+  assert.equal(montantDemande(aides, ['apl'], ['prime_activite']), 4800, 'une aide reçue compte aussi');
+  assert.equal(montantDemande(aides, [], ['css']), 0, 'une aide non éligible ne compte jamais');
+});

@@ -13,7 +13,8 @@ import { simulerAides, decomposerTotal, formatEuros } from '../data/aidesData';
 import { vibreLeger, vibreSucces } from '../utils/vibre';
 import { programmerSuiviAPL } from '../utils/notifications';
 import Logo from '../components/Logo';
-import { MARCHES_ARGENT, MARCHE_DE_L_AIDE, AIDE_MARCHE, libelleMarche } from '../data/marches';
+import { MARCHES_ARGENT, MARCHE_DE_L_AIDE, AIDE_MARCHE, libelleMarche, montantDemande } from '../data/marches';
+import Victoire from '../components/Victoire';
 import { introFinie, surFinIntro } from '../utils/intro';
 
 /**
@@ -210,8 +211,17 @@ export default function HomeScreen() {
           </TouchableOpacity>
         )}
 
-        {/* ── 2. Ton départ ── */}
-        {total > 0 && (
+        {/* ── 2. Ton départ (ou la victoire, une fois tout fait) ── */}
+        {total > 0 && !prochaine ? (
+          <View style={styles.depart}>
+            <Victoire
+              total={total}
+              montant={montantDemande(aides, checklist.filter((c) => c.checked).map((c) => c.id), profile?.claimedAids ?? [])}
+              celebrer={derniereCochee !== null}
+              onSuite={() => navigation.navigate('Budget')}
+            />
+          </View>
+        ) : total > 0 && (
           <View style={styles.depart}>
             <TouchableOpacity onPress={() => allerA('MonParcours')} role="button" aria-label={`Ton départ, ${faites} marches sur ${total}. Voir tout l'escalier`} activeOpacity={0.8}>
               <View style={styles.departEntete}>
@@ -249,9 +259,7 @@ export default function HomeScreen() {
                   </Text>
                 </TouchableOpacity>
               </>
-            ) : (
-              <Text style={styles.prochaineTitre}>Tout est fait. Tu es installé·e.</Text>
-            )}
+            ) : null}
           </View>
         )}
 
