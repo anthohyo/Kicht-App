@@ -9,56 +9,57 @@ import { loadProfile, saveProfile, loadProgress, loadTransactions, saveTransacti
 import { createMonthlyTransactions, monthKey } from './BudgetScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors, radius, spacing } from '../theme';
+import Icone from '../components/Icone';
 import { detectGeo, Commune } from '../data/geoFrance';
 
 const STATUS_LABELS: Record<string, string> = {
-  etudiant: '🎓 Étudiant·e',
-  apprenti: '🔧 Apprenti·e',
-  salarie: '💼 Salarié·e',
-  auto_entrepreneur: '🚀 Auto-entrepreneur·e',
-  service_civique: '🤝 Service civique',
-  recherche_emploi: '🔍 En recherche d\'emploi',
-  autre: '🌀 Autre',
+  etudiant: 'Étudiant·e',
+  apprenti: 'Apprenti·e',
+  salarie: 'Salarié·e',
+  auto_entrepreneur: 'Auto-entrepreneur·e',
+  service_civique: 'Service civique',
+  recherche_emploi: 'En recherche d\'emploi',
+  autre: 'Autre',
 };
 
 const HOUSING_TYPE_LABELS: Record<HousingType, string> = {
-  futur: '📦 J\'emménage bientôt',
-  seul: '🏠 Seul·e en appartement',
-  coloc: '🏘️ En colocation',
-  crous: '🏫 Résidence CROUS',
-  parents: '👨‍👩‍👧 Chez mes parents',
-  foyer: '🏢 Foyer / hébergement social',
+  futur: 'J\'emménage bientôt',
+  seul: 'Seul·e en appartement',
+  coloc: 'En colocation',
+  crous: 'Résidence CROUS',
+  parents: 'Chez mes parents',
+  foyer: 'Foyer / hébergement social',
 };
 
 const STATUS_OPTIONS: { value: UserStatus; label: string }[] = [
-  { value: 'etudiant', label: '🎓 Étudiant·e' },
-  { value: 'apprenti', label: '🔧 Alternant·e / Apprenti·e' },
-  { value: 'salarie', label: '💼 Salarié·e' },
-  { value: 'auto_entrepreneur', label: '🚀 Auto-entrepreneur·e' },
-  { value: 'service_civique', label: '🤝 Service civique' },
-  { value: 'recherche_emploi', label: '🔍 En recherche d\'emploi' },
-  { value: 'autre', label: '🌀 Autre' },
+  { value: 'etudiant', label: 'Étudiant·e' },
+  { value: 'apprenti', label: 'Alternant·e / Apprenti·e' },
+  { value: 'salarie', label: 'Salarié·e' },
+  { value: 'auto_entrepreneur', label: 'Auto-entrepreneur·e' },
+  { value: 'service_civique', label: 'Service civique' },
+  { value: 'recherche_emploi', label: 'En recherche d\'emploi' },
+  { value: 'autre', label: 'Autre' },
 ];
 
 const HOUSING_OPTIONS: { value: HousingType; label: string; hint: string }[] = [
-  { value: 'futur',   label: '📦 Je vais emménager bientôt', hint: 'Des choses sont à faire AVANT de signer' },
-  { value: 'seul',    label: '🏠 Seul·e en appartement', hint: 'APL possible, loyer complet' },
-  { value: 'coloc',   label: '🏘️ En colocation',         hint: 'APL sur ta part du loyer' },
-  { value: 'crous',   label: '🏫 Résidence CROUS',        hint: 'Loyer réduit, APL spécifique' },
-  { value: 'parents', label: '👨‍👩‍👧 Chez mes parents',     hint: 'Pas d\'APL, bourse quand même possible' },
-  { value: 'foyer',   label: '🏢 Foyer / hébergement social', hint: 'Aides d\'urgence prioritaires' },
+  { value: 'futur',   label: 'Je vais emménager bientôt', hint: 'Des choses sont à faire AVANT de signer' },
+  { value: 'seul',    label: 'Seul·e en appartement', hint: 'APL possible, loyer complet' },
+  { value: 'coloc',   label: 'En colocation',         hint: 'APL sur ta part du loyer' },
+  { value: 'crous',   label: 'Résidence CROUS',        hint: 'Loyer réduit, APL spécifique' },
+  { value: 'parents', label: 'Chez mes parents',     hint: 'Pas d\'APL, bourse quand même possible' },
+  { value: 'foyer',   label: 'Foyer / hébergement social', hint: 'Aides d\'urgence prioritaires' },
 ];
 
 const SCHOOL_TYPE_OPTIONS: { value: SchoolType; label: string; hint: string }[] = [
-  { value: 'public', label: '🏛️ Université / BTS public', hint: 'Université, IUT, BTS en lycée public' },
-  { value: 'prive_reconnu', label: '🏢 Grande école reconnue', hint: 'École sous contrat, CPGE, école de commerce/ingénieur reconnue par l\'État' },
-  { value: 'prive_non_reconnu', label: '🏫 École privée non conventionnée', hint: 'École hors contrat, formation privée sans reconnaissance État' },
+  { value: 'public', label: 'Université / BTS public', hint: 'Université, IUT, BTS en lycée public' },
+  { value: 'prive_reconnu', label: 'Grande école reconnue', hint: 'École sous contrat, CPGE, école de commerce/ingénieur reconnue par l\'État' },
+  { value: 'prive_non_reconnu', label: 'École privée non conventionnée', hint: 'École hors contrat, formation privée sans reconnaissance État' },
 ];
 
 const SCHOOL_TYPE_LABELS: Record<SchoolType, string> = {
-  public: '🏛️ Université / BTS public',
-  prive_reconnu: '🏢 Grande école reconnue',
-  prive_non_reconnu: '🏫 École privée non conventionnée',
+  public: 'Université / BTS public',
+  prive_reconnu: 'Grande école reconnue',
+  prive_non_reconnu: 'École privée non conventionnée',
 };
 
 export default function ProfileScreen() {
@@ -275,8 +276,7 @@ export default function ProfileScreen() {
               )}
             </View>
             <View style={styles.avatarOverlay}>
-              <Text style={styles.avatarOverlayIcon} aria-hidden>📷</Text>
-            </View>
+                          </View>
           </TouchableOpacity>
         ) : (
           <View style={styles.avatarWrapper}>
@@ -296,18 +296,15 @@ export default function ProfileScreen() {
       {/* Quick actions */}
       <View style={styles.quickActions}>
         <TouchableOpacity role="button" style={styles.actionBtn} onPress={() => navigation.navigate('Badges')}>
-          <Text style={styles.actionEmoji} aria-hidden>🏆</Text>
-          <Text style={styles.actionLabel}>Badges</Text>
+                    <Text style={styles.actionLabel}>Badges</Text>
           {progress && <Text style={styles.actionValue}>{progress.points} pts</Text>}
         </TouchableOpacity>
         <TouchableOpacity role="button" style={styles.actionBtn} onPress={() => navigation.navigate('MesDocuments')}>
-          <Text style={styles.actionEmoji} aria-hidden>🗂️</Text>
-          <Text style={styles.actionLabel}>Mes docs</Text>
+                    <Text style={styles.actionLabel}>Mes docs</Text>
           <Text style={styles.actionValue}>N° clés</Text>
         </TouchableOpacity>
         <TouchableOpacity role="button" style={styles.actionBtn} onPress={() => navigation.navigate('Checklist')}>
-          <Text style={styles.actionEmoji} aria-hidden>✅</Text>
-          <Text style={styles.actionLabel}>Mes démarches</Text>
+                    <Text style={styles.actionLabel}>Mes démarches</Text>
           <Text style={styles.actionValue}>Étape par étape</Text>
         </TouchableOpacity>
       </View>
@@ -316,8 +313,7 @@ export default function ProfileScreen() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Aller plus loin</Text>
         <TouchableOpacity role="button" style={styles.goFurtherRow} onPress={() => navigation.navigate('Courriers')} activeOpacity={0.7}>
-          <Text style={styles.goFurtherEmoji} aria-hidden>✉️</Text>
-          <View style={styles.goFurtherText}>
+                    <View style={styles.goFurtherText}>
             <Text style={styles.goFurtherLabel}>Modèles de courriers</Text>
             <Text style={styles.goFurtherValue}>Prêts à envoyer</Text>
           </View>
@@ -325,8 +321,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
         <View style={styles.separator} />
         <TouchableOpacity role="button" style={styles.goFurtherRow} onPress={() => navigation.navigate('Guides')} activeOpacity={0.7}>
-          <Text style={styles.goFurtherEmoji} aria-hidden>📖</Text>
-          <View style={styles.goFurtherText}>
+                    <View style={styles.goFurtherText}>
             <Text style={styles.goFurtherLabel}>Fiches pratiques</Text>
             <Text style={styles.goFurtherValue}>Tout expliqué simplement</Text>
           </View>
@@ -334,8 +329,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
         <View style={styles.separator} />
         <TouchableOpacity role="button" style={styles.goFurtherRow} onPress={() => navigation.navigate('Explorer')} activeOpacity={0.7}>
-          <Text style={styles.goFurtherEmoji} aria-hidden>🧰</Text>
-          <View style={styles.goFurtherText}>
+                    <View style={styles.goFurtherText}>
             <Text style={styles.goFurtherLabel}>Tous les outils</Text>
             <Text style={styles.goFurtherValue}>Parcours, agenda, quiz, simulateur d'épargne</Text>
           </View>
@@ -352,9 +346,9 @@ export default function ProfileScreen() {
         {profile.status === 'etudiant' && (
           <InfoRow label="Type d'école" value={profile.schoolType ? SCHOOL_TYPE_LABELS[profile.schoolType] : '—'} />
         )}
-        <InfoRow label="📍 Ville" value={profile.ville || 'Non renseignée'} />
+        <InfoRow label="Ville" value={profile.ville || 'Non renseignée'} />
         {profile.villeEtudes && (
-          <InfoRow label="🎓 Ville d'études" value={profile.villeEtudes} />
+          <InfoRow label="Ville d'études" value={profile.villeEtudes} />
         )}
 
         {/* Modifier ma ville */}
@@ -362,7 +356,7 @@ export default function ProfileScreen() {
           style={styles.modifyVilleBtn}
           onPress={() => setShowVilleInput(!showVilleInput)}
         >
-          <Text style={styles.modifyVilleText}>✏️ Modifier ma ville</Text>
+          <Text style={styles.modifyVilleText}>Modifier ma ville</Text>
         </TouchableOpacity>
 
         {showVilleInput && (
@@ -379,7 +373,7 @@ export default function ProfileScreen() {
             {detectedGeo ? (
               <>
                 <Text style={styles.geoDetected}>
-                  {'✅ ' + detectedGeo.ville + ' · ' + detectedGeo.departement + ' · ' + detectedGeo.region}
+                  {'' + detectedGeo.ville + ' · ' + detectedGeo.departement + ' · ' + detectedGeo.region}
                 </Text>
                 {(detectedGeo.homonymes ?? 1) > 1 && (
                   <Text style={styles.geoAmbigu}>
@@ -408,7 +402,7 @@ export default function ProfileScreen() {
             />
             {geoEtudes && villeEtudesInput.trim().length > 0 && (
               <Text style={styles.geoDetected}>
-                {'✅ ' + geoEtudes.ville + ' · ' + geoEtudes.departement + ' · ' + geoEtudes.region}
+                {'' + geoEtudes.ville + ' · ' + geoEtudes.departement + ' · ' + geoEtudes.region}
               </Text>
             )}
             <TouchableOpacity role="button"
@@ -426,7 +420,7 @@ export default function ProfileScreen() {
           style={styles.modifyVilleBtn}
           onPress={() => setShowEditSituation(!showEditSituation)}
         >
-          <Text style={styles.modifyVilleText}>✏️ Modifier ma situation</Text>
+          <Text style={styles.modifyVilleText}>Modifier ma situation</Text>
         </TouchableOpacity>
 
         {showEditSituation && (
@@ -474,7 +468,7 @@ export default function ProfileScreen() {
             )}
 
             <View style={styles.schoolTypeContainer}>
-              <Text style={styles.editFieldLabel}>🏠 Logement</Text>
+              <Text style={styles.editFieldLabel}>Logement</Text>
               {HOUSING_OPTIONS.map((opt) => (
                 <TouchableOpacity role="radio" aria-checked={editHousingType === opt.value}
                   key={opt.value}
@@ -501,12 +495,12 @@ export default function ProfileScreen() {
         <Text style={styles.cardTitle}>Finances mensuelles</Text>
         <InfoRow label="Revenus" value={`${profile.monthlySalary} €`} valueColor={colors.success} />
         <View style={styles.separator} />
-        <InfoRow label="🏠 Loyer" value={`${profile.expenses.loyer} €`} />
-        <InfoRow label="📱 Abonnements" value={`${profile.expenses.abonnements} €`} />
-        <InfoRow label="⚡ Électricité" value={`${profile.expenses.electricite} €`} />
-        <InfoRow label="🛒 Courses" value={`${profile.expenses.courses} €`} />
-        <InfoRow label="🚌 Transport" value={`${profile.expenses.transport} €`} />
-        <InfoRow label="🎉 Sorties" value={`${profile.expenses.sorties} €`} />
+        <InfoRow label="Loyer" value={`${profile.expenses.loyer} €`} />
+        <InfoRow label="Abonnements" value={`${profile.expenses.abonnements} €`} />
+        <InfoRow label="Électricité" value={`${profile.expenses.electricite} €`} />
+        <InfoRow label="Courses" value={`${profile.expenses.courses} €`} />
+        <InfoRow label="Transport" value={`${profile.expenses.transport} €`} />
+        <InfoRow label="Sorties" value={`${profile.expenses.sorties} €`} />
         <View style={styles.separator} />
         <InfoRow label="Total dépenses" value={`${totalExpenses} €`} valueColor={colors.danger} />
         <InfoRow label="Reste disponible" value={`${reste} €`} valueColor={reste >= 0 ? colors.success : colors.danger} />
@@ -516,7 +510,7 @@ export default function ProfileScreen() {
           style={styles.modifyVilleBtn}
           onPress={() => setShowEditFinances(!showEditFinances)}
         >
-          <Text style={styles.modifyVilleText}>✏️ Modifier mes finances</Text>
+          <Text style={styles.modifyVilleText}>Modifier mes finances</Text>
         </TouchableOpacity>
 
         {showEditFinances && (
@@ -531,7 +525,7 @@ export default function ProfileScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.editFieldLabel}>🏠 Loyer (€)</Text>
+            <Text style={styles.editFieldLabel}>Loyer (€)</Text>
             <TextInput
               style={styles.apiInput}
               placeholder="Ex: 500"
@@ -541,7 +535,7 @@ export default function ProfileScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.editFieldLabel}>📱 Abonnements (€)</Text>
+            <Text style={styles.editFieldLabel}>Abonnements (€)</Text>
             <TextInput
               style={styles.apiInput}
               placeholder="Ex: 50"
@@ -551,7 +545,7 @@ export default function ProfileScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.editFieldLabel}>⚡ Électricité (€)</Text>
+            <Text style={styles.editFieldLabel}>Électricité (€)</Text>
             <TextInput
               style={styles.apiInput}
               placeholder="Ex: 40"
@@ -561,7 +555,7 @@ export default function ProfileScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.editFieldLabel}>🛒 Courses (€)</Text>
+            <Text style={styles.editFieldLabel}>Courses (€)</Text>
             <TextInput
               style={styles.apiInput}
               placeholder="Ex: 200"
@@ -571,7 +565,7 @@ export default function ProfileScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.editFieldLabel}>🚌 Transport (€)</Text>
+            <Text style={styles.editFieldLabel}>Transport (€)</Text>
             <TextInput
               style={styles.apiInput}
               placeholder="Ex: 80"
@@ -581,7 +575,7 @@ export default function ProfileScreen() {
               keyboardType="numeric"
             />
 
-            <Text style={styles.editFieldLabel}>🎉 Sorties (€)</Text>
+            <Text style={styles.editFieldLabel}>Sorties (€)</Text>
             <TextInput
               style={styles.apiInput}
               placeholder="Ex: 100"
@@ -607,8 +601,7 @@ export default function ProfileScreen() {
         role="button"
         aria-label="Confidentialité et gestion de mes données"
       >
-        <Text style={styles.privacyEmoji} aria-hidden>🔒</Text>
-        <View style={{ flex: 1 }}>
+                <View style={{ flex: 1 }}>
           <Text style={styles.privacyTitle}>Confidentialité</Text>
           <Text style={styles.privacyDesc}>Tes données restent sur ton appareil</Text>
         </View>

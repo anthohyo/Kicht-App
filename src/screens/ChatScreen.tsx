@@ -21,6 +21,7 @@ import { getParrainResponse, ParrainResult, THEMES_PARRAIN } from '../utils/parr
 import { trackAction } from '../utils/gamification';
 import { colors, radius, spacing } from '../theme';
 import MarkdownText from '../components/MarkdownText';
+import Icone from '../components/Icone';
 import { Ionicons } from '@expo/vector-icons';
 
 
@@ -34,93 +35,93 @@ const URGENCE_SITUATIONS: {
   actionCard?: ChatMessage['actionCard'];
 }[] = [
   {
-    emoji: '💸',
+    emoji: 'cash-outline',
     label: "Je n'arrive pas à payer mon loyer",
     userMsg: "Je n'arrive pas à payer mon loyer ce mois-ci.",
     response: `Pas de panique. Voilà tes options **maintenant** :
 
-1. 📞 **Appelle ton propriétaire aujourd'hui** — propose un délai de 15 jours par écrit. La plupart acceptent si tu es transparent et proactif. Ne disparais pas dans le silence.
+1. **Appelle ton propriétaire aujourd'hui** — propose un délai de 15 jours par écrit. La plupart acceptent si tu es transparent et proactif. Ne disparais pas dans le silence.
 
-2. 🏛️ **FSL (Fonds de Solidarité Logement)** — demande à la CAF ou à ton département. Aide d'urgence pour payer le loyer, traitement rapide.
+2. **FSL (Fonds de Solidarité Logement)** — demande à la CAF ou à ton département. Aide d'urgence pour payer le loyer, traitement rapide.
 
-3. 🎓 **Si tu es étudiant : Fonds d'urgence CROUS** — jusqu'à 1 000€, demande sur messervices.etudiant.gouv.fr, décision sous 72h.
+3. **Si tu es étudiant : Fonds d'urgence CROUS** — jusqu'à 1 000€, demande sur messervices.etudiant.gouv.fr, décision sous 72h.
 
-4. 💶 **FAJ (Fonds d'Aide aux Jeunes)** — ton département intervient rapidement si tu as moins de 25 ans.
+4. **FAJ (Fonds d'Aide aux Jeunes)** — ton département intervient rapidement si tu as moins de 25 ans.
 
 **Ce que tu dois faire maintenant :** envoie un message écrit à ton propriétaire aujourd'hui même. J'ai préparé un modèle pour toi →`,
-    actionCard: { label: "📝 Ouvrir le courrier 'Demande de délai loyer'", courrierId: 'demande-delai-loyer' },
+    actionCard: { label: "Ouvrir le courrier 'Demande de délai loyer'", courrierId: 'demande-delai-loyer' },
   },
   {
-    emoji: '📬',
+    emoji: 'mail-outline',
     label: "J'ai reçu une mise en demeure",
     userMsg: "J'ai reçu une mise en demeure.",
     response: `Une mise en demeure, c'est sérieux — mais pas une catastrophe si tu réagis vite.
 
-1. ⏱️ **Lis-la attentivement** — elle précise de quoi il s'agit (loyer, dettes, travaux...) et le délai pour réagir (souvent 8 ou 15 jours).
+1. **Lis-la attentivement** — elle précise de quoi il s'agit (loyer, dettes, travaux...) et le délai pour réagir (souvent 8 ou 15 jours).
 
-2. 📝 **Réponds par écrit sous 48h** — même pour dire que tu prends note. Ça prouve ta bonne foi et suspend les délais.
+2. **Réponds par écrit sous 48h** — même pour dire que tu prends note. Ça prouve ta bonne foi et suspend les délais.
 
-3. 🏢 **ADIL** (adil.org) — conseil juridique gratuit sur le logement. Appelle ou prends RDV, c'est rapide et confidentiel.
+3. **ADIL** (adil.org) — conseil juridique gratuit sur le logement. Appelle ou prends RDV, c'est rapide et confidentiel.
 
-4. 💬 **Si c'est une dette** — propose un plan d'apurement (remboursement échelonné). La plupart des créanciers acceptent si tu proposes quelque chose de concret.
+4. **Si c'est une dette** — propose un plan d'apurement (remboursement échelonné). La plupart des créanciers acceptent si tu proposes quelque chose de concret.
 
 **Le plus important : ne pas ignorer.** Une mise en demeure ignorée devient une procédure judiciaire.`,
-    actionCard: { label: "📝 Ouvrir le courrier 'Réponse mise en demeure'", courrierId: 'reponse-mise-en-demeure' },
+    actionCard: { label: "Ouvrir le courrier 'Réponse mise en demeure'", courrierId: 'reponse-mise-en-demeure' },
   },
   {
-    emoji: '🪙',
+    emoji: 'wallet-outline',
     label: "Plus d'argent avant la fin du mois",
     userMsg: "Je n'ai plus d'argent avant la fin du mois.",
     response: `Voilà les aides d'urgence accessibles **cette semaine** :
 
-1. 🆘 **Aide d'urgence CROUS** — si tu es étudiant, jusqu'à 600€ débloqués en 48h. Demande sur messervices.etudiant.gouv.fr.
+1. **Aide d'urgence CROUS** — si tu es étudiant, jusqu'à 600€ débloqués en 48h. Demande sur messervices.etudiant.gouv.fr.
 
-2. 💶 **FAJ (Fonds d'Aide aux Jeunes)** — si tu as moins de 25 ans, ton CCAS ou ton département peut débloquer une aide rapidement.
+2. **FAJ (Fonds d'Aide aux Jeunes)** — si tu as moins de 25 ans, ton CCAS ou ton département peut débloquer une aide rapidement.
 
-3. 🛒 **Épiceries solidaires** — Croix-Rouge (lacroix-rouge.fr), banques alimentaires, épiceries CROUS. Courses à -70% ou gratuites.
+3. **Épiceries solidaires** — Croix-Rouge (lacroix-rouge.fr), banques alimentaires, épiceries CROUS. Courses à -70% ou gratuites.
 
-4. 📱 **CAF — aide exceptionnelle** — si tu touches des allocations, la CAF peut accorder une aide exceptionnelle en ligne sur caf.fr.
+4. **CAF — aide exceptionnelle** — si tu touches des allocations, la CAF peut accorder une aide exceptionnelle en ligne sur caf.fr.
 
-5. 💳 **Microcrédit ADIE** — jusqu'à 300€ sans condition en 48h pour faire face à une urgence (adie.org).
+5. **Microcrédit ADIE** — jusqu'à 300€ sans condition en 48h pour faire face à une urgence (adie.org).
 
 Dis-moi ta situation exacte (étudiant, salarié, combien il te reste de jours) pour que je t'oriente plus précisément.`,
-    actionCard: { label: "🎯 Voir toutes mes aides disponibles", navigateTo: 'SimulateurAides' },
+    actionCard: { label: "Voir toutes mes aides disponibles", navigateTo: 'SimulateurAides' },
   },
   {
-    emoji: '🏥',
+    emoji: 'medkit-outline',
     label: "Je n'ai pas de mutuelle / sécu",
     userMsg: "Je n'ai pas de mutuelle et je dois voir un médecin.",
     response: `Sans mutuelle, voilà comment voir un médecin **sans te ruiner** :
 
-1. 🏥 **Médecin secteur 1** — honoraires encadrés à 26,50€. La Sécu rembourse 70% = tu paies ~8€ de ta poche. Cherche sur doctolib.fr > filtre "secteur 1 / sans dépassement".
+1. **Médecin secteur 1** — honoraires encadrés à 26,50€. La Sécu rembourse 70% = tu paies ~8€ de ta poche. Cherche sur doctolib.fr > filtre "secteur 1 / sans dépassement".
 
-2. 💊 **CSS (Complémentaire Santé Solidaire)** — si tes revenus sont modestes, tu as droit à une mutuelle **gratuite**. Demande sur ameli.fr. Tu peux l'obtenir sous 48h.
+2. **CSS (Complémentaire Santé Solidaire)** — si tes revenus sont modestes, tu as droit à une mutuelle **gratuite**. Demande sur ameli.fr. Tu peux l'obtenir sous 48h.
 
-3. 🏢 **Centre de santé municipal** — consultations gratuites ou à prix libre dans la plupart des grandes villes.
+3. **Centre de santé municipal** — consultations gratuites ou à prix libre dans la plupart des grandes villes.
 
-4. 🎓 **LMDE ou SMERRA** — si tu es étudiant, mutuelle étudiante à moins de 10€/mois.
+4. **LMDE ou SMERRA** — si tu es étudiant, mutuelle étudiante à moins de 10€/mois.
 
 **Si tu n'as pas encore de numéro de Sécu**, c'est urgent — rends-toi à la CPAM de ta ville avec ta pièce d'identité et justificatif de domicile.`,
-    actionCard: { label: "📖 Voir la fiche CSS — mutuelle gratuite", guideId: 'css-mutuelle-gratuite' },
+    actionCard: { label: "Voir la fiche CSS — mutuelle gratuite", guideId: 'css-mutuelle-gratuite' },
   },
   {
-    emoji: '⚖️',
+    emoji: 'scale-outline',
     label: "J'ai reçu une amende ou un acte d'huissier",
     userMsg: "J'ai reçu une amende ou un acte d'huissier.",
     response: `**Pour une amende :**
 
-1. 📅 **Vérifie le délai** — tu as 45 jours pour contester ou payer. Passé ce délai, la majoration s'applique automatiquement.
-2. 🖥️ **Paiement en ligne** sur amendes.gouv.fr — tu peux aussi demander un paiement en plusieurs fois.
-3. ⚖️ **Contestation possible** — si tu penses être dans ton droit, conteste par lettre recommandée dans le délai.
+1. **Vérifie le délai** — tu as 45 jours pour contester ou payer. Passé ce délai, la majoration s'applique automatiquement.
+2. **Paiement en ligne** sur amendes.gouv.fr — tu peux aussi demander un paiement en plusieurs fois.
+3. **Contestation possible** — si tu penses être dans ton droit, conteste par lettre recommandée dans le délai.
 
 **Pour un acte d'huissier :**
 
-1. 📋 **Lis l'acte immédiatement** — il précise la nature de la dette et le délai pour réagir (souvent 1 mois).
-2. 💬 **Contacte l'huissier** — propose un plan de remboursement. Ils préfèrent être remboursés que saisir des biens.
-3. 🆘 **CCAS de ta mairie** — peut t'aider à négocier ou trouver un financement d'urgence.
+1. **Lis l'acte immédiatement** — il précise la nature de la dette et le délai pour réagir (souvent 1 mois).
+2. **Contacte l'huissier** — propose un plan de remboursement. Ils préfèrent être remboursés que saisir des biens.
+3. **CCAS de ta mairie** — peut t'aider à négocier ou trouver un financement d'urgence.
 
 **Important : n'ignore jamais un acte d'huissier.** Réponds dans le délai indiqué, même par courrier simple.`,
-    actionCard: { label: "📝 Ouvrir le courrier 'Contestation d'amende'", courrierId: 'contestation-amende' },
+    actionCard: { label: "Ouvrir le courrier 'Contestation d'amende'", courrierId: 'contestation-amende' },
   },
 ];
 
@@ -156,8 +157,8 @@ export default function ChatScreen() {
         const welcome: ChatMessage = {
           id: 'welcome',
           text: prof
-            ? `Salut ${prof.firstName.charAt(0).toUpperCase() + prof.firstName.slice(1)} ! 👋 Je suis Le Parrain, ton guide pour la vie adulte. Choisis un thème juste en bas, ou pose-moi directement ta question.`
-            : 'Salut ! 👋 Je suis Le Parrain. Choisis un thème juste en bas, ou pose-moi directement ta question.',
+            ? `Salut ${prof.firstName.charAt(0).toUpperCase() + prof.firstName.slice(1)} ! Je suis Le Parrain, ton guide pour la vie adulte. Choisis un thème juste en bas, ou pose-moi directement ta question.`
+            : 'Salut ! Je suis Le Parrain. Choisis un thème juste en bas, ou pose-moi directement ta question.',
           sender: 'parrain',
           timestamp: new Date().toISOString(),
         };
@@ -224,8 +225,8 @@ export default function ChatScreen() {
     const welcome: ChatMessage = {
       id: 'welcome',
       text: currentProfile
-        ? `Salut ${currentProfile.firstName.charAt(0).toUpperCase() + currentProfile.firstName.slice(1)} ! 👋 Je suis Le Parrain, ton guide pour la vie adulte. Choisis un thème juste en bas, ou pose-moi directement ta question.`
-        : 'Salut ! 👋 Je suis Le Parrain. Choisis un thème juste en bas, ou pose-moi directement ta question.',
+        ? `Salut ${currentProfile.firstName.charAt(0).toUpperCase() + currentProfile.firstName.slice(1)} ! Je suis Le Parrain, ton guide pour la vie adulte. Choisis un thème juste en bas, ou pose-moi directement ta question.`
+        : 'Salut ! Je suis Le Parrain. Choisis un thème juste en bas, ou pose-moi directement ta question.',
       sender: 'parrain',
       timestamp: new Date().toISOString(),
     };
@@ -266,7 +267,7 @@ export default function ChatScreen() {
           style={{ marginRight: 4 }}
         >
           <Text style={{ fontSize: 13, color: colors.textMuted, fontWeight: '500' }}>
-            🗑️ Nouvelle
+            Nouvelle
           </Text>
         </TouchableOpacity>
       ),
@@ -307,7 +308,7 @@ export default function ChatScreen() {
     return (
       <View>
         <View style={[styles.messageBubble, isUser ? styles.userBubble : styles.parrainBubble]}>
-          {!isUser && <Text style={styles.senderLabel}>🎩 Le Parrain</Text>}
+          {!isUser && <Text style={styles.senderLabel}>Le Parrain</Text>}
           <MarkdownText text={item.text} isUser={isUser} />
         </View>
         {/* Bouton d'action — routing vers courrier, guide, ou écran */}
@@ -410,7 +411,7 @@ export default function ChatScreen() {
           onPress={() => setShowUrgence(!showUrgence)}
           activeOpacity={0.7}
         >
-          <Text style={styles.urgenceToggleText}>🚨 Situation urgente</Text>
+          <Text style={styles.urgenceToggleText}>Situation urgente</Text>
           <Text style={styles.urgenceChevron}>{showUrgence ? '▲' : '▼'}</Text>
         </TouchableOpacity>
         {showUrgence && (
@@ -422,7 +423,7 @@ export default function ChatScreen() {
                 onPress={() => handleUrgence(s)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.urgenceEmoji} aria-hidden>{s.emoji}</Text>
+                <Icone name={s.emoji} style={styles.urgenceEmoji} />
                 <Text style={styles.urgenceBtnText}>{s.label}</Text>
               </TouchableOpacity>
             ))}

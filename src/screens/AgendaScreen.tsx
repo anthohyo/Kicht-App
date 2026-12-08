@@ -15,6 +15,7 @@ import { AgendaEvent, AgendaCategory } from '../types';
 import { STUDENT_DEADLINES, CATEGORY_CONFIG } from '../data/agendaDefaults';
 import { EtatRappels, etatRappels, activerRappels, desactiverRappels, resynchroniserRappels } from '../utils/notifications';
 import { loadProfile } from '../utils/storage';
+import Icone from '../components/Icone';
 import { colors, spacing, radius } from '../theme';
 
 const STORAGE_KEY = '@kichtapp_agenda_events';
@@ -25,16 +26,16 @@ const EXPENSE_SEED_MAP: {
   key: string; label: string; emoji: string; category: AgendaCategory;
   dayOfMonth: number; paymentType: 'prelevement' | 'budget';
 }[] = [
-  { key: 'loyer',       label: 'Loyer',            emoji: '🏠', category: 'loyer',      dayOfMonth: 1,  paymentType: 'prelevement' },
-  { key: 'abonnements', label: 'Abonnements',       emoji: '📱', category: 'abonnement', dayOfMonth: 5,  paymentType: 'prelevement' },
-  { key: 'electricite', label: 'Électricité / gaz', emoji: '⚡', category: 'charges',    dayOfMonth: 10, paymentType: 'prelevement' },
-  { key: 'courses',     label: 'Budget courses',    emoji: '🛒', category: 'autre',      dayOfMonth: 1,  paymentType: 'budget'      },
-  { key: 'transport',   label: 'Transport',         emoji: '🚌', category: 'charges',    dayOfMonth: 1,  paymentType: 'budget'      },
+  { key: 'loyer',       label: 'Loyer',            emoji: 'home-outline', category: 'loyer',      dayOfMonth: 1,  paymentType: 'prelevement' },
+  { key: 'abonnements', label: 'Abonnements',       emoji: 'phone-portrait-outline', category: 'abonnement', dayOfMonth: 5,  paymentType: 'prelevement' },
+  { key: 'electricite', label: 'Électricité / gaz', emoji: 'flash-outline', category: 'charges',    dayOfMonth: 10, paymentType: 'prelevement' },
+  { key: 'courses',     label: 'Budget courses',    emoji: 'cart-outline', category: 'autre',      dayOfMonth: 1,  paymentType: 'budget'      },
+  { key: 'transport',   label: 'Transport',         emoji: 'bus-outline', category: 'charges',    dayOfMonth: 1,  paymentType: 'budget'      },
 ];
 
 const MONTHS_SHORT = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'aoû', 'sep', 'oct', 'nov', 'déc'];
 const MONTHS_LONG = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-const EMOJI_OPTIONS = ['📌', '🏠', '⚡', '📱', '💰', '🎓'];
+const EMOJI_OPTIONS = ['pin-outline', 'home-outline', 'flash-outline', 'phone-portrait-outline', 'wallet-outline', 'school-outline'];
 const CATEGORY_OPTIONS: AgendaCategory[] = ['loyer', 'charges', 'abonnement', 'revenu', 'autre'];
 
 interface UpcomingItem {
@@ -46,13 +47,13 @@ interface UpcomingItem {
 // Badge par type d'événement
 function getEventBadge(event: AgendaEvent): { label: string; textColor: string; bgColor: string; borderColor: string } | null {
   if (event.category === 'deadline') {
-    return { label: '🟣 Deadline', textColor: '#a78bfa', bgColor: 'rgba(139, 92, 246, 0.12)', borderColor: 'rgba(139, 92, 246, 0.3)' };
+    return { label: 'Deadline', textColor: '#a78bfa', bgColor: 'rgba(139, 92, 246, 0.12)', borderColor: 'rgba(139, 92, 246, 0.3)' };
   }
   if (event.isPayment) {
     if (event.paymentType === 'budget') {
-      return { label: '🟡 Budget', textColor: '#f59e0b', bgColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.3)' };
+      return { label: 'Budget', textColor: '#f59e0b', bgColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.3)' };
     }
-    return { label: '🔴 Prélèvement', textColor: '#ef4444', bgColor: 'rgba(239, 68, 68, 0.12)', borderColor: 'rgba(239, 68, 68, 0.25)' };
+    return { label: 'Prélèvement', textColor: '#ef4444', bgColor: 'rgba(239, 68, 68, 0.12)', borderColor: 'rgba(239, 68, 68, 0.25)' };
   }
   return null;
 }
@@ -121,7 +122,7 @@ export default function AgendaScreen() {
   const [customEvents, setCustomEvents] = useState<AgendaEvent[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newEmoji, setNewEmoji] = useState('📌');
+  const [newEmoji, setNewEmoji] = useState('pin-outline');
   const [newCategory, setNewCategory] = useState<AgendaCategory>('autre');
   const [newIsRecurring, setNewIsRecurring] = useState(true);
   const [newDayOfMonth, setNewDayOfMonth] = useState('1');
@@ -198,7 +199,7 @@ export default function AgendaScreen() {
 
   const resetForm = () => {
     setNewTitle('');
-    setNewEmoji('📌');
+    setNewEmoji('pin-outline');
     setNewCategory('autre');
     setNewIsRecurring(true);
     setNewDayOfMonth('1');
@@ -257,12 +258,12 @@ export default function AgendaScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>📅 Mon agenda</Text>
+        <Text style={styles.headerTitle}>Mon agenda</Text>
         <Text style={styles.headerSubtitle}>Tes deadlines et paiements en un coup d'oeil</Text>
         {rappels === 'indisponible' ? (
-          <Text style={styles.rappelsInfo}>🔔 Les rappels d'échéances fonctionnent dans l'app mobile.</Text>
+          <Text style={styles.rappelsInfo}>Les rappels d'échéances fonctionnent dans l'app mobile.</Text>
         ) : rappels === 'refuses' ? (
-          <Text style={styles.rappelsInfo}>🔕 Notifications refusées — autorise-les dans les réglages du téléphone.</Text>
+          <Text style={styles.rappelsInfo}>Notifications refusées — autorise-les dans les réglages du téléphone.</Text>
         ) : (
           <TouchableOpacity
             style={[styles.rappelsBtn, rappels === 'actifs' && styles.rappelsBtnActif]}
@@ -272,7 +273,7 @@ export default function AgendaScreen() {
             aria-label="Rappels des échéances"
           >
             <Text style={styles.rappelsBtnText}>
-              {rappels === 'actifs' ? '🔔 Rappels activés — appuie pour désactiver' : '🔔 Me rappeler mes échéances'}
+              {rappels === 'actifs' ? 'Rappels activés — appuie pour désactiver' : 'Me rappeler mes échéances'}
             </Text>
           </TouchableOpacity>
         )}
@@ -298,7 +299,7 @@ export default function AgendaScreen() {
           <>
             {upcomingItems.length === 0 ? (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyText}>🎉 Rien à venir dans les 60 prochains jours</Text>
+                <Text style={styles.emptyText}>Rien à venir dans les 60 prochains jours</Text>
               </View>
             ) : (() => {
               // Grouper par date
@@ -350,7 +351,7 @@ export default function AgendaScreen() {
                           <View style={styles.eventInfo}>
                             <View style={styles.eventTitleRow}>
                               <Text style={[styles.eventTitle, isBudgetEnvelope && styles.eventTitleMuted]}>
-                                {event.emoji} {event.title}
+                                {event.title}
                               </Text>
                               {badge && (
                                 <View style={[styles.typeBadge, { backgroundColor: badge.bgColor, borderColor: badge.borderColor }]}>
@@ -400,7 +401,7 @@ export default function AgendaScreen() {
                     const d = new Date(event.isoDate! + 'T00:00:00');
                     return (
                       <View key={event.id} style={styles.annualItem}>
-                        <Text style={styles.annualEmoji} aria-hidden>{event.emoji}</Text>
+                        <Icone name={event.emoji} style={styles.annualEmoji} />
                         <Text style={styles.annualTitle}>{event.title}</Text>
                         <Text style={styles.annualDate}>
                           {d.getDate()} {MONTHS_SHORT[d.getMonth()]}.
@@ -439,7 +440,7 @@ export default function AgendaScreen() {
                   onPress={() => setNewEmoji(em)}
                   aria-label={`Icône ${em}`}
                 >
-                  <Text style={styles.emojiOptionText} aria-hidden>{em}</Text>
+                  <Icone name={em} style={styles.emojiOptionText} />
                 </TouchableOpacity>
               ))}
             </View>
@@ -465,7 +466,7 @@ export default function AgendaScreen() {
                     onPress={() => setNewCategory(cat)}
                   >
                     <Text style={[styles.chipText, newCategory === cat && styles.chipTextActive]}>
-                      {CATEGORY_CONFIG[cat]?.emoji} {CATEGORY_CONFIG[cat]?.label}
+                      {CATEGORY_CONFIG[cat]?.label}
                     </Text>
                   </TouchableOpacity>
                 ))}

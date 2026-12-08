@@ -4,7 +4,7 @@ export const courriers: CourrierTemplate[] = [
   {
     id: 'resiliation-abonnement',
     title: 'Résilier un abonnement',
-    emoji: '✂️',
+    emoji: 'cut-outline',
     category: 'resiliation',
     description: 'Modèle universel pour résilier n\'importe quel abonnement (téléphone, streaming, salle de sport…).',
     template: `Objet : Demande de résiliation
@@ -26,7 +26,7 @@ Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées
   {
     id: 'quittance-loyer',
     title: 'Demander une quittance de loyer',
-    emoji: '🏠',
+    emoji: 'home-outline',
     category: 'logement',
     description: 'Ton propriétaire doit te fournir une quittance si tu la demandes. C\'est un droit.',
     template: `Objet : Demande de quittance de loyer
@@ -49,7 +49,7 @@ Cordialement,
   {
     id: 'contestation-facture',
     title: 'Contester une facture',
-    emoji: '⚠️',
+    emoji: 'warning-outline',
     category: 'admin',
     description: 'Pour contester un montant anormal sur une facture (téléphone, énergie, etc.).',
     template: `Objet : Contestation de facture n° [NUMÉRO DE FACTURE]
@@ -73,7 +73,7 @@ Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.
   {
     id: 'preavis-logement',
     title: 'Donner son préavis de logement',
-    emoji: '📦',
+    emoji: 'cube-outline',
     category: 'logement',
     description: 'Lettre officielle pour informer ton propriétaire que tu quittes le logement.',
     template: `Objet : Congé du logement situé au [ADRESSE]
@@ -98,7 +98,7 @@ Cordialement,
   {
     id: 'demande-stage',
     title: 'Candidature spontanée (stage/emploi)',
-    emoji: '💼',
+    emoji: 'briefcase-outline',
     category: 'emploi',
     description: 'Modèle de lettre de motivation pour une candidature spontanée.',
     template: `Objet : Candidature spontanée pour un [stage / emploi] en [DOMAINE]
@@ -123,7 +123,7 @@ Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distin
   {
     id: 'signalement-probleme-logement',
     title: 'Signaler un problème au propriétaire',
-    emoji: '🔧',
+    emoji: 'construct-outline',
     category: 'logement',
     description: 'Pour signaler un problème (fuite, chauffage, moisissure…) et demander une réparation.',
     template: `Objet : Signalement de désordres dans le logement — demande de réparation
@@ -149,7 +149,7 @@ Cordialement,
   {
     id: 'demande-delai-loyer',
     title: 'Demande de délai de paiement — loyer',
-    emoji: '🏠',
+    emoji: 'home-outline',
     category: 'logement',
     description: 'Courrier à envoyer à ton propriétaire quand tu ne peux pas payer le loyer ce mois-ci.',
     template: `Objet : Demande de délai exceptionnel de paiement du loyer
@@ -174,7 +174,7 @@ Cordialement,
   {
     id: 'reponse-mise-en-demeure',
     title: 'Réponse à une mise en demeure',
-    emoji: '📬',
+    emoji: 'mail-outline',
     category: 'admin',
     description: 'Répondre par écrit à une mise en demeure pour prouver ta bonne foi et éviter la procédure judiciaire.',
     template: `Objet : Réponse à votre mise en demeure du [DATE DE LA MISE EN DEMEURE]
@@ -202,7 +202,7 @@ Cordialement,
   {
     id: 'contestation-amende',
     title: "Contestation d'amende",
-    emoji: '⚖️',
+    emoji: 'scale-outline',
     category: 'admin',
     description: "Contester une amende (contravention, amende administrative) par lettre recommandée.",
     template: `Objet : Contestation de l'avis de contravention n° [NUMÉRO DE L'AMENDE]
@@ -230,7 +230,7 @@ Cordialement,
   {
     id: 'demande-echeancier',
     title: 'Demander un échéancier de paiement',
-    emoji: '💳',
+    emoji: 'card-outline',
     category: 'banque',
     description: 'Si tu as du mal à payer une facture, tu peux demander à étaler le paiement.',
     template: `Objet : Demande d'échéancier de paiement
@@ -256,9 +256,9 @@ Cordialement,
 ];
 
 export const COURRIER_CATEGORIES = {
-  resiliation: { label: 'Résiliation', emoji: '✂️' },
-  logement: { label: 'Logement', emoji: '🏠' },
-  emploi: { label: 'Emploi', emoji: '💼' },
-  admin: { label: 'Administratif', emoji: '📋' },
-  banque: { label: 'Banque', emoji: '🏦' },
+  resiliation: { label: 'Résiliation', emoji: 'cut-outline' },
+  logement: { label: 'Logement', emoji: 'home-outline' },
+  emploi: { label: 'Emploi', emoji: 'briefcase-outline' },
+  admin: { label: 'Administratif', emoji: 'clipboard-outline' },
+  banque: { label: 'Banque', emoji: 'card-outline' },
 };

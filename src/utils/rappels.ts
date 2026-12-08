@@ -93,7 +93,7 @@ export function planifierRappels(evenements: AgendaEvent[], maintenant: Date): R
           titre: e.isPayment ? `Demain : prélèvement ${e.title}` : `Demain : ${e.title}`,
           corps: e.isPayment
             ? `${e.title}${montant(e)} est prélevé demain. Vérifie que ton compte est approvisionné.`
-            : `${e.emoji} ${e.title}${montant(e)}, c'est demain.`,
+            : `$${e.title}${montant(e)}, c'est demain.`,
         });
         depuis = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
       }
@@ -104,13 +104,13 @@ export function planifierRappels(evenements: AgendaEvent[], maintenant: Date): R
         id: `${e.id}@${e.isoDate}@J-2`,
         quand: a(date, 9, -2),
         titre: `Dans 2 jours : ${e.title}`,
-        corps: `${e.emoji} ${e.title}${montant(e)} — plus que 2 jours.`,
+        corps: `$${e.title}${montant(e)} — plus que 2 jours.`,
       });
       ajouter({
         id: `${e.id}@${e.isoDate}@J`,
         quand: a(date, 9, 0),
         titre: `Aujourd'hui : ${e.title}`,
-        corps: `${e.emoji} ${e.title}${montant(e)}, c'est aujourd'hui.`,
+        corps: `$${e.title}${montant(e)}, c'est aujourd'hui.`,
       });
     }
   }

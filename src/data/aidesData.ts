@@ -161,7 +161,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     aides.push({
       id: 'apl',
       name: 'APL (Aide au logement)',
-      emoji: '🏠',
+      emoji: 'home-outline',
       ...champsAPL(niveau),
       ...montantsAPL(f),
       description:
@@ -190,7 +190,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     aides.push({
       id: 'apl',
       name: 'APL (Aide au logement)',
-      emoji: '🏠',
+      emoji: 'home-outline',
       eligible: 'non',
       description: 'Tu habites chez tes parents — l\'APL est réservée aux locataires. En revanche, tu peux toujours toucher la bourse CROUS selon les revenus de tes parents.',
       conditions: ['Être locataire avec un bail à ton nom'],
@@ -216,7 +216,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     aides.push({
       id: 'apl',
       name: 'APL (Aide au logement)',
-      emoji: '🏠',
+      emoji: 'home-outline',
       ...champsAPL(niveau),
       ...montantsAPL(f),
       description: `${base}${detail}${nuanceRevenus(niveau)}${fin}`,
@@ -283,7 +283,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     aides.push({
       id: 'bourse',
       name: 'Bourse CROUS',
-      emoji: '🎓',
+      emoji: 'school-outline',
       eligible: bourseEligible,
       // Converti en mensuel (versée sur 10 mois) pour cohérence avec les autres aides
       montantEstime: bourseEligible !== 'non' ? '~120 à 630 €/mois (10 mois)' : undefined,
@@ -325,7 +325,7 @@ export function simulerAides(profile: UserProfile): AideResult[] {
     aides.push({
       id: 'bourse',
       name: 'Bourse CROUS',
-      emoji: '🎓',
+      emoji: 'school-outline',
       eligible: 'non',
       description: 'Réservée aux étudiants. Si tu reprends des études, tu pourras en bénéficier.',
       conditions: ['Être étudiant·e inscrit·e dans le supérieur'],
@@ -379,7 +379,7 @@ const CONDITIONS_PRIME = [
       aides.push({
         id: 'prime-activite',
         name: 'Prime d\'activité',
-        emoji: '💶',
+        emoji: 'cash-outline',
         eligible: 'non',
         description: profile.status === 'recherche_emploi'
           ? 'Les allocations chômage (ARE) ne sont pas des revenus d\'activité. Si tu reprends un emploi, tu pourras y avoir droit selon ton salaire.'
@@ -397,7 +397,7 @@ const CONDITIONS_PRIME = [
       aides.push({
         id: 'prime-activite',
         name: 'Prime d\'activité',
-        emoji: '💶',
+        emoji: 'cash-outline',
         eligible: inRange ? 'peut-etre' : 'non',
         montantEstime: montant > 0 ? `~${montant} €/mois` : undefined,
         montantMensuelMin: montant > 0 ? montant : undefined,
@@ -423,7 +423,7 @@ const CONDITIONS_PRIME = [
       aides.push({
         id: 'prime-activite',
         name: 'Prime d\'activité',
-        emoji: '💶',
+        emoji: 'cash-outline',
         eligible: eligible ? 'oui' : 'non',
         montantEstime: montant > 0 ? `~${montant} €/mois` : undefined,
         montantMensuelMin: montant > 0 ? montant : undefined,
@@ -442,7 +442,7 @@ const CONDITIONS_PRIME = [
       aides.push({
         id: 'prime-activite',
         name: 'Prime d\'activité',
-        emoji: '💶',
+        emoji: 'cash-outline',
         eligible: probablyEligible ? 'peut-etre' : 'non',
         montantEstime: montant > 0 ? `~${montant} €/mois` : undefined,
         montantMensuelMin: montant > 0 ? montant : undefined,
@@ -461,7 +461,7 @@ const CONDITIONS_PRIME = [
   aides.push({
     id: 'css',
     name: 'CSS (Mutuelle gratuite)',
-    emoji: '🏥',
+    emoji: 'medkit-outline',
     eligible: cssEligible ? 'oui' : profile.monthlySalary < 1500 ? 'peut-etre' : 'non',
     montantEstime: cssEligible ? 'Gratuit (0 €/mois)' : undefined,
     description: 'Complémentaire santé gratuite ou à moins de 1 €/jour. Couvre ce que la sécu ne rembourse pas.',
@@ -490,7 +490,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'visale',
       name: 'Garantie Visale',
-      emoji: '🛡️',
+      emoji: 'shield-checkmark-outline',
       eligible: chercheUnLogement ? 'oui' : 'peut-etre',
       montantEstime: 'Caution gratuite',
       description: chercheUnLogement
@@ -523,7 +523,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'loca-pass',
       name: 'Avance Loca-Pass',
-      emoji: '🔑',
+      emoji: 'key-outline',
       eligible: enEmploi ? 'oui' : 'peut-etre',
       montantEstime: "jusqu'à 1 200 €",
       description:
@@ -561,7 +561,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'cej',
       name: 'Contrat d\'Engagement Jeune',
-      emoji: '🤝',
+      emoji: 'people-outline',
       eligible: 'oui',
       montantEstime: "jusqu'à 566 €/mois",
       montantMensuelMin: 340,
@@ -603,7 +603,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'mobili-jeune',
       name: 'Mobili-Jeune',
-      emoji: '🏘️',
+      emoji: 'home-outline',
       eligible: profile.monthlySalary <= plafondSmic ? 'oui' : 'non',
       montantEstime: "jusqu'à 100 €/mois",
       montantMensuelMin: 10,
@@ -636,7 +636,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'permis',
       name: 'Aide au permis de conduire',
-      emoji: '🚗',
+      emoji: 'car-outline',
       eligible: 'peut-etre',
       montantEstime: 'Selon les dispositifs',
       // L'aide nationale de 500 € aux apprentis a été supprimée par la loi de
@@ -673,7 +673,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'acre',
       name: 'ACRE — exonération de cotisations',
-      emoji: '📉',
+      emoji: 'trending-down-outline',
       eligible: moins26 ? 'oui' : 'peut-etre',
       montantEstime: '25 % de cotisations en moins',
       description:
@@ -708,7 +708,7 @@ const CONDITIONS_PRIME = [
     aides.push({
       id: 'majoration-service-civique',
       name: 'Majoration de ton indemnité',
-      emoji: '➕',
+      emoji: 'add-circle-outline',
       eligible: 'peut-etre',
       montantEstime: '+116 €/mois',
       montantMensuelMin: 116,
@@ -743,7 +743,7 @@ const CONDITIONS_PRIME = [
     // quelqu'un qui n'en a pas était du bruit trompeur : il n'a personne à qui
     // réclamer. Le message se scinde donc selon qu'il y a un employeur ou non.
     name: aUnEmployeur ? 'Remboursement transport par ton employeur' : 'Tarifs jeunes sur les transports',
-    emoji: '🚌',
+    emoji: 'bus-outline',
     eligible: aUnEmployeur ? 'oui' : 'peut-etre',
     montantEstime: aUnEmployeur ? '50 % de ton abonnement' : 'Selon ta ville',
     description: aUnEmployeur

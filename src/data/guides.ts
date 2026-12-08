@@ -6,7 +6,7 @@ export const guides: Guide[] = [
   {
     id: 'declaration-impots',
     title: 'Faire sa déclaration d\'impôts',
-    emoji: '🏛️',
+    emoji: 'business-outline',
     category: 'impots',
     summary: 'Le pas-à-pas pour déclarer tes revenus pour la première fois.',
     steps: [
@@ -36,7 +36,7 @@ export const guides: Guide[] = [
           'Relis le récapitulatif, puis clique sur "Signer ma déclaration". Tu recevras un accusé de réception par email. L\'avis d\'imposition arrive en général en août.',
       },
       {
-        title: '💡 Astuce importante',
+        title: 'Astuce importante',
         content:
           'MÊME si tu n\'es pas imposable (revenus faibles), DÉCLARE QUAND MÊME. L\'avis d\'imposition est nécessaire pour l\'APL, la bourse, Visale, et plein d\'autres démarches. Sans avis d\'imposition, pas d\'aide.',
       },
@@ -45,7 +45,7 @@ export const guides: Guide[] = [
   {
     id: 'demander-apl',
     title: 'Comment demander l\'APL',
-    emoji: '🏠',
+    emoji: 'home-outline',
     category: 'logement',
     summary: 'Les étapes pour obtenir l\'aide au logement de la CAF.',
     steps: [
@@ -75,7 +75,7 @@ export const guides: Guide[] = [
           'Le premier versement prend environ 2 mois. L\'APL est versée directement sur ton compte ou déduite de ton loyer (selon accord avec le proprio).',
       },
       {
-        title: '⚠️ Attention',
+        title: 'Attention',
         content:
           'L\'APL n\'est PAS rétroactive : tu ne toucheras rien pour les mois où tu n\'avais pas encore fait la demande. Fais-la DÈS que tu signes ton bail !',
       },
@@ -84,7 +84,7 @@ export const guides: Guide[] = [
   {
     id: 'lire-fiche-paie',
     title: 'Comprendre sa fiche de paie',
-    emoji: '💼',
+    emoji: 'briefcase-outline',
     category: 'travail',
     summary: 'Décrypter toutes les lignes de ton bulletin de salaire.',
     steps: [
@@ -114,7 +114,7 @@ export const guides: Guide[] = [
           'Tu cumules 2,5 jours de congés par mois travaillé (= 5 semaines/an). Tu peux voir ton solde sur ta fiche de paie. Tes congés sont payés normalement.',
       },
       {
-        title: '💡 Réflexe important',
+        title: 'Réflexe important',
         content:
           'GARDE toutes tes fiches de paie. Toute ta vie. Elles servent pour la retraite, les prêts bancaires, les dossiers de location… Scanne-les et stocke-les en sécurité.',
       },
@@ -123,7 +123,7 @@ export const guides: Guide[] = [
   {
     id: 'premier-appart-demarches',
     title: 'Toutes les démarches premier appart',
-    emoji: '🔑',
+    emoji: 'key-outline',
     category: 'logement',
     summary: 'Tout ce qu\'il faut faire avant, pendant et après l\'emménagement.',
     steps: [
@@ -167,7 +167,7 @@ export const guides: Guide[] = [
   {
     id: 'resilier-abonnement',
     title: 'Résilier un abonnement',
-    emoji: '✂️',
+    emoji: 'cut-outline',
     category: 'admin',
     summary: 'Comment se désabonner proprement de n\'importe quel service.',
     steps: [
@@ -192,7 +192,7 @@ export const guides: Guide[] = [
           'Après résiliation, surveille tes relevés bancaires pendant 2-3 mois. Si un prélèvement passe encore, contacte ta banque pour le contester.',
       },
       {
-        title: '💡 Astuce',
+        title: 'Astuce',
         content:
           'Le site jechange.fr et l\'appli Papernest peuvent t\'aider à comparer et résilier tes abonnements. Pense aussi à lister TOUS tes abonnements (Netflix, Spotify, salle de sport, box internet, forfait mobile…) pour voir où tu peux économiser.',
       },
@@ -201,7 +201,7 @@ export const guides: Guide[] = [
   {
     id: 'css-mutuelle-gratuite',
     title: 'Obtenir une mutuelle gratuite (CSS)',
-    emoji: '🏥',
+    emoji: 'medkit-outline',
     category: 'sante',
     summary: 'La Complémentaire Santé Solidaire couvre ce que la sécu ne rembourse pas.',
     steps: [
@@ -230,7 +230,7 @@ export const guides: Guide[] = [
   {
     id: 'bourses-alternatives-ecole-privee',
     title: 'Bourses pour écoles non conventionnées CROUS',
-    emoji: '🎓',
+    emoji: 'school-outline',
     category: 'admin',
     summary: "Ton école n'est pas conventionnée CROUS ? Toutes les alternatives pour financer tes études.",
     steps: [
@@ -255,7 +255,7 @@ export const guides: Guide[] = [
         content: 'Si tu as moins de 25 ans et une situation financière difficile :\n• FAJ (Fonds d\'Aide aux Jeunes) — demande à ta mairie ou au Conseil Départemental. Jusqu\'à 800 € en une fois.\n• CCAS de ta mairie — aide d\'urgence, épicerie solidaire\n• Mission locale — accompagnement complet et accès à la Garantie Jeunes',
       },
       {
-        title: '💡 La stratégie gagnante',
+        title: 'La stratégie gagnante',
         content: 'Ne mise pas sur une seule source. Cumule : bourse interne de l\'école + aide régionale + CSS + prime d\'activité si tu travailles. Ces 4 sources ensemble peuvent représenter 300 à 600 €/mois. Commence par l\'interne (le plus rapide) puis la région (souvent méconnu mais accessible).',
       },
     ],
@@ -263,7 +263,7 @@ export const guides: Guide[] = [
   {
     id: 'ouvrir-compte-bancaire',
     title: 'Choisir et ouvrir un compte bancaire',
-    emoji: '🏦',
+    emoji: 'card-outline',
     category: 'budget',
     summary: 'Comparer les banques et ouvrir ton premier compte.',
     steps: [
@@ -288,7 +288,7 @@ export const guides: Guide[] = [
           'Le découvert, c\'est un prêt déguisé avec des intérêts (agios). Utilise-le uniquement en urgence. Négocie le montant autorisé avec ta banque et essaie de ne jamais le dépasser.',
       },
       {
-        title: '💡 Conseil',
+        title: 'Conseil',
         content:
           'Tu peux avoir plusieurs comptes sans problème : un compte principal pour ce qui est fixe (salaire, loyer, prélèvements) et un second, souvent dans une néobanque, pour les dépenses courantes et les voyages. Ça évite de piocher sans s\'en rendre compte dans l\'argent du loyer. Vérifie juste que le second est bien agréé en France ou dans l\'Union européenne.',
       },
@@ -300,11 +300,11 @@ export const guides: Guide[] = [
 export const allGuides: Guide[] = [...guides, ...premiumGuides];
 
 export const GUIDE_CATEGORIES = {
-  impots: { label: 'Impôts', emoji: '🏛️' },
-  logement: { label: 'Logement', emoji: '🏠' },
-  budget: { label: 'Budget', emoji: '💰' },
-  travail: { label: 'Travail', emoji: '💼' },
-  sante: { label: 'Santé', emoji: '🏥' },
-  admin: { label: 'Administratif', emoji: '📋' },
-  investissement: { label: 'Investissement', emoji: '📈' },
+  impots: { label: 'Impôts', emoji: 'business-outline' },
+  logement: { label: 'Logement', emoji: 'home-outline' },
+  budget: { label: 'Budget', emoji: 'wallet-outline' },
+  travail: { label: 'Travail', emoji: 'briefcase-outline' },
+  sante: { label: 'Santé', emoji: 'medkit-outline' },
+  admin: { label: 'Administratif', emoji: 'clipboard-outline' },
+  investissement: { label: 'Investissement', emoji: 'trending-up-outline' },
 };

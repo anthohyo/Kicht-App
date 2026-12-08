@@ -5,6 +5,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { colors, radius, spacing } from '../theme';
 import { loadProfile, loadTransactions } from '../utils/storage';
+import Icone from '../components/Icone';
 import { UserProfile, Transaction } from '../types';
 
 // ─── Calculs financiers ────────────────────────────────────────────────────
@@ -43,9 +44,9 @@ function fmtDuration(months: number): string {
 }
 
 const PRESETS = [
-  { label: 'Livret A',       emoji: '🏦', rate: 3 },
-  { label: 'Assurance-vie',  emoji: '📋', rate: 4.5 },
-  { label: 'ETF World',      emoji: '📈', rate: 7 },
+  { label: 'Livret A',       emoji: 'card-outline', rate: 3 },
+  { label: 'Assurance-vie',  emoji: 'clipboard-outline', rate: 4.5 },
+  { label: 'ETF World',      emoji: 'trending-up-outline', rate: 7 },
 ];
 
 const DURATIONS       = [5, 10, 20, 30];
@@ -115,7 +116,7 @@ export default function SimulateurEpargneScreen() {
       {goal && goal.amount > 0 && (
         <View style={styles.goalCard}>
           <View style={styles.goalHeader}>
-            <Text style={styles.goalEmoji} aria-hidden>{goal.emoji}</Text>
+            <Icone name={goal.emoji} style={styles.goalEmoji} />
             <View style={{ flex: 1 }}>
               <Text style={styles.goalTitle}>{goal.label}</Text>
               <Text style={styles.goalTarget}>Objectif : {fmt(goal.amount)}</Text>
@@ -145,7 +146,7 @@ export default function SimulateurEpargneScreen() {
           )}
 
           {goalAlreadyHit && (
-            <Text style={styles.goalDone}>✅ Objectif déjà atteint avec ce plan !</Text>
+            <Text style={styles.goalDone}>Objectif déjà atteint avec ce plan !</Text>
           )}
         </View>
       )}
@@ -179,7 +180,7 @@ export default function SimulateurEpargneScreen() {
         {/* Suggestion personnalisée */}
         {goalSuggested && goal && (
           <Text style={styles.suggestionHint}>
-            💡 Montant suggéré basé sur ton reste disponible
+            Montant suggéré basé sur ton reste disponible
           </Text>
         )}
       </View>
@@ -212,7 +213,7 @@ export default function SimulateurEpargneScreen() {
               style={[styles.presetBtn, selectedPreset === i && styles.presetBtnActive]}
               onPress={() => handlePreset(i)}
             >
-              <Text style={styles.presetEmoji} aria-hidden>{p.emoji}</Text>
+              <Icone name={p.emoji} style={styles.presetEmoji} />
               <Text style={[styles.presetLabel, selectedPreset === i && styles.presetLabelActive]}>{p.label}</Text>
               <Text style={[styles.presetRate,  selectedPreset === i && styles.presetRateActive]}>{p.rate} %/an</Text>
             </TouchableOpacity>
@@ -239,7 +240,7 @@ export default function SimulateurEpargneScreen() {
 
         <TouchableOpacity role="button" onPress={() => setShowInflation(!showInflation)} style={styles.inflationToggle}>
           <Text style={styles.inflationToggleText}>
-            {showInflation ? '📈 Voir en valeur nominale' : '📉 Voir en €uros d\'aujourd\'hui'}
+            {showInflation ? 'Voir en valeur nominale' : 'Voir en €uros d\'aujourd\'hui'}
           </Text>
         </TouchableOpacity>
 
@@ -309,7 +310,7 @@ export default function SimulateurEpargneScreen() {
               </View>
               <View style={styles.progressAmounts}>
                 <Text style={[styles.progressAmount, hitGoal && { color: colors.success }]}>
-                  {fmt(Math.round(fv))}{hitGoal ? ' ✅' : ''}
+                  {fmt(Math.round(fv))}
                 </Text>
                 {showInflation && <Text style={styles.progressRealAmount}>{fmt(Math.round(rv))}</Text>}
               </View>
@@ -317,14 +318,14 @@ export default function SimulateurEpargneScreen() {
           );
         })}
         {goal && goal.amount > 0 && (
-          <Text style={styles.goalLegend}>✅ = objectif {goal.label} atteint ({fmt(goal.amount)})</Text>
+          <Text style={styles.goalLegend}>= objectif {goal.label} atteint ({fmt(goal.amount)})</Text>
         )}
       </View>
 
       {/* ── Disclaimer ── */}
       <View style={styles.disclaimer}>
         <Text style={styles.disclaimerText}>
-          ⚠️ Ces projections sont indicatives et basées sur un taux constant. Les rendements passés ne préjugent pas des rendements futurs. Ce n'est pas un conseil en investissement.
+          Ces projections sont indicatives et basées sur un taux constant. Les rendements passés ne préjugent pas des rendements futurs. Ce n'est pas un conseil en investissement.
         </Text>
       </View>
     </ScrollView>

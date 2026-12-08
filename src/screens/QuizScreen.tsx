@@ -9,6 +9,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { quizQuestions } from '../data/quizQuestions';
 import { trackAction } from '../utils/gamification';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 const QUIZ_BEST_KEY = '@kichtapp_quiz_best';
@@ -63,27 +64,27 @@ export default function QuizScreen() {
     let emoji: string;
     if (ratio >= 0.8) {
       message = 'Tu maîtrises les bases de la vie adulte !';
-      emoji = '🏆';
+      emoji = 'trophy-outline';
     } else if (ratio >= 0.5) {
       message = 'Pas mal ! Continue à apprendre.';
-      emoji = '👍';
+      emoji = 'thumbs-up-outline';
     } else {
       message = 'Pas grave, c\'est en apprenant qu\'on progresse !';
-      emoji = '💪';
+      emoji = 'barbell-outline';
     }
 
     return (
       <ScrollView contentContainerStyle={styles.resultContainer}>
-        <Text style={styles.resultEmoji} aria-hidden>{emoji}</Text>
+        <Icone name={emoji} style={styles.resultEmoji} />
         <Text style={styles.resultScore}>
           {score} / {quizQuestions.length}
         </Text>
         <Text style={styles.resultMessage}>{message}</Text>
         {bestScore !== null && bestScore >= score && bestScore > 0 && (
-          <Text style={styles.bestScore}>🏆 Ton record : {bestScore}/{quizQuestions.length}</Text>
+          <Text style={styles.bestScore}>Ton record : {bestScore}/{quizQuestions.length}</Text>
         )}
         {bestScore !== null && score > (bestScore ?? 0) && (
-          <Text style={styles.newRecord}>🎉 Nouveau record !</Text>
+          <Text style={styles.newRecord}>Nouveau record !</Text>
         )}
         <TouchableOpacity role="button" style={styles.restartBtn} onPress={handleRestart}>
           <Text style={styles.restartText}>Recommencer le quiz</Text>
@@ -137,7 +138,7 @@ export default function QuizScreen() {
       {selectedIndex !== null && (
         <View style={styles.explanationBox}>
           <Text style={styles.explanationTitle}>
-            {selectedIndex === question.correctIndex ? '✅ Bonne réponse !' : '❌ Mauvaise réponse'}
+            {selectedIndex === question.correctIndex ? 'Bonne réponse !' : 'Mauvaise réponse'}
           </Text>
           <Text style={styles.explanationText}>{question.explanation}</Text>
         </View>

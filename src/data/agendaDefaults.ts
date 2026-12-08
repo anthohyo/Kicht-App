@@ -16,7 +16,7 @@ export const SUGGESTED_RECURRING: AgendaEvent[] = [
   {
     id: 'loyer-default',
     title: 'Loyer',
-    emoji: '🏠',
+    emoji: 'home-outline',
     dayOfMonth: 1,
     category: 'loyer',
     isRecurring: true,
@@ -26,10 +26,10 @@ export const SUGGESTED_RECURRING: AgendaEvent[] = [
 ];
 
 export const CATEGORY_CONFIG: Record<string, { label: string; emoji: string; color: string }> = {
-  loyer: { label: 'Loyer', emoji: '🏠', color: 'rgba(239, 68, 68, 0.8)' },
-  charges: { label: 'Charges', emoji: '⚡', color: 'rgba(245, 158, 11, 0.8)' },
-  abonnement: { label: 'Abonnement', emoji: '📱', color: 'rgba(168, 85, 247, 0.8)' },
-  revenu: { label: 'Revenu', emoji: '💰', color: 'rgba(16, 185, 129, 0.8)' },
-  deadline: { label: 'Deadline', emoji: '📅', color: 'rgba(59, 130, 246, 0.8)' },
-  autre: { label: 'Autre', emoji: '📌', color: 'rgba(107, 114, 128, 0.8)' },
+  loyer: { label: 'Loyer', emoji: 'home-outline', color: 'rgba(239, 68, 68, 0.8)' },
+  charges: { label: 'Charges', emoji: 'flash-outline', color: 'rgba(245, 158, 11, 0.8)' },
+  abonnement: { label: 'Abonnement', emoji: 'phone-portrait-outline', color: 'rgba(168, 85, 247, 0.8)' },
+  revenu: { label: 'Revenu', emoji: 'wallet-outline', color: 'rgba(16, 185, 129, 0.8)' },
+  deadline: { label: 'Deadline', emoji: 'calendar-outline', color: 'rgba(59, 130, 246, 0.8)' },
+  autre: { label: 'Autre', emoji: 'pin-outline', color: 'rgba(107, 114, 128, 0.8)' },
 };

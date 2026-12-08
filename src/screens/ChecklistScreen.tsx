@@ -59,7 +59,7 @@ export default function ChecklistScreen() {
               />
             </View>
             <TouchableOpacity role="button" style={styles.lien} onPress={() => navigation.navigate('Agenda')} activeOpacity={0.8}>
-              <Text style={styles.lienText}>📅 Mes échéances et dates limites →</Text>
+              <Text style={styles.lienText}>Mes échéances et dates limites →</Text>
             </TouchableOpacity>
           </View>
         }

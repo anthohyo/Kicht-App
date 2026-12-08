@@ -5,6 +5,7 @@ import { RootStackParamList, UserProfile } from '../types';
 import { courriers } from '../data/courriers';
 import { loadProfile } from '../utils/storage';
 import { trackAction } from '../utils/gamification';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CourrierDetail'>;
@@ -83,7 +84,7 @@ export default function CourrierDetailScreen({ route }: Props) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Text style={styles.emoji} aria-hidden>{courrier.emoji}</Text>
+        <Icone name={courrier.emoji} style={styles.emoji} />
         <Text style={styles.title}>{courrier.title}</Text>
         <Text style={styles.desc}>{courrier.description}</Text>
       </View>
@@ -93,7 +94,7 @@ export default function CourrierDetailScreen({ route }: Props) {
       </View>
 
       <View style={styles.helpCard}>
-        <Text style={styles.helpTitle}>💡 Comment utiliser ce modèle</Text>
+        <Text style={styles.helpTitle}>Comment utiliser ce modèle</Text>
         <Text style={styles.helpText}>
           1. Copie le texte avec le bouton ci-dessous{'\n'}
           2. Colle-le dans un email ou un document Word{'\n'}
@@ -104,7 +105,7 @@ export default function CourrierDetailScreen({ route }: Props) {
 
       <TouchableOpacity role="button" style={styles.copyBtn} onPress={handleCopy} activeOpacity={0.7}>
         <Text style={styles.copyText}>
-          {copied ? '✅ Copié !' : '📋 Copier le modèle'}
+          {copied ? 'Copié !' : 'Copier le modèle'}
         </Text>
       </TouchableOpacity>
     </ScrollView>

@@ -17,6 +17,7 @@ import { trackAction } from '../utils/gamification';
 import BudgetSummary from '../components/BudgetSummary';
 import CategoryChart from '../components/CategoryChart';
 import TransactionForm from '../components/TransactionForm';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 // ─── Clé mensuelle type "2026-06" ──────────────────────────────────────────
@@ -85,12 +86,11 @@ function ResteAVivre({ transactions, isCurrentMonth }: { transactions: Transacti
   const isRouge  = parJour !== null && parJour < 10;
   const isOrange = parJour !== null && parJour >= 10 && parJour < 20;
   const couleur  = parJour === null ? colors.success : parJour >= 20 ? colors.success : isOrange ? colors.warning : colors.danger;
-  const emoji    = parJour === null ? '' : parJour >= 20 ? '✅' : isOrange ? '⚠️' : '🚨';
 
   return (
     <View style={ravStyles.card}>
       <View style={ravStyles.header}>
-        <Text style={ravStyles.title}>💡 Reste à vivre</Text>
+        <Text style={ravStyles.title}>Reste à vivre</Text>
         {isCurrentMonth && <Text style={ravStyles.sub}>{joursRestants} {joursRestants > 1 ? 'jours restants' : 'jour restant'}</Text>}
       </View>
       <View style={ravStyles.row}>
@@ -105,7 +105,7 @@ function ResteAVivre({ transactions, isCurrentMonth }: { transactions: Transacti
             <View style={ravStyles.divider} />
             <View style={ravStyles.stat}>
               <Text style={[ravStyles.amount, { color: couleur }]}>
-                {emoji} {parJour} €
+                {parJour} €
               </Text>
               <Text style={ravStyles.statLabel}>par jour</Text>
             </View>
@@ -167,8 +167,7 @@ function BudgetAlert({ transactions }: { transactions: Transaction[] }) {
   if (ratio < 0.7) {
     return (
       <View style={[alertStyles.box, alertStyles.green]}>
-        <Text style={alertStyles.icon} aria-hidden>✅</Text>
-        <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus. Bonne gestion — pense à faire fructifier le reste !</Text>
+                <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus. Bonne gestion — pense à faire fructifier le reste !</Text>
       </View>
     );
   }
@@ -176,10 +175,9 @@ function BudgetAlert({ transactions }: { transactions: Transaction[] }) {
     return (
       <View style={[alertStyles.box, alertStyles.yellow]}>
         <View style={{ flex: 1 }}>
-          <Text style={alertStyles.icon} aria-hidden>⚠️</Text>
-          <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus. C'est serré — regarde les abonnements et les sorties.</Text>
+                    <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus. C'est serré — regarde les abonnements et les sorties.</Text>
           <TouchableOpacity role="button" onPress={() => askParrain(`Je dépense ${pct}% de mes revenus ce mois-ci. Comment je peux réduire mes sorties et mes abonnements concrètement ?`)} style={alertStyles.cta}>
-            <Text style={alertStyles.ctaText}>💬 Comment réduire mes sorties ? →</Text>
+            <Text style={alertStyles.ctaText}>Comment réduire mes sorties ? →</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -188,10 +186,9 @@ function BudgetAlert({ transactions }: { transactions: Transaction[] }) {
   return (
     <View style={[alertStyles.box, alertStyles.red]}>
       <View style={{ flex: 1 }}>
-        <Text style={alertStyles.icon} aria-hidden>🚨</Text>
-        <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus ! Essaie de réduire une dépense dès ce mois-ci.</Text>
+                <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus ! Essaie de réduire une dépense dès ce mois-ci.</Text>
         <TouchableOpacity role="button" onPress={() => askParrain(`Je dépense ${pct}% de mes revenus ce mois-ci, c'est trop. Qu'est-ce que je peux réduire en priorité pour retrouver de la marge ?`)} style={alertStyles.cta}>
-          <Text style={[alertStyles.ctaText, { color: colors.dangerText }]}>💬 Que réduire en priorité ? →</Text>
+          <Text style={[alertStyles.ctaText, { color: colors.dangerText }]}>Que réduire en priorité ? →</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -278,7 +275,7 @@ export default function BudgetScreen() {
               onPress={() => exportCSVRef.current()}
               style={{ marginRight: 4, paddingHorizontal: 8, paddingVertical: 4 }}
             >
-              <Text style={{ fontSize: 13, color: colors.textMuted, fontWeight: '500' }}>⬇ CSV</Text>
+              <Text style={{ fontSize: 13, color: colors.textMuted, fontWeight: '500' }}>CSV</Text>
             </TouchableOpacity>
           )
         : undefined,
@@ -396,15 +393,14 @@ export default function BudgetScreen() {
         {seeded && isCurrentMonth && (
           <View style={styles.seededBanner}>
             <Text style={styles.seededText}>
-              ✨ Tes dépenses de l'onboarding ont été importées automatiquement. Appuie longuement pour supprimer.
+              Tes dépenses de l'onboarding ont été importées automatiquement. Appuie longuement pour supprimer.
             </Text>
           </View>
         )}
 
         {filteredTransactions.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji} aria-hidden>📝</Text>
-            <Text style={styles.emptyText}>
+                        <Text style={styles.emptyText}>
               Aucune transaction ce mois-ci.{'\n'}Appuie sur + pour en ajouter une.
             </Text>
           </View>

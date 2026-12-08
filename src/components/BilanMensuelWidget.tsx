@@ -22,24 +22,24 @@ function generateTips(
   const reste = totalRevenu - totalDepenses;
 
   if (totalRevenu > 0 && totalDepenses > totalRevenu) {
-    tips.push(`⚠️ Ce mois-ci tu dépenses ${totalDepenses - totalRevenu}€ de plus que tu ne gagnes. Identifie ce que tu peux réduire.`);
+    tips.push(`Ce mois-ci tu dépenses ${totalDepenses - totalRevenu}€ de plus que tu ne gagnes. Identifie ce que tu peux réduire.`);
   } else if (reste > 0 && totalRevenu > 0) {
     const epargne = Math.round(reste * 0.5);
-    tips.push(`💰 Tu as ${reste}€ de reste. Mets au moins ${epargne}€ de côté avant de les dépenser.`);
+    tips.push(`Tu as ${reste}€ de reste. Mets au moins ${epargne}€ de côté avant de les dépenser.`);
   }
 
   const sorties = byCategory['Sorties'] ?? 0;
   if (totalRevenu > 0 && sorties / totalRevenu > 0.2) {
-    tips.push(`🎉 Tes sorties (${sorties}€) = ${Math.round((sorties / totalRevenu) * 100)}% de tes revenus. Fixe-toi une enveloppe max.`);
+    tips.push(`Tes sorties (${sorties}€) = ${Math.round((sorties / totalRevenu) * 100)}% de tes revenus. Fixe-toi une enveloppe max.`);
   }
 
   const courses = byCategory['Courses'] ?? 0;
   if (courses > 250) {
-    tips.push(`🛒 ${courses}€ en courses ce mois-ci. Les marques distributeur et les épiceries discount permettent d'économiser 20-30%.`);
+    tips.push(`${courses}€ en courses ce mois-ci. Les marques distributeur et les épiceries discount permettent d'économiser 20-30%.`);
   }
 
   if (tips.length === 0) {
-    tips.push('✅ Bonne gestion ce mois-ci ! Continue à tracker tes dépenses pour progresser.');
+    tips.push('Bonne gestion ce mois-ci ! Continue à tracker tes dépenses pour progresser.');
   }
 
   return tips.slice(0, 3);
@@ -78,7 +78,7 @@ export default function BilanMensuelWidget() {
     <View style={styles.container}>
       <TouchableOpacity style={styles.header} onPress={() => setExpanded(!expanded)} activeOpacity={0.7} role="button">
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>📊 Bilan de {monthName}</Text>
+          <Text style={styles.title}>Bilan de {monthName}</Text>
           <Text style={styles.subtitle}>
             {monthTxs.length === 0
               ? 'Aucune transaction enregistrée'
@@ -125,7 +125,7 @@ export default function BilanMensuelWidget() {
 
           {/* Conseils */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>💡 Conseils du Parrain</Text>
+            <Text style={styles.sectionLabel}>Conseils du Parrain</Text>
             {tips.map((tip, i) => (
               <Text key={i} style={styles.tip}>{tip}</Text>
             ))}

@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { UserProgress } from '../types';
 import { loadProgress } from '../utils/storage';
 import { allBadges } from '../data/badges';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 export default function BadgesScreen() {
@@ -22,18 +23,15 @@ export default function BadgesScreen() {
       {/* Points & Streak */}
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
-          <Text style={styles.statEmoji} aria-hidden>⭐</Text>
-          <Text style={styles.statValue}>{progress.points}</Text>
+                    <Text style={styles.statValue}>{progress.points}</Text>
           <Text style={styles.statLabel}>Points</Text>
         </View>
         <View style={styles.statCard}>
-          <Text style={styles.statEmoji} aria-hidden>🔥</Text>
-          <Text style={styles.statValue}>{progress.streak}</Text>
+                    <Text style={styles.statValue}>{progress.streak}</Text>
           <Text style={styles.statLabel}>Jours de suite</Text>
         </View>
         <View style={styles.statCard}>
-          <Text style={styles.statEmoji} aria-hidden>🏆</Text>
-          <Text style={styles.statValue}>{earned.length}/{allBadges.length}</Text>
+                    <Text style={styles.statValue}>{earned.length}/{allBadges.length}</Text>
           <Text style={styles.statLabel}>Badges</Text>
         </View>
       </View>
@@ -41,21 +39,21 @@ export default function BadgesScreen() {
       {/* Progress stats */}
       <View style={styles.progressCard}>
         <Text style={styles.sectionTitle}>Tes stats</Text>
-        <StatRow emoji="📊" label="Transactions enregistrées" value={progress.budgetDaysTracked} />
-        <StatRow emoji="🧠" label="Meilleur score au quiz" value={`${progress.quizBestScore}/10`} />
-        <StatRow emoji="📖" label="Guides complétés" value={progress.guidesCompleted.length} />
-        <StatRow emoji="💬" label="Questions posées au Parrain" value={progress.chatQuestionsAsked} />
-        <StatRow emoji="📝" label="Courriers utilisés" value={progress.courriersUsed} />
+        <StatRow emoji="" label="Transactions enregistrées" value={progress.budgetDaysTracked} />
+        <StatRow emoji="" label="Meilleur score au quiz" value={`${progress.quizBestScore}/10`} />
+        <StatRow emoji="" label="Guides complétés" value={progress.guidesCompleted.length} />
+        <StatRow emoji="" label="Questions posées au Parrain" value={progress.chatQuestionsAsked} />
+        <StatRow emoji="" label="Courriers utilisés" value={progress.courriersUsed} />
       </View>
 
       {/* Earned badges */}
       {earned.length > 0 && (
         <>
-          <Text style={styles.sectionTitle}>Badges débloqués 🎉</Text>
+          <Text style={styles.sectionTitle}>Badges débloqués</Text>
           <View style={styles.badgeGrid}>
             {earned.map((badge) => (
               <View key={badge.id} style={styles.badgeCard}>
-                <Text style={styles.badgeEmoji} aria-hidden>{badge.emoji}</Text>
+                <Icone name={badge.emoji} style={styles.badgeEmoji} />
                 <Text style={styles.badgeTitle}>{badge.title}</Text>
                 <Text style={styles.badgeDesc}>{badge.description}</Text>
               </View>
@@ -65,11 +63,11 @@ export default function BadgesScreen() {
       )}
 
       {/* Locked badges */}
-      <Text style={styles.sectionTitle}>À débloquer 🔒</Text>
+      <Text style={styles.sectionTitle}>À débloquer</Text>
       <View style={styles.badgeGrid}>
         {locked.map((badge) => (
           <View key={badge.id} style={[styles.badgeCard, styles.badgeLocked]}>
-            <Text style={[styles.badgeEmoji, { opacity: 0.3 }]}>🔒</Text>
+            <Text style={[styles.badgeEmoji, { opacity: 0.3 }]}></Text>
             <Text style={[styles.badgeTitle, { color: colors.textMuted }]}>{badge.title}</Text>
             <Text style={styles.badgeCondition}>{badge.condition}</Text>
           </View>
@@ -82,7 +80,7 @@ export default function BadgesScreen() {
 function StatRow({ emoji, label, value }: { emoji: string; label: string; value: number | string }) {
   return (
     <View style={styles.statRow}>
-      <Text style={styles.statRowEmoji} aria-hidden>{emoji}</Text>
+      <Icone name={emoji} style={styles.statRowEmoji} />
       <Text style={styles.statRowLabel}>{label}</Text>
       <Text style={styles.statRowValue}>{value}</Text>
     </View>

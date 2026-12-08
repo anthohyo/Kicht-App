@@ -4,6 +4,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { allGuides } from '../data/guides';
 import { trackAction } from '../utils/gamification';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GuideDetail'>;
@@ -37,7 +38,7 @@ export default function GuideDetailScreen({ route }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.emoji} aria-hidden>{guide.emoji}</Text>
+        <Icone name={guide.emoji} style={styles.emoji} />
         <Text style={styles.title}>{guide.title}</Text>
         <Text style={styles.summary}>{guide.summary}</Text>
       </View>
@@ -74,13 +75,12 @@ export default function GuideDetailScreen({ route }: Props) {
 
         {finished ? (
           <View style={styles.doneCard}>
-            <Text style={styles.doneEmoji} aria-hidden>🎉</Text>
-            <Text style={styles.doneText}>Bravo, tu as terminé ce guide !</Text>
+                        <Text style={styles.doneText}>Bravo, tu as terminé ce guide !</Text>
           </View>
         ) : (
           <TouchableOpacity role="button" style={styles.nextBtn} onPress={handleNext} activeOpacity={0.8}>
             <Text style={styles.nextBtnText}>
-              {isLast ? '✅ Terminer' : 'Étape suivante →'}
+              {isLast ? 'Terminer' : 'Étape suivante →'}
             </Text>
           </TouchableOpacity>
         )}

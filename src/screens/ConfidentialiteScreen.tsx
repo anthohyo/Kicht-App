@@ -11,6 +11,7 @@ import { loadProfile } from '../utils/storage';
 import { colors, radius, spacing } from '../theme';
 import { construireSauvegarde, lireSauvegarde, nomFichier, PREFIXE, FichierSauvegarde } from '../utils/sauvegarde';
 import { resynchroniserRappels } from '../utils/notifications';
+import Icone from '../components/Icone';
 import { CONTACT_EMAIL, EDITEUR, DERNIERE_MAJ_LEGAL, mailto, newsletterActive } from '../legal';
 
 /**
@@ -23,11 +24,11 @@ import { CONTACT_EMAIL, EDITEUR, DERNIERE_MAJ_LEGAL, mailto, newsletterActive } 
  */
 
 const DONNEES_STOCKEES = [
-  { emoji: '👤', titre: 'Ton profil', detail: 'Prénom, âge, situation, ville, logement, revenus et dépenses.' },
-  { emoji: '💰', titre: 'Ton budget', detail: 'Les revenus et dépenses que tu saisis, mois par mois.' },
-  { emoji: '✅', titre: 'Tes démarches', detail: 'Les étapes que tu coches et ta progression.' },
-  { emoji: '💬', titre: 'Tes conversations', detail: 'L\'historique de ce que tu as demandé au Parrain.' },
-  { emoji: '🗓️', titre: 'Ton agenda', detail: 'Les échéances et rappels que tu ajoutes.' },
+  { emoji: 'person-outline', titre: 'Ton profil', detail: 'Prénom, âge, situation, ville, logement, revenus et dépenses.' },
+  { emoji: 'wallet-outline', titre: 'Ton budget', detail: 'Les revenus et dépenses que tu saisis, mois par mois.' },
+  { emoji: 'checkmark-circle-outline', titre: 'Tes démarches', detail: 'Les étapes que tu coches et ta progression.' },
+  { emoji: 'chatbubbles-outline', titre: 'Tes conversations', detail: 'L\'historique de ce que tu as demandé au Parrain.' },
+  { emoji: 'calendar-outline', titre: 'Ton agenda', detail: 'Les échéances et rappels que tu ajoutes.' },
 ];
 
 export default function ConfidentialiteScreen() {
@@ -128,8 +129,7 @@ export default function ConfidentialiteScreen() {
 
       {/* ── La promesse, en premier ── */}
       <View style={styles.hero}>
-        <Text style={styles.heroEmoji} aria-hidden>🔒</Text>
-        <Text style={styles.heroTitle}>Tes données ne quittent pas ton appareil</Text>
+                <Text style={styles.heroTitle}>Tes données ne quittent pas ton appareil</Text>
         <Text style={styles.heroBody}>
           KichtApp n'a pas de serveur. Tout ce que tu saisis — ton salaire, ton loyer, ta situation —
           reste enregistré sur ce téléphone. Nous n'y avons pas accès, et personne d'autre non plus.
@@ -141,7 +141,7 @@ export default function ConfidentialiteScreen() {
       <View style={styles.card}>
         {DONNEES_STOCKEES.map((d, i) => (
           <View key={d.titre} style={[styles.row, i > 0 && styles.rowBordered]}>
-            <Text style={styles.rowEmoji} aria-hidden>{d.emoji}</Text>
+            <Icone name={d.emoji} style={styles.rowEmoji} />
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>{d.titre}</Text>
               <Text style={styles.rowDetail}>{d.detail}</Text>

@@ -22,7 +22,7 @@ export const premiumGuides: Guide[] = [
   {
     id: 'investir-debutant',
     title: 'Commencer à investir',
-    emoji: '📈',
+    emoji: 'trending-up-outline',
     category: 'investissement',
     summary: 'Les bases de l\'investissement quand on est jeune et qu\'on part de zéro.',
     premium: true,
@@ -58,12 +58,12 @@ export const premiumGuides: Guide[] = [
           '• Ne pas investir de l\'argent dont tu as besoin à court terme\n• Ne pas essayer de "timer" le marché (personne n\'y arrive)\n• Ne pas vendre en panique quand ça baisse\n• Ne pas mettre tous ses œufs dans le même panier\n• Se méfier des "gourous" qui promettent des rendements miracles : sur les réseaux, un rendement garanti est le signal d\'une arnaque\n• Les cryptomonnaies sont extrêmement volatiles et ne sont garanties par personne : n\'y mets jamais un argent dont tu as besoin',
       },
       {
-        title: '⚠️ Ce que cette fiche n\'est pas',
+        title: 'Ce que cette fiche n\'est pas',
         content:
           'Ce qui est écrit ici explique des règles générales : ce n\'est pas un conseil en investissement personnalisé, et personne à KichtApp ne connaît ta situation complète. Aucun produit, aucune banque et aucun courtier n\'est recommandé, et l\'app ne touche rien de personne. Avant d\'engager de l\'argent, renseigne-toi auprès d\'un professionnel, et rappelle-toi la règle de base : si tu ne comprends pas où va ton argent, n\'y va pas.',
       },
       {
-        title: '💡 Le pouvoir du temps',
+        title: 'Le pouvoir du temps',
         content:
           'Un exemple de calcul, pas une promesse : 100 €/mois placés de 20 à 60 ans donneraient environ 264 000 € si le rendement moyen était de 7 %/an ; en commençant à 30 ans, environ 122 000 €. Ce qui change tout, c\'est le temps, pas le montant. Mais personne ne peut garantir un rendement : les marchés montent et descendent, et le passé ne préjuge pas de l\'avenir. Prends ce chiffre comme une illustration de l\'effet du temps, pas comme un objectif.',
       },
@@ -72,7 +72,7 @@ export const premiumGuides: Guide[] = [
   {
     id: 'optimiser-impots',
     title: 'Optimiser ses impôts légalement',
-    emoji: '🏛️',
+    emoji: 'business-outline',
     category: 'impots',
     summary: 'Les mécanismes légaux pour réduire tes impôts (déductions, crédits, niches).',
     premium: true,
@@ -103,7 +103,7 @@ export const premiumGuides: Guide[] = [
           'Certains dispositifs permettent de réduire ses impôts en investissant dans l\'immobilier locatif — le Pinel, le plus connu, s\'est arrêté fin 2024 et n\'est plus souscrivable ; le Denormandie, lui, existe toujours pour la rénovation dans certaines villes. C\'est un sujet pour bien plus tard : ces montages supposent un apport, un crédit et des revenus imposables que tu n\'as pas encore. À connaître, pas à faire maintenant.',
       },
       {
-        title: '💡 Le conseil du Parrain',
+        title: 'Le conseil du Parrain',
         content:
           'À ton âge, la meilleure "optimisation fiscale" c\'est de bien connaître tes droits : vérifier que ta déclaration est correcte, déduire tes frais réels si ça vaut le coup, et ne pas oublier de déclarer tes dons. Le PER et l\'immobilier, c\'est pour quand tu gagneras mieux ta vie.',
       },
@@ -112,7 +112,7 @@ export const premiumGuides: Guide[] = [
   {
     id: 'epargne-strategique',
     title: 'Stratégie d\'épargne intelligente',
-    emoji: '🎯',
+    emoji: 'locate-outline',
     category: 'budget',
     summary: 'Comment organiser ton épargne selon tes objectifs à court, moyen et long terme.',
     premium: true,
@@ -143,7 +143,7 @@ export const premiumGuides: Guide[] = [
           'L\'ennemi n°1 de l\'épargne, c\'est la procrastination. Mets en place des virements automatiques :\n• J+1 après le salaire → virement vers le Livret A\n• J+1 après le salaire → virement vers le PEA/assurance-vie\nCe que tu ne vois pas sur ton compte courant, tu ne le dépenses pas.',
       },
       {
-        title: '💡 L\'astuce du Parrain',
+        title: 'L\'astuce du Parrain',
         content:
           'Commence PETIT. 20 €/mois d\'épargne, c\'est déjà bien. L\'important c\'est la régularité, pas le montant. Dans 5 ans, tu te remercieras d\'avoir commencé aujourd\'hui plutôt que d\'avoir attendu d\'avoir "assez d\'argent pour épargner".',
       },
@@ -152,7 +152,7 @@ export const premiumGuides: Guide[] = [
   {
     id: 'negocier-salaire',
     title: 'Négocier son salaire',
-    emoji: '💰',
+    emoji: 'wallet-outline',
     category: 'travail',
     summary: 'Comment demander une augmentation ou négocier son salaire d\'embauche.',
     premium: true,
@@ -183,7 +183,7 @@ export const premiumGuides: Guide[] = [
           'Le salaire n\'est pas tout ! Tu peux aussi négocier : jours de télétravail, formation payée, tickets restaurant, prime de transport, mutuelle améliorée, jours de congés supplémentaires, participation/intéressement.',
       },
       {
-        title: '💡 Le conseil du Parrain',
+        title: 'Le conseil du Parrain',
         content:
           'Ne négocie JAMAIS à la baisse. Si on te propose 32K et que tu voulais 35K, ne dis pas "bon, 33K ça ira". Dis "Je comprends, mais au vu de [arguments], je pense que 35K reflète mieux la valeur que j\'apporte. Est-ce qu\'on peut trouver un terrain d\'entente ?"',
       },

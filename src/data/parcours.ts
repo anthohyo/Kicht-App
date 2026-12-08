@@ -4,7 +4,7 @@ export const parcoursList: Parcours[] = [
   {
     id: 'etudiant',
     title: 'Je suis étudiant·e',
-    emoji: '🎓',
+    emoji: 'school-outline',
     description: 'Les démarches et aides essentielles quand on étudie.',
     forStatus: ['etudiant'],
     steps: [
@@ -42,7 +42,7 @@ export const parcoursList: Parcours[] = [
   {
     id: 'premier-emploi',
     title: 'Mon premier emploi',
-    emoji: '💼',
+    emoji: 'briefcase-outline',
     description: 'Tout ce qu\'il faut savoir quand on commence à travailler.',
     forStatus: ['salarie', 'apprenti'],
     steps: [
@@ -78,7 +78,7 @@ export const parcoursList: Parcours[] = [
   {
     id: 'demenagement',
     title: 'Je déménage',
-    emoji: '🏠',
+    emoji: 'home-outline',
     description: 'La checklist complète pour un emménagement sans galère.',
     forStatus: ['etudiant', 'apprenti', 'salarie', 'recherche_emploi', 'autre'],
     steps: [
@@ -119,7 +119,7 @@ export const parcoursList: Parcours[] = [
   {
     id: 'recherche-emploi',
     title: 'Je cherche un emploi',
-    emoji: '🔍',
+    emoji: 'search-outline',
     description: 'Les aides et démarches quand on est en recherche d\'emploi.',
     forStatus: ['recherche_emploi'],
     steps: [

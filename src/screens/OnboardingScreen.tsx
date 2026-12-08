@@ -298,7 +298,7 @@ export default function OnboardingScreen({ navigation }: Props) {
               {detectedGeo ? (
                 <>
                   <Text style={styles.geoDetected}>
-                    {'✅ ' + detectedGeo.ville + ' · ' + detectedGeo.departement + ' · ' + detectedGeo.region}
+                    {'' + detectedGeo.ville + ' · ' + detectedGeo.departement + ' · ' + detectedGeo.region}
                   </Text>
                   {/* Neuf communes s'appellent Sainte-Marie : sans cet avertissement,
                       on attribuerait silencieusement le mauvais département, donc les
@@ -345,7 +345,7 @@ export default function OnboardingScreen({ navigation }: Props) {
                   />
                   {geoEtudes ? (
                     <Text style={styles.geoDetected}>
-                      {'✅ ' + geoEtudes.ville + ' · ' + geoEtudes.departement + ' · ' + geoEtudes.region}
+                      {'' + geoEtudes.ville + ' · ' + geoEtudes.departement + ' · ' + geoEtudes.region}
                     </Text>
                   ) : (
                     villeEtudesInput.length >= 3 && (

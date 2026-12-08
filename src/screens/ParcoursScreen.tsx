@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RootStackParamList, UserProfile } from '../types';
 import { loadProfile } from '../utils/storage';
 import { parcoursList } from '../data/parcours';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 const PARCOURS_STORAGE_KEY = '@kichtapp_parcours_progress';
@@ -84,7 +85,7 @@ export default function ParcoursScreen() {
               activeOpacity={0.7}
             >
               <View style={styles.parcoursHeader}>
-                <Text style={styles.parcoursEmoji} aria-hidden>{parcours.emoji}</Text>
+                <Icone name={parcours.emoji} style={styles.parcoursEmoji} />
                 <View style={styles.parcoursHeaderText}>
                   <View style={styles.titleRow}>
                     <Text style={styles.parcoursTitle}>{parcours.title}</Text>

@@ -5,6 +5,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, UserProfile, UserProgress } from '../types';
 import { loadProfile, loadProgress } from '../utils/storage';
 import { colors, radius, spacing } from '../theme';
+import Icone from '../components/Icone';
 import ListeGroupee, { TitreSection, NomIcone } from '../components/ListeGroupee';
 
 interface Feature {
@@ -95,7 +96,7 @@ export default function ExplorerScreen() {
           onPress={() => navigation.navigate('SimulateurEpargne')}
           activeOpacity={0.8}
         >
-          <Text style={styles.goalEmoji} aria-hidden>{profile.savingsGoal.emoji}</Text>
+          <Icone name={profile.savingsGoal.emoji} style={styles.goalEmoji} />
           <View style={{ flex: 1 }}>
             <Text style={styles.goalTitle}>{profile.savingsGoal.label}</Text>
             <Text style={styles.goalSub}>Objectif : {profile.savingsGoal.amount} € — voir la simulation →</Text>

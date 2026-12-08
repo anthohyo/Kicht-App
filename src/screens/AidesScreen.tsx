@@ -16,6 +16,7 @@ import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, totalAn
 import { getAidesDomicileEtEtudes, AideLocale } from '../data/aidesLocales';
 import BoutonSignaler from '../components/BoutonSignaler';
 import InscriptionLettre from '../components/InscriptionLettre';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 // Mapping aide nationale ID → guide ID
@@ -131,9 +132,9 @@ export default function AidesScreen() {
       : `Ta première priorité : ${shortVedetteName}.`
     : 'On n\'a pas trouvé d\'aide évidente — mais ça vaut toujours le coup de vérifier.';
 
-  const ELIGIBLE_BADGE = { label: '✅ Éligible', color: colors.success, bg: colors.successBg };
-  const MAYBE_BADGE = { label: '🤔 À vérifier', color: colors.warning, bg: 'rgba(245,158,11,0.12)' };
-  const PROBABLE_BADGE = { label: '✅ Probable', color: colors.success, bg: colors.successBg };
+  const ELIGIBLE_BADGE = { label: 'Éligible', color: colors.success, bg: colors.successBg };
+  const MAYBE_BADGE = { label: 'À vérifier', color: colors.warning, bg: 'rgba(245,158,11,0.12)' };
+  const PROBABLE_BADGE = { label: 'Probable', color: colors.success, bg: colors.successBg };
   const PEU_PROBABLE_BADGE = { label: 'Peu probable', color: colors.textMuted, bg: 'rgba(120,120,128,0.12)' };
   const getBadge = (aide: AideResult) =>
     aide.certitude === 'peu-probable' ? PEU_PROBABLE_BADGE
@@ -180,7 +181,7 @@ export default function AidesScreen() {
         <View style={styles.vedetteCard}>
           {/* Header de la carte */}
           <View style={styles.vedetteTop}>
-            <Text style={styles.vedetteEmoji} aria-hidden>{vedette.emoji}</Text>
+            <Icone name={vedette.emoji} style={styles.vedetteEmoji} />
             <View style={{ flex: 1 }}>
               <Text style={styles.vedetteName}>{vedette.name}</Text>
               <View style={styles.vedetteBadgeRow}>
@@ -205,14 +206,14 @@ export default function AidesScreen() {
           {vedetteExpanded && (
             <>
               <View style={styles.section}>
-                <Text style={styles.sectionLabel}>🚀 Comment l'obtenir</Text>
+                <Text style={styles.sectionLabel}>Comment l'obtenir</Text>
                 {vedette.commentFaire.map((step, i) => (
                   <Text key={i} style={styles.step}>{i + 1}. {step}</Text>
                 ))}
               </View>
               {AIDE_DOCS[vedette.id] && (
                 <View style={styles.section}>
-                  <Text style={styles.sectionLabel}>📎 Documents à préparer</Text>
+                  <Text style={styles.sectionLabel}>Documents à préparer</Text>
                   {AIDE_DOCS[vedette.id].map((doc, i) => (
                     <Text key={i} style={styles.step}>• {doc}</Text>
                   ))}
@@ -223,14 +224,14 @@ export default function AidesScreen() {
                   style={styles.ctaPrimary}
                   onPress={() => Linking.openURL(vedette.lien)}
                 >
-                  <Text style={styles.ctaPrimaryText}>🔗 {vedette.lienLabel}</Text>
+                  <Text style={styles.ctaPrimaryText}>{vedette.lienLabel}</Text>
                 </TouchableOpacity>
                 {AIDE_TO_GUIDE[vedette.id] && (
                   <TouchableOpacity role="button"
                     style={styles.ctaSecondary}
                     onPress={() => navigation.navigate('GuideDetail', { guideId: AIDE_TO_GUIDE[vedette.id] })}
                   >
-                    <Text style={styles.ctaSecondaryText}>📖 Fiche pratique</Text>
+                    <Text style={styles.ctaSecondaryText}>Fiche pratique</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -276,7 +277,7 @@ export default function AidesScreen() {
           activeOpacity={0.85}
         >
           <Text style={styles.chatCtaText}>
-            💬 On commence par {shortVedetteName} ?
+            On commence par {shortVedetteName} ?
           </Text>
           <Text style={styles.chatCtaArrow}>→</Text>
         </TouchableOpacity>
@@ -315,7 +316,7 @@ export default function AidesScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.secondaryTop}>
-                  <Text style={styles.secondaryEmoji} aria-hidden>{aide.emoji}</Text>
+                  <Icone name={aide.emoji} style={styles.secondaryEmoji} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.secondaryName}>{aide.name}</Text>
                     {!isOpen && aide.montantEstime && (
@@ -333,7 +334,7 @@ export default function AidesScreen() {
                 {isOpen && (
                   <View style={styles.expandedContent}>
                     <Text style={styles.secondaryDesc}>{aide.description}</Text>
-                    <Text style={[styles.sectionLabel, { marginTop: 12 }]}>🚀 Comment faire</Text>
+                    <Text style={[styles.sectionLabel, { marginTop: 12 }]}>Comment faire</Text>
                     {aide.commentFaire.map((step, i) => (
                       <Text key={i} style={styles.step}>{i + 1}. {step}</Text>
                     ))}
@@ -342,14 +343,14 @@ export default function AidesScreen() {
                         style={styles.ctaPrimary}
                         onPress={() => Linking.openURL(aide.lien)}
                       >
-                        <Text style={styles.ctaPrimaryText}>🔗 {aide.lienLabel}</Text>
+                        <Text style={styles.ctaPrimaryText}>{aide.lienLabel}</Text>
                       </TouchableOpacity>
                       {AIDE_TO_GUIDE[aide.id] && (
                         <TouchableOpacity role="button"
                           style={styles.ctaSecondary}
                           onPress={() => navigation.navigate('GuideDetail', { guideId: AIDE_TO_GUIDE[aide.id] })}
                         >
-                          <Text style={styles.ctaSecondaryText}>📖 Fiche</Text>
+                          <Text style={styles.ctaSecondaryText}>Fiche</Text>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -389,7 +390,7 @@ export default function AidesScreen() {
           {/* Aides locales */}
           {localAides.length > 0 && (
             <>
-              <Text style={styles.sectionTitle}>📍 Aides dans ta ville</Text>
+              <Text style={styles.sectionTitle}>Aides dans ta ville</Text>
               {localAides.slice(0, 3).map((aide) => (
                 <View key={aide.id}>
                 <TouchableOpacity role="link"
@@ -401,7 +402,7 @@ export default function AidesScreen() {
                   activeOpacity={0.8}
                 >
                   <View style={styles.secondaryTop}>
-                    <Text style={styles.secondaryEmoji} aria-hidden>{aide.emoji}</Text>
+                    <Icone name={aide.emoji} style={styles.secondaryEmoji} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.secondaryName}>{aide.nom}</Text>
                       {/* Sans cette mention, une aide de la ville d'études aurait
@@ -439,13 +440,13 @@ export default function AidesScreen() {
               {nonEligible.map((aide) => (
                 <View key={aide.id} style={[styles.secondaryCard, { opacity: 0.5 }]}>
                   <View style={styles.secondaryTop}>
-                    <Text style={styles.secondaryEmoji} aria-hidden>{aide.emoji}</Text>
+                    <Icone name={aide.emoji} style={styles.secondaryEmoji} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.secondaryName}>{aide.name}</Text>
                       <Text style={styles.secondaryDesc} numberOfLines={1}>{aide.description}</Text>
                     </View>
                     <View style={[styles.badge, { backgroundColor: 'rgba(107,114,128,0.12)' }]}>
-                      <Text style={[styles.badgeText, { color: colors.textMuted }]}>❌</Text>
+                      <Text style={[styles.badgeText, { color: colors.textMuted }]}></Text>
                     </View>
                   </View>
                 </View>
@@ -465,7 +466,7 @@ export default function AidesScreen() {
         </Text>
         <Text style={[styles.disclaimerText, { marginTop: 6 }]}>
           {baremesPerimes()
-            ? `⚠️ Barèmes vérifiés le ${majFr} — ils ont plus d'un an et peuvent avoir changé. Vérifie sur le site officiel.`
+            ? `Barèmes vérifiés le ${majFr} — ils ont plus d'un an et peuvent avoir changé. Vérifie sur le site officiel.`
             : `Barèmes vérifiés le ${majFr}.`}
         </Text>
       </View>

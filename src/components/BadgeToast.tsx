@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { onBadgeEarned } from '../utils/events';
 import { allBadges } from '../data/badges';
+import Icone from './Icone';
 import { colors, radius, spacing } from '../theme';
 
 // Xbox/PlayStation-style achievement toast
@@ -49,13 +50,13 @@ export default function BadgeToast() {
   return (
     <Animated.View style={[styles.toast, { transform: [{ translateY }], opacity }]}>
       <View style={styles.iconWrap}>
-        <Text style={styles.emoji} aria-hidden>{badge.emoji}</Text>
+        <Icone name={badge.emoji} style={styles.emoji} />
       </View>
       <View style={styles.textWrap}>
         <Text style={styles.label}>Badge débloqué !</Text>
         <Text style={styles.title}>{badge.title}</Text>
       </View>
-      <Text style={styles.xp}>+🏆</Text>
+      <Text style={styles.xp}>+</Text>
     </Animated.View>
   );
 }

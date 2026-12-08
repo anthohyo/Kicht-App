@@ -421,3 +421,15 @@ test('LISTE_IPHONE_URL est une adresse https publique, sans clé', () => {
   assert.ok(fs.readFileSync('public/bienvenue/index.html', 'utf8').includes('href="/previens-moi/"'),
     'la landing doit mener à la page Préviens-moi');
 });
+
+test("aucun emoji dans src/ (identité : icônes au trait Ionicons)", () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const racine = path.join(__dirname, '..', 'src');
+  const fichiers = (d) => fs.readdirSync(d, { withFileTypes: true })
+    .flatMap((e) => e.isDirectory() ? fichiers(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const fautifs = fichiers(racine)
+    .filter((f) => /\.(tsx?|jsx?)$/.test(f))
+    .filter((f) => /\p{Extended_Pictographic}/u.test(fs.readFileSync(f, 'utf8')))
+    .map((f) => path.relative(racine, f));
+  assert.deepEqual(fautifs, [], `emojis restants dans : ${fautifs.join(', ')}`);
+});

@@ -3,6 +3,7 @@ import {
   View, Text, ScrollView, StyleSheet, TextInput, TouchableOpacity, Platform, Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Icone from '../components/Icone';
 import { colors, radius, spacing } from '../theme';
 
 const STORAGE_KEY = '@kichtapp_documents';
@@ -18,44 +19,44 @@ interface DocField {
 const DOC_SECTIONS: { title: string; emoji: string; fields: DocField[] }[] = [
   {
     title: 'Impôts',
-    emoji: '🏛️',
+    emoji: 'business-outline',
     fields: [
-      { id: 'num_fiscal', label: 'Numéro fiscal', emoji: '🔢', placeholder: '13 chiffres', hint: 'Sur ta déclaration ou ton avis d\'imposition' },
-      { id: 'num_declaration', label: 'Numéro de déclaration en ligne', emoji: '🖥️', placeholder: 'Sur impots.gouv.fr' },
+      { id: 'num_fiscal', label: 'Numéro fiscal', emoji: 'keypad-outline', placeholder: '13 chiffres', hint: 'Sur ta déclaration ou ton avis d\'imposition' },
+      { id: 'num_declaration', label: 'Numéro de déclaration en ligne', emoji: 'desktop-outline', placeholder: 'Sur impots.gouv.fr' },
     ],
   },
   {
     title: 'Sécurité sociale',
-    emoji: '🏥',
+    emoji: 'medkit-outline',
     fields: [
-      { id: 'num_secu', label: 'N° de sécurité sociale', emoji: '💳', placeholder: '15 chiffres — sur ta carte vitale' },
-      { id: 'cpam', label: 'CPAM rattachement', emoji: '🏢', placeholder: 'Ex : CPAM de Paris' },
-      { id: 'num_ameli', label: 'N° dossier Ameli', emoji: '📋', placeholder: 'Sur ameli.fr' },
+      { id: 'num_secu', label: 'N° de sécurité sociale', emoji: 'card-outline', placeholder: '15 chiffres — sur ta carte vitale' },
+      { id: 'cpam', label: 'CPAM rattachement', emoji: 'business-outline', placeholder: 'Ex : CPAM de Paris' },
+      { id: 'num_ameli', label: 'N° dossier Ameli', emoji: 'clipboard-outline', placeholder: 'Sur ameli.fr' },
     ],
   },
   {
     title: 'CAF / Aides',
-    emoji: '🤝',
+    emoji: 'people-outline',
     fields: [
-      { id: 'num_caf', label: 'N° allocataire CAF', emoji: '🔑', placeholder: '7 chiffres', hint: 'Sur caf.fr ou ton attestation CAF' },
-      { id: 'num_crous', label: 'N° dossier CROUS', emoji: '🎓', placeholder: 'Pour la bourse' },
+      { id: 'num_caf', label: 'N° allocataire CAF', emoji: 'key-outline', placeholder: '7 chiffres', hint: 'Sur caf.fr ou ton attestation CAF' },
+      { id: 'num_crous', label: 'N° dossier CROUS', emoji: 'school-outline', placeholder: 'Pour la bourse' },
     ],
   },
   {
     title: 'Banque & Logement',
-    emoji: '🏦',
+    emoji: 'card-outline',
     fields: [
-      { id: 'iban', label: 'IBAN', emoji: '💳', placeholder: 'FR76 xxxx xxxx…', hint: 'Sur ton RIB — nécessaire pour les virements aides' },
-      { id: 'bic', label: 'BIC', emoji: '🌐', placeholder: 'Ex : BNPAFRPP' },
-      { id: 'ref_bail', label: 'Référence bail / contrat', emoji: '🏠', placeholder: 'Chez ton propriétaire' },
-      { id: 'ref_visale', label: 'N° garantie Visale', emoji: '🔐', placeholder: 'Si tu as une garantie Visale' },
+      { id: 'iban', label: 'IBAN', emoji: 'card-outline', placeholder: 'FR76 xxxx xxxx…', hint: 'Sur ton RIB — nécessaire pour les virements aides' },
+      { id: 'bic', label: 'BIC', emoji: 'globe-outline', placeholder: 'Ex : BNPAFRPP' },
+      { id: 'ref_bail', label: 'Référence bail / contrat', emoji: 'home-outline', placeholder: 'Chez ton propriétaire' },
+      { id: 'ref_visale', label: 'N° garantie Visale', emoji: 'lock-closed-outline', placeholder: 'Si tu as une garantie Visale' },
     ],
   },
   {
     title: 'Notes libres',
-    emoji: '📝',
+    emoji: 'create-outline',
     fields: [
-      { id: 'notes', label: 'Notes diverses', emoji: '✏️', placeholder: 'Numéros de référence, contacts utiles…' },
+      { id: 'notes', label: 'Notes diverses', emoji: 'pencil-outline', placeholder: 'Numéros de référence, contacts utiles…' },
     ],
   },
 ];
@@ -110,7 +111,7 @@ export default function MesDocumentsScreen() {
     }
 
     lines.push(sep);
-    lines.push('⚠️ Document confidentiel — ne pas partager');
+    lines.push('Document confidentiel — ne pas partager');
     lines.push(sep);
 
     return lines.join('\n');
@@ -166,18 +167,17 @@ export default function MesDocumentsScreen() {
       </Text>
 
       <View style={styles.warningCard}>
-        <Text style={styles.warningIcon} aria-hidden>🔒</Text>
-        <Text style={styles.warningText}>
+                <Text style={styles.warningText}>
           Ne stocke pas tes mots de passe ici. Ces infos restent sur ton appareil et ne sont jamais envoyées en ligne.
         </Text>
       </View>
 
       {DOC_SECTIONS.map((section) => (
         <View key={section.title} style={styles.card}>
-          <Text style={styles.sectionTitle}>{section.emoji} {section.title}</Text>
+          <Text style={styles.sectionTitle}>{section.title}</Text>
           {section.fields.map((field) => (
             <View key={field.id} style={styles.fieldWrap}>
-              <Text style={styles.fieldLabel}>{field.emoji} {field.label}</Text>
+              <Text style={styles.fieldLabel}>{field.label}</Text>
               {field.hint && <Text style={styles.fieldHint}>{field.hint}</Text>}
               <TextInput
                 style={[styles.fieldInput, field.id === 'notes' && styles.fieldInputMulti]}
@@ -196,15 +196,15 @@ export default function MesDocumentsScreen() {
       ))}
 
       <TouchableOpacity role="button" style={styles.saveBtn} onPress={handleSave} activeOpacity={0.8}>
-        <Text style={styles.saveBtnText}>{saved ? '✅ Sauvegardé !' : '💾 Sauvegarder'}</Text>
+        <Text style={styles.saveBtnText}>{saved ? 'Sauvegardé !' : 'Sauvegarder'}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity role="button" style={styles.exportBtn} onPress={handleExport} activeOpacity={0.8}>
-        <Text style={styles.exportBtnText}>📤 Exporter mes documents</Text>
+        <Text style={styles.exportBtnText}>Exporter mes documents</Text>
       </TouchableOpacity>
 
       <TouchableOpacity role="button" style={styles.clearBtn} onPress={handleClearAll} activeOpacity={0.8}>
-        <Text style={styles.clearBtnText}>🔄 Tout effacer</Text>
+        <Text style={styles.clearBtnText}>Tout effacer</Text>
       </TouchableOpacity>
     </ScrollView>
   );

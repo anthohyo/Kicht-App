@@ -4,6 +4,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, TabParamList, UserProfile, UserProgress } from '../types';
 import { loadProfile, loadProgress } from '../utils/storage';
+import Icone from './Icone';
 import { colors, radius, spacing } from '../theme';
 
 interface WeeklyTask {
@@ -23,7 +24,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (month === 2 || month === 3) {
     pool.push({
       id: 'impots-bientot',
-      emoji: '📅',
+      emoji: 'calendar-outline',
       text: "La déclaration d'impôts ouvre bientôt — prépare-toi",
       screen: 'Guides',
       urgent: true,
@@ -34,7 +35,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (month === 3 || month === 4) {
     pool.push({
       id: 'impots-ouvert',
-      emoji: '🏛️',
+      emoji: 'business-outline',
       text: "La déclaration d'impôts est ouverte !",
       screen: 'Guides',
       urgent: true,
@@ -50,7 +51,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   ) {
     pool.push({
       id: 'bourse-crous',
-      emoji: '🎓',
+      emoji: 'school-outline',
       text: 'Vérifie si tu as droit à la bourse CROUS',
       screen: 'Aides',
     });
@@ -60,7 +61,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (profile && profile.expenses.loyer === 0 && profile.housingType !== 'parents' && profile.housingType !== 'futur') {
     pool.push({
       id: 'apl',
-      emoji: '🏠',
+      emoji: 'home-outline',
       text: "As-tu demandé l'APL ? Ça peut te faire économiser 100-300€/mois",
       screen: 'Aides',
       urgent: true,
@@ -71,7 +72,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (profile?.housingType === 'futur') {
     pool.push({
       id: 'visale-avant-visites',
-      emoji: '📦',
+      emoji: 'cube-outline',
       text: 'Demande ta garantie Visale avant de visiter — c\'est gratuit et ça fait accepter ton dossier',
       screen: 'Aides',
       urgent: true,
@@ -82,7 +83,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (profile?.housingType === 'parents') {
     pool.push({
       id: 'depart-parents',
-      emoji: '🏠',
+      emoji: 'home-outline',
       text: 'Tu penses déménager ? Simule tes aides logement avant de te lancer',
       screen: 'Aides',
     });
@@ -92,7 +93,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (progress.chatQuestionsAsked === 0) {
     pool.push({
       id: 'premiere-question',
-      emoji: '🎩',
+      emoji: 'ribbon-outline',
       text: 'Pose ta première question au Parrain — c\'est gratuit !',
       tab: 'Chat',
     });
@@ -102,7 +103,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   if (progress.guidesCompleted.length === 0) {
     pool.push({
       id: 'premier-guide',
-      emoji: '📖',
+      emoji: 'book-outline',
       text: 'Lis ta première fiche pratique — 5 minutes suffisent',
       screen: 'Guides',
     });
@@ -111,7 +112,7 @@ function computeTasks(profile: UserProfile | null, progress: UserProgress): Week
   // Toujours présent
   pool.push({
     id: 'depenses-semaine',
-    emoji: '💰',
+    emoji: 'wallet-outline',
     text: 'Enregistre tes dépenses de la semaine',
   });
 
@@ -148,7 +149,7 @@ export default function WeeklyTasksWidget() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>🗓️ Cette semaine</Text>
+      <Text style={styles.title}>Cette semaine</Text>
       {tasks.map((task) => (
         <TouchableOpacity role="button"
           key={task.id}
@@ -160,7 +161,7 @@ export default function WeeklyTasksWidget() {
           activeOpacity={task.screen || task.tab ? 0.7 : 1}
           disabled={!task.screen && !task.tab}
         >
-          <Text style={styles.taskEmoji} aria-hidden>{task.emoji}</Text>
+          <Icone name={task.emoji} style={styles.taskEmoji} />
           <Text style={styles.taskText}>{task.text}</Text>
           {(task.screen || task.tab) && <Text style={styles.arrow}>›</Text>}
         </TouchableOpacity>

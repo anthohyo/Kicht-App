@@ -103,7 +103,7 @@ export default function TransactionForm({ visible, onClose, onAdd }: Props) {
                 }}
               >
                 <Text style={[styles.typeText, type === t && styles.typeTextActive]}>
-                  {t === 'Dépense' ? '📉 Dépense' : '📈 Revenu'}
+                  {t === 'Dépense' ? 'Dépense' : 'Revenu'}
                 </Text>
               </TouchableOpacity>
             ))}
