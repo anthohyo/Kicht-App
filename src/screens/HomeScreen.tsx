@@ -107,6 +107,15 @@ export default function HomeScreen() {
   const faites = checklist.filter((c) => c.checked).length;
   const prochaine = checklist.find((c) => !c.checked) ?? null;
   const rapporte = !!prochaine && MARCHES_ARGENT.includes(prochaine.id);
+  // Demande faite pour toutes les aides probables → la pastille passe à « demande envoyée ».
+  const MARCHE_DE_L_AIDE: Record<string, string> = { apl: 'apl', bourse: 'crous' };
+  const envoyee = sur && probables.length > 0 && probables.every((a) =>
+    checklist.some((c) => c.id === MARCHE_DE_L_AIDE[a.id] && c.checked));
+  const pastille = envoyee
+    ? { texte: 'demande envoyée', icone: 'arrow-forward' as const, fond: 'rgba(124,58,237,0.22)', couleur: '#C4B5FD' }
+    : sur
+      ? { texte: 'à demander', icone: 'arrow-down' as const, fond: colors.goldBg, couleur: colors.goldText }
+      : { texte: 'à vérifier', icone: 'help' as const, fond: 'rgba(255,255,255,0.07)', couleur: colors.textSecondary };
 
   const etudiant = profile?.status === 'etudiant' && profile?.schoolType !== 'prive_non_reconnu';
   const bourseFaite = checklist.some((c) => c.id === 'crous' && c.checked) || (profile?.claimedAids ?? []).includes('bourse');
@@ -200,17 +209,15 @@ export default function HomeScreen() {
               maxFontSizeMultiplier={1.3}
               adjustsFontSizeToFit
               numberOfLines={1}
-              aria-label={`${formatEuros(montant)} euros par an, ${sur ? 'à demander' : 'à vérifier'}`}
+              aria-label={`${formatEuros(montant)} euros par an, ${pastille.texte}`}
             >
               {formatEuros(affiche)}<Text style={styles.tirelireEuro}> €</Text>
             </Animated.Text>
             <Text style={styles.tirelireSous}>{sousTitre}</Text>
             <View style={styles.tirelireLigne}>
-              <View style={[styles.pastille, { backgroundColor: sur ? colors.goldBg : 'rgba(255,255,255,0.07)' }]}>
-                <Ionicons name={sur ? 'arrow-down' : 'help'} size={13} color={sur ? colors.goldText : colors.textSecondary} />
-                <Text style={[styles.pastilleTexte, { color: sur ? colors.goldText : colors.textSecondary }]}>
-                  {sur ? 'à demander' : 'à vérifier'}
-                </Text>
+              <View style={[styles.pastille, { backgroundColor: pastille.fond }]}>
+                <Ionicons name={pastille.icone} size={13} color={pastille.couleur} />
+                <Text style={[styles.pastilleTexte, { color: pastille.couleur }]}>{pastille.texte}</Text>
               </View>
               <TouchableOpacity onPress={() => allerA('Aides')} role="button" hitSlop={10}>
                 <Text style={styles.lienDetail}>voir le détail</Text>
