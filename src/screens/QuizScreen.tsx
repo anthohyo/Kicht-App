@@ -10,7 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { quizQuestions } from '../data/quizQuestions';
 import { trackAction } from '../utils/gamification';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 const QUIZ_BEST_KEY = '@kichtapp_quiz_best';
 
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   resultScore: {
     fontSize: 48,
-    fontWeight: 'bold',
+    fontFamily: fonts.display,
     color: colors.primaryLight,
     marginBottom: spacing.md,
   },

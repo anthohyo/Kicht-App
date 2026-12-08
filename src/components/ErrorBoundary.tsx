@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import Icone from './Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 type Props = { children: React.ReactNode };
 type State = { error: Error | null };
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.sm },
   emoji: { fontSize: 44, textAlign: 'center', marginBottom: spacing.xs },
   title: {
-    fontSize: 22, fontWeight: 'bold', color: colors.text,
+    fontSize: 22, fontFamily: fonts.display, color: colors.text,
     textAlign: 'center', marginBottom: spacing.xs,
   },
   body: {
@@ -90,8 +90,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.border,
   },
   detailsLabel: {
-    fontSize: 10, color: colors.textMuted, fontWeight: '600',
-    letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 4,
+    fontSize: 10, color: colors.textMuted, fontWeight: '600', marginBottom: 4,
   },
   detailsText: { fontSize: 12, color: colors.textSecondary, lineHeight: 17 },
 });

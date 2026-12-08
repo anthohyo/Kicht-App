@@ -4,7 +4,7 @@ import { UserProgress } from '../types';
 import { loadProgress } from '../utils/storage';
 import { allBadges } from '../data/badges';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 export default function BadgesScreen() {
   const [progress, setProgress] = useState<UserProgress | null>(null);
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', borderWidth: 1, borderColor: colors.border,
   },
   statEmoji: { fontSize: 24, marginBottom: 4 },
-  statValue: { fontSize: 22, fontWeight: 'bold', color: colors.text },
+  statValue: { fontSize: 22, fontFamily: fonts.display, color: colors.text },
   statLabel: { fontSize: 11, color: colors.textMuted, marginTop: 2, textAlign: 'center' },
   progressCard: {
     backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md,

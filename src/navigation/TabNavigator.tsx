@@ -37,14 +37,14 @@ export default function TabNavigator() {
           const tab = TABS.find((t) => t.name === route.name);
           return {
             headerStyle: {
-              backgroundColor: colors.card,
-              borderBottomColor: colors.border,
-              borderBottomWidth: 1,
+              backgroundColor: colors.bg,
               elevation: 0,
               shadowOpacity: 0,
+              borderBottomWidth: 0,
             },
+            headerShadowVisible: false,
             headerTintColor: colors.text,
-            headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 19 },
+            headerTitleStyle: { fontFamily: fonts.display, fontSize: 24 },
             // Barre d'onglets façon maquette V4.1 : sombre, l'onglet actif
             // posé sur une pastille violette.
             tabBarStyle: {

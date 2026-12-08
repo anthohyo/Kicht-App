@@ -4,7 +4,8 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../types';
-import { colors, spacing } from '../theme';
+import { colors, fonts, spacing } from '../theme';
+import { Bouton } from '../components/ui';
 import { loadLeconsFaites, loadProfile, loadTransactions, loadChecklist } from '../utils/storage';
 import { etatBudget } from '../data/budgetEtat';
 import {
@@ -44,17 +45,9 @@ export default function ApprendreScreen() {
       {/* En-tête : progression et série */}
       <View style={styles.hero}>
         <Text style={styles.heroSur} role="heading">Ton argent, en 2 minutes</Text>
-        <Text style={styles.heroTitre}>Comprendre avant de choisir</Text>
-        <View style={styles.statsRangee}>
-          <View style={styles.stat}>
-            <Ionicons name="flame" size={22} color="#FDBA74" aria-hidden />
-            <Text style={styles.statTexte}>
-              {serie > 0
-                ? `Série : ${serie} semaine${serie > 1 ? 's' : ''}`
-                : 'Une leçon cette semaine lance ta série'}
-            </Text>
-          </View>
-        </View>
+        <Text style={styles.heroTitre}>
+          {nbFaites}<Text style={styles.heroSur2}> / {LECONS.length} leçons</Text>
+        </Text>
         <View
           style={styles.barre}
           role="progressbar"
@@ -63,32 +56,33 @@ export default function ApprendreScreen() {
           aria-valuenow={nbFaites}
           aria-label={`${nbFaites} leçons terminées sur ${LECONS.length}`}
         >
-          <View style={[styles.barreRemplie, { width: `${(nbFaites / LECONS.length) * 100}%` }]} />
+          {LECONS.map((l) => (
+            <View key={l.id} style={[styles.cran, faites[l.id] && styles.cranFait]} />
+          ))}
         </View>
-        <Text style={styles.heroBas}>{nbFaites} / {LECONS.length} leçons terminées</Text>
+        <View style={styles.stat}>
+          <Ionicons name="flame" size={16} color={serie > 0 ? '#FDBA74' : colors.textMuted} aria-hidden />
+          <Text style={styles.statTexte}>
+            {serie > 0
+              ? `Série : ${serie} semaine${serie > 1 ? 's' : ''}`
+              : 'Une leçon cette semaine lance ta série'}
+          </Text>
+        </View>
       </View>
 
       {/* La prochaine leçon, en grand : une seule chose à faire */}
       {prochaine ? (
         <View style={styles.prochaine}>
           <Text style={styles.etiquette}>
-            {duMoment?.raison ? `${duMoment.raison.toUpperCase()} · ${prochaine.minutes} MIN` : `PROCHAINE LEÇON · ${prochaine.minutes} MIN`}
+            {duMoment?.raison ? `${duMoment.raison} · ${prochaine.minutes} min` : `Prochaine leçon · ${prochaine.minutes} min`}
           </Text>
           <Text style={styles.prochaineTitre}>{prochaine.titre}</Text>
           <Text style={styles.prochaineAccroche}>{prochaine.accroche}</Text>
-          <TouchableOpacity
-            role="button"
-            style={styles.bouton}
-            onPress={() => ouvrir(prochaine.id)}
-            activeOpacity={0.85}
-          >
-            <Ionicons name="play" size={18} color={colors.white} aria-hidden />
-            <Text style={styles.boutonTexte}>{nbFaites === 0 ? 'Commencer' : 'Continuer'}</Text>
-          </TouchableOpacity>
+          <Bouton titre={nbFaites === 0 ? 'Commencer' : 'Continuer'} icone="play" onPress={() => ouvrir(prochaine.id)} style={{ marginTop: 16 }} />
         </View>
       ) : (
         <View style={styles.prochaine}>
-          <Text style={styles.etiquette}>BRAVO</Text>
+          <Text style={styles.etiquette}>Bravo</Text>
           <Text style={styles.prochaineTitre}>Tu as fait toutes les leçons</Text>
           <Text style={styles.prochaineAccroche}>
             De nouvelles leçons arrivent. Tu peux revoir celles que tu veux, quand tu veux.
@@ -156,41 +150,30 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingBottom: 60 },
 
-  hero: {
-    backgroundColor: colors.primary, borderRadius: 24, padding: spacing.lg,
-  },
-  heroSur: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
-  heroTitre: { fontSize: 26, fontWeight: '800', color: colors.white, marginTop: 4, letterSpacing: -0.5 },
-  statsRangee: { flexDirection: 'row', marginTop: spacing.md },
+  hero: { alignItems: 'center', paddingTop: 4, paddingBottom: 8 },
+  heroSur: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
+  heroTitre: { fontFamily: fonts.display, fontSize: 64, color: colors.text, letterSpacing: -2, marginTop: 2 },
+  heroSur2: { fontFamily: fonts.display, fontSize: 26, color: colors.primaryLight, letterSpacing: -0.5 },
+  barre: { flexDirection: 'row', gap: 4, alignSelf: 'stretch', marginTop: 10 },
+  cran: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.08)' },
+  cranFait: { backgroundColor: '#8B5CF6' },
   stat: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8,
-    flexShrink: 1,
+    flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 14,
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8,
   },
-  statTexte: { fontSize: 14, fontWeight: '700', color: colors.white, flexShrink: 1 },
-  barre: {
-    height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)',
-    marginTop: spacing.md, overflow: 'hidden',
-  },
-  barreRemplie: { height: '100%', backgroundColor: colors.white, borderRadius: 4 },
-  heroBas: { fontSize: 13, color: 'rgba(255,255,255,0.9)', marginTop: 8, fontWeight: '600' },
+  statTexte: { fontSize: 13, fontWeight: '700', color: colors.text, flexShrink: 1 },
 
   prochaine: {
-    backgroundColor: colors.card, borderRadius: 20, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.lg, marginTop: spacing.md,
+    backgroundColor: colors.card, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(139,92,246,0.42)',
+    padding: 20, marginTop: spacing.md,
   },
-  etiquette: { fontSize: 12, fontWeight: '700', color: colors.primaryLight, letterSpacing: 1 },
-  prochaineTitre: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 6 },
-  prochaineAccroche: { fontSize: 15, color: colors.textSecondary, marginTop: 4, lineHeight: 21 },
-  bouton: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: colors.primary, borderRadius: 14, minHeight: 52, marginTop: spacing.md,
-  },
-  boutonTexte: { fontSize: 17, fontWeight: '800', color: colors.white },
+  etiquette: { fontSize: 13, fontWeight: '700', color: colors.primaryLight },
+  prochaineTitre: { fontFamily: fonts.display, fontSize: 26, color: colors.text, marginTop: 6, letterSpacing: -0.4, lineHeight: 30 },
+  prochaineAccroche: { fontSize: 15, color: colors.textSecondary, marginTop: 6, lineHeight: 21 },
 
   section: {
-    fontSize: 13, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase',
-    letterSpacing: 1, marginTop: spacing.xl, marginBottom: spacing.md, marginLeft: 4,
+    fontFamily: fonts.displayBold, fontSize: 19, color: colors.text,
+    marginTop: spacing.xl, marginBottom: spacing.md, marginLeft: 2,
   },
   etape: { flexDirection: 'row', gap: 14, minHeight: 72 },
   rail: { alignItems: 'center', width: 44 },
@@ -198,12 +181,12 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card,
     borderWidth: 2, borderColor: colors.borderLight, alignItems: 'center', justifyContent: 'center',
   },
-  noeudFait: { backgroundColor: colors.success, borderColor: colors.success },
-  noeudProchain: { backgroundColor: colors.primary, borderColor: colors.primaryLight },
+  noeudFait: { backgroundColor: '#8B5CF6', borderColor: '#8B5CF6' },
+  noeudProchain: { backgroundColor: colors.primary, borderColor: colors.white },
   trait: { width: 3, flex: 1, backgroundColor: colors.border, marginVertical: 2, borderRadius: 2 },
-  traitFait: { backgroundColor: colors.success },
+  traitFait: { backgroundColor: '#8B5CF6' },
   etapeTextes: { flex: 1, paddingTop: 2, paddingBottom: spacing.md },
-  etapeTitre: { fontSize: 16, fontWeight: '700', color: colors.text },
+  etapeTitre: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.text },
   etapeDetail: { fontSize: 13, color: colors.textSecondary, marginTop: 2, lineHeight: 18 },
 
   mention: {

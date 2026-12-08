@@ -14,11 +14,11 @@ import {
 import { Transaction, UserProfile } from '../types';
 import { saveTransactions, loadTransactions, loadProfile, saveProfile } from '../utils/storage';
 import { trackAction } from '../utils/gamification';
-import BudgetSummary from '../components/BudgetSummary';
-import CategoryChart from '../components/CategoryChart';
+import CategoryChart, { ICONE_CATEGORIE } from '../components/CategoryChart';
+import { Carte, TitreSection, IconeRonde } from '../components/ui';
+import { Ionicons } from '@expo/vector-icons';
 import TransactionForm from '../components/TransactionForm';
-import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 // ─── Clé mensuelle type "2026-06" ──────────────────────────────────────────
 export function monthKey(date: Date): string {
@@ -70,91 +70,59 @@ export function createMonthlyTransactions(profile: UserProfile, date: Date): Tra
 
 const SEEDED_MONTHS_KEY = '@kichtapp_seeded_months';
 
-// ─── Reste à vivre ─────────────────────────────────────────────────────────
+// ─── Le haut de l'écran : le reste à vivre, en grand ──────────────────────
 function ResteAVivre({ transactions, isCurrentMonth }: { transactions: Transaction[]; isCurrentMonth: boolean }) {
-  const navigation = useNavigation<any>();
   const income   = transactions.filter((t) => t.type === 'Revenu').reduce((s, t) => s + t.amount, 0);
   const expenses = transactions.filter((t) => t.type === 'Dépense').reduce((s, t) => s + t.amount, 0);
   const reste = income - expenses;
-  if (income === 0) return null;
 
   const now = new Date();
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const joursRestants = lastDay - now.getDate() + 1;
-  const parJour = isCurrentMonth && joursRestants > 0 ? Math.round(reste / joursRestants) : null;
-
-  const isRouge  = parJour !== null && parJour < 10;
-  const isOrange = parJour !== null && parJour >= 10 && parJour < 20;
-  const couleur  = parJour === null ? colors.success : parJour >= 20 ? colors.success : isOrange ? colors.warning : colors.danger;
+  const parJour = isCurrentMonth && joursRestants > 0 && income > 0 ? Math.round(reste / joursRestants) : null;
 
   return (
-    <View style={ravStyles.card}>
-      <View style={ravStyles.header}>
-        <Text style={ravStyles.title}>Reste à vivre</Text>
-        {isCurrentMonth && <Text style={ravStyles.sub}>{joursRestants} {joursRestants > 1 ? 'jours restants' : 'jour restant'}</Text>}
-      </View>
-      <View style={ravStyles.row}>
-        <View style={ravStyles.stat}>
-          <Text style={[ravStyles.amount, { color: reste >= 0 ? colors.success : colors.danger }]}>
-            {reste >= 0 ? '+' : ''}{reste} €
-          </Text>
-          <Text style={ravStyles.statLabel}>disponible</Text>
+    <View style={heroStyles.hero}>
+      <Text style={heroStyles.label}>{income > 0 ? 'Il te reste' : 'Ce mois-ci'}</Text>
+      <Text style={[heroStyles.montant, reste < 0 && { color: colors.dangerText }]} numberOfLines={1} adjustsFontSizeToFit>
+        {reste < 0 ? '−' : ''}{Math.abs(reste)}<Text style={heroStyles.euro}> €</Text>
+      </Text>
+      {parJour !== null && (
+        <Text style={heroStyles.sous}>
+          ≈ {Math.max(parJour, 0)} € par jour · {joursRestants} {joursRestants > 1 ? 'jours' : 'jour'} avant la fin du mois
+        </Text>
+      )}
+      <View style={heroStyles.duo}>
+        <View style={heroStyles.stat}>
+          <Ionicons name="arrow-down" size={14} color={colors.success} />
+          <Text style={heroStyles.statTexte}>{income} € rentrés</Text>
         </View>
-        {parJour !== null && (
-          <>
-            <View style={ravStyles.divider} />
-            <View style={ravStyles.stat}>
-              <Text style={[ravStyles.amount, { color: couleur }]}>
-                {parJour} €
-              </Text>
-              <Text style={ravStyles.statLabel}>par jour</Text>
-            </View>
-          </>
-        )}
+        <View style={heroStyles.stat}>
+          <Ionicons name="arrow-up" size={14} color={colors.dangerText} />
+          <Text style={heroStyles.statTexte}>{expenses} € sortis</Text>
+        </View>
       </View>
-      {isRouge && (
-        <TouchableOpacity role="button"
-          style={ravStyles.alertRow}
-          onPress={async () => {
-            const msg = `Mon budget est vraiment serré ce mois-ci. Il me reste ${reste}€ disponible en tout, soit ${parJour}€ par jour sur les ${joursRestants} prochains jours. Qu'est-ce que je peux faire concrètement pour m'en sortir jusqu'à la fin du mois ?`;
-            await AsyncStorage.setItem('@kichtapp_pending_chat', msg);
-            navigation.navigate('Main', { screen: 'Chat' });
-          }}
-          activeOpacity={0.7}
-        >
-          <Text style={ravStyles.alertText}>C'est serré ! Demande conseil au Parrain</Text>
-          <Text style={ravStyles.alertArrow}> →</Text>
-        </TouchableOpacity>
-      )}
-      {isOrange && !isRouge && (
-        <Text style={ravStyles.tipOrange}>Surveille tes dépenses ces {joursRestants} prochains jours.</Text>
-      )}
     </View>
   );
 }
 
-const ravStyles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.border },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  title: { fontSize: 15, fontWeight: '700', color: colors.text },
-  sub: { fontSize: 12, color: colors.textMuted },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  stat: { flex: 1, alignItems: 'center' },
-  amount: { fontSize: 26, fontWeight: 'bold' },
-  statLabel: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  divider: { width: 1, height: 40, backgroundColor: colors.border, marginHorizontal: 8 },
-  alertRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm, backgroundColor: 'rgba(239,68,68,0.08)', borderRadius: radius.md, padding: 8, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
-  alertText: { fontSize: 13, color: colors.dangerText, fontWeight: '600' },
-  alertArrow: { fontSize: 14, color: colors.dangerText, fontWeight: 'bold' },
-  tipOrange: { fontSize: 12, color: colors.warning, marginTop: spacing.sm, textAlign: 'center' },
+const heroStyles = StyleSheet.create({
+  hero: { alignItems: 'center', paddingTop: 6, paddingBottom: 20 },
+  label: { fontSize: 14, color: colors.textSecondary },
+  montant: { fontFamily: fonts.display, fontSize: 64, color: colors.text, letterSpacing: -2 },
+  euro: { fontFamily: fonts.display, fontSize: 40, color: colors.primaryLight },
+  sous: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
+  duo: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  stat: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  statTexte: { fontSize: 13, fontWeight: '700', color: colors.text },
 });
 
-// ─── Alerte budget ─────────────────────────────────────────────────────────
-function BudgetAlert({ transactions }: { transactions: Transaction[] }) {
+// ─── Un seul conseil, selon la part des revenus déjà dépensée ─────────────
+function BudgetAlert({ transactions, isCurrentMonth }: { transactions: Transaction[]; isCurrentMonth: boolean }) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const income   = transactions.filter((t) => t.type === 'Revenu').reduce((s, t) => s + t.amount, 0);
   const expenses = transactions.filter((t) => t.type === 'Dépense').reduce((s, t) => s + t.amount, 0);
-  if (income === 0 || expenses === 0) return null;
+  if (!isCurrentMonth || income === 0 || expenses === 0) return null;
 
   const ratio = expenses / income;
   const pct = Math.round(ratio * 100);
@@ -166,44 +134,32 @@ function BudgetAlert({ transactions }: { transactions: Transaction[] }) {
 
   if (ratio < 0.7) {
     return (
-      <View style={[alertStyles.box, alertStyles.green]}>
-                <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus. Bonne gestion — pense à faire fructifier le reste !</Text>
-      </View>
+      <Carte style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <IconeRonde name="leaf-outline" ton="vert" taille={38} />
+        <Text style={alertStyles.texte}>Tu dépenses {pct} % de tes revenus. Tu as de la marge : pense à en mettre de côté.</Text>
+      </Carte>
     );
   }
-  if (ratio < 0.9) {
-    return (
-      <View style={[alertStyles.box, alertStyles.yellow]}>
-        <View style={{ flex: 1 }}>
-                    <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus. C'est serré — regarde les abonnements et les sorties.</Text>
-          <TouchableOpacity role="button" onPress={() => askParrain(`Je dépense ${pct}% de mes revenus ce mois-ci. Comment je peux réduire mes sorties et mes abonnements concrètement ?`)} style={alertStyles.cta}>
-            <Text style={alertStyles.ctaText}>Comment réduire mes sorties ? →</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
+  const rouge = ratio >= 0.9;
   return (
-    <View style={[alertStyles.box, alertStyles.red]}>
+    <Carte ton={rouge ? 'rouge' : 'or'} onPress={() => askParrain(rouge
+      ? `Je dépense ${pct}% de mes revenus ce mois-ci, c'est trop. Qu'est-ce que je peux réduire en priorité pour retrouver de la marge ?`
+      : `Je dépense ${pct}% de mes revenus ce mois-ci. Comment je peux réduire mes sorties et mes abonnements concrètement ?`)}
+      label="Demander conseil au Parrain"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <IconeRonde name={rouge ? 'alert-circle-outline' : 'trending-up-outline'} ton={rouge ? 'rouge' : 'or'} taille={38} />
       <View style={{ flex: 1 }}>
-                <Text style={alertStyles.text}>Tu dépenses {pct}% de tes revenus ! Essaie de réduire une dépense dès ce mois-ci.</Text>
-        <TouchableOpacity role="button" onPress={() => askParrain(`Je dépense ${pct}% de mes revenus ce mois-ci, c'est trop. Qu'est-ce que je peux réduire en priorité pour retrouver de la marge ?`)} style={alertStyles.cta}>
-          <Text style={[alertStyles.ctaText, { color: colors.dangerText }]}>Que réduire en priorité ? →</Text>
-        </TouchableOpacity>
+        <Text style={alertStyles.titre}>{rouge ? 'Ton mois est serré' : 'Ça commence à serrer'}</Text>
+        <Text style={alertStyles.texte}>{pct} % de tes revenus sont déjà partis. On regarde ce qu'on peut couper ?</Text>
       </View>
-    </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Carte>
   );
 }
 
 const alertStyles = StyleSheet.create({
-  box: { flexDirection: 'row', borderRadius: radius.md, padding: 12, marginBottom: spacing.md, alignItems: 'center', gap: 10 },
-  green: { backgroundColor: 'rgba(16, 185, 129, 0.1)', borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.25)' },
-  yellow: { backgroundColor: 'rgba(245, 158, 11, 0.1)', borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.25)' },
-  red: { backgroundColor: 'rgba(239, 68, 68, 0.1)', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)' },
-  icon: { fontSize: 18 },
-  text: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
-  cta: { marginTop: 8, alignSelf: 'flex-start' },
-  ctaText: { fontSize: 13, fontWeight: '600', color: colors.warning },
+  titre: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 2 },
+  texte: { flex: 1, fontSize: 13, color: colors.textSecondary, lineHeight: 19 },
 });
 
 // ─── Navigation de mois ────────────────────────────────────────────────────
@@ -215,23 +171,21 @@ function MonthNav({ selectedDate, onChange }: { selectedDate: Date; onChange: (d
   return (
     <View style={navStyles.row}>
       <TouchableOpacity role="button" aria-label="Mois précédent" onPress={() => onChange(-1)} style={navStyles.btn} activeOpacity={0.7}>
-        <Text style={navStyles.arrow}>←</Text>
+        <Ionicons name="chevron-back" size={16} color={colors.text} />
       </TouchableOpacity>
       <Text style={navStyles.label}>{label.charAt(0).toUpperCase() + label.slice(1)}</Text>
       <TouchableOpacity role="button" aria-label="Mois suivant" aria-disabled={isCurrentMonth} onPress={() => onChange(1)} style={[navStyles.btn, isCurrentMonth && navStyles.btnDisabled]} disabled={isCurrentMonth} activeOpacity={0.7}>
-        <Text style={[navStyles.arrow, isCurrentMonth && navStyles.arrowDisabled]}>→</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors.text} />
       </TouchableOpacity>
     </View>
   );
 }
 
 const navStyles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md, paddingHorizontal: 4 },
-  btn: { padding: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 6 },
+  btn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   btnDisabled: { opacity: 0.3 },
-  arrow: { fontSize: 20, color: colors.text, fontWeight: '600' },
-  arrowDisabled: { color: colors.textMuted },
-  label: { fontSize: 16, fontWeight: '700', color: colors.text, textTransform: 'capitalize' },
+  label: { fontSize: 15, fontWeight: '700', color: colors.text, minWidth: 130, textAlign: 'center' },
 });
 
 // ─── Écran principal ───────────────────────────────────────────────────────
@@ -271,11 +225,12 @@ export default function BudgetScreen() {
     navigation.setOptions({
       headerRight: transactions.length > 0
         ? () => (
-            <TouchableOpacity role="button"
+            <TouchableOpacity role="button" aria-label="Exporter en CSV"
               onPress={() => exportCSVRef.current()}
-              style={{ marginRight: 4, paddingHorizontal: 8, paddingVertical: 4 }}
+              hitSlop={10}
+              style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: 13, color: colors.textMuted, fontWeight: '500' }}>CSV</Text>
+              <Ionicons name="download-outline" size={18} color={colors.text} />
             </TouchableOpacity>
           )
         : undefined,
@@ -383,57 +338,58 @@ export default function BudgetScreen() {
       <ScrollView contentContainerStyle={styles.list}>
 
         <MonthNav selectedDate={selectedDate} onChange={handleMonthChange} />
-        <BudgetSummary transactions={filteredTransactions} selectedDate={selectedDate} />
         <ResteAVivre transactions={filteredTransactions} isCurrentMonth={isCurrentMonth} />
-        {isCurrentMonth && <BudgetAlert transactions={filteredTransactions} />}
+        <BudgetAlert transactions={filteredTransactions} isCurrentMonth={isCurrentMonth} />
         <CategoryChart transactions={filteredTransactions} />
 
-        <Text style={styles.sectionTitle}>Transactions</Text>
+        <TitreSection>Tes mouvements</TitreSection>
 
         {seeded && isCurrentMonth && (
-          <View style={styles.seededBanner}>
-            <Text style={styles.seededText}>
-              Tes dépenses de l'onboarding ont été importées automatiquement. Appuie longuement pour supprimer.
-            </Text>
-          </View>
+          <Text style={styles.seededText}>
+            On a repris ce que tu as dit à l'inscription. Appui long sur une ligne pour la supprimer.
+          </Text>
         )}
 
         {filteredTransactions.length === 0 ? (
-          <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>
-              Aucune transaction ce mois-ci.{'\n'}Appuie sur + pour en ajouter une.
-            </Text>
-          </View>
+          <Carte style={{ alignItems: 'center', paddingVertical: 28 }}>
+            <IconeRonde name="receipt-outline" ton="gris" taille={48} />
+            <Text style={styles.emptyTitre}>Rien ce mois-ci</Text>
+            <Text style={styles.emptyText}>Ajoute une dépense ou un revenu avec le bouton +.</Text>
+          </Carte>
         ) : (
-          filteredTransactions.map((item) => {
-            const isExpense  = item.type === 'Dépense';
-            const isRecurring = item.id.startsWith('seed-') || item.id.startsWith('recurrent-');
-            return (
-              <TouchableOpacity role="button"
-                key={item.id}
-                style={[styles.transactionRow, isRecurring && styles.transactionRowSeeded]}
-                onLongPress={() => handleDelete(item.id)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.typeDot, { backgroundColor: isExpense ? colors.danger : colors.success }]} />
-                <View style={styles.transactionLeft}>
-                  <Text style={styles.transactionLabel}>{item.label || item.category}</Text>
-                  <Text style={styles.transactionDate}>
-                    {item.category} · {new Date(item.date).toLocaleDateString('fr-FR')}
-                    {isRecurring ? ' · récurrent' : ''}
+          <View style={styles.groupe}>
+            {filteredTransactions.map((item, i) => {
+              const isExpense  = item.type === 'Dépense';
+              const isRecurring = item.id.startsWith('seed-') || item.id.startsWith('recurrent-');
+              return (
+                <TouchableOpacity role="button"
+                  key={item.id}
+                  style={[styles.transactionRow, i > 0 && styles.filet]}
+                  onLongPress={() => handleDelete(item.id)}
+                  activeOpacity={0.7}
+                  aria-label={`${item.label || item.category}, ${isExpense ? 'moins' : 'plus'} ${item.amount.toFixed(0)} euros`}
+                >
+                  <IconeRonde name={ICONE_CATEGORIE[item.category] ?? (isExpense ? 'ellipsis-horizontal' : 'cash-outline')} ton={isExpense ? 'violet' : 'vert'} taille={36} />
+                  <View style={styles.transactionLeft}>
+                    <Text style={styles.transactionLabel}>{item.label || item.category}</Text>
+                    <Text style={styles.transactionDate}>
+                      {new Date(item.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                      {isRecurring ? ' · chaque mois' : ''}
+                    </Text>
+                  </View>
+                  <Text style={[styles.transactionAmount, { color: isExpense ? colors.text : colors.success }]}>
+                    {isExpense ? '−' : '+'}{item.amount.toFixed(0)} €
                   </Text>
-                </View>
-                <Text style={[styles.transactionAmount, { color: isExpense ? colors.danger : colors.success }]}>
-                  {isExpense ? '-' : '+'}{item.amount.toFixed(0)} €
-                </Text>
-              </TouchableOpacity>
-            );
-          })
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         )}
       </ScrollView>
 
-      <TouchableOpacity role="button" aria-label="Ajouter une dépense ou un revenu" style={styles.fab} onPress={() => setShowForm(true)} activeOpacity={0.8}>
-        <Text style={styles.fabText}>+</Text>
+      <TouchableOpacity role="button" aria-label="Ajouter une dépense ou un revenu" style={styles.fab} onPress={() => setShowForm(true)} activeOpacity={0.85}>
+        <Ionicons name="add" size={22} color={colors.white} />
+        <Text style={styles.fabText}>Ajouter</Text>
       </TouchableOpacity>
 
       <TransactionForm visible={showForm} onClose={() => setShowForm(false)} onAdd={handleAdd} />
@@ -443,22 +399,21 @@ export default function BudgetScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  list: { padding: spacing.md, paddingBottom: 80 },
-  sectionTitle: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: spacing.sm },
-  seededBanner: { backgroundColor: 'rgba(124, 58, 237, 0.1)', borderRadius: radius.md, padding: 10, marginBottom: spacing.sm, borderWidth: 1, borderColor: 'rgba(124, 58, 237, 0.2)' },
-  seededText: { fontSize: 12, color: colors.primaryLight, lineHeight: 18 },
-  transactionRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, padding: 14, borderRadius: radius.md, marginBottom: 6, borderWidth: 1, borderColor: colors.border },
-  transactionRowSeeded: { borderColor: 'rgba(124, 58, 237, 0.2)' },
-  typeDot: { width: 8, height: 8, borderRadius: 4, marginRight: 12 },
+  list: { padding: spacing.md, paddingBottom: 110 },
+  seededText: { fontSize: 13, color: colors.textMuted, lineHeight: 19, marginTop: -4, marginBottom: 12 },
+  groupe: { backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  transactionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  filet: { borderTopWidth: 1, borderTopColor: colors.border },
   transactionLeft: { flex: 1 },
-  transactionLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
+  transactionLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
   transactionDate: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  transactionAmount: { fontSize: 16, fontWeight: 'bold' },
-  emptyContainer: { alignItems: 'center', marginTop: 48 },
-  emptyEmoji: { fontSize: 40, marginBottom: spacing.sm },
-  emptyText: { textAlign: 'center', color: colors.textMuted, fontSize: 14, lineHeight: 20 },
-  exportBtn: { marginHorizontal: spacing.md, marginBottom: spacing.sm, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', backgroundColor: colors.card },
-  exportText: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
-  fab: { position: 'absolute', bottom: 16, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, zIndex: 10 },
-  fabText: { color: colors.white, fontSize: 28, lineHeight: 30 },
+  transactionAmount: { fontFamily: fonts.displayBold, fontSize: 16 },
+  emptyTitre: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.text, marginTop: 12 },
+  emptyText: { textAlign: 'center', color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 4 },
+  fab: {
+    position: 'absolute', bottom: 22, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, paddingHorizontal: 24,
+    shadowColor: colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 14, elevation: 8, zIndex: 10,
+  },
+  fabText: { color: colors.white, fontSize: 16, fontWeight: '800' },
 });

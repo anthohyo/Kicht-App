@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Share } from 'rea
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../types';
-import { colors, spacing } from '../theme';
+import { colors, spacing, fonts } from '../theme';
 import { marquerLeconFaite } from '../utils/storage';
 import {
   LECONS, MENTION_LECONS, prochaineLecon, serieSemaines,
@@ -128,7 +128,7 @@ export default function LeconScreen({ route, navigation }: Props) {
       <ScrollView contentContainerStyle={styles.content}>
         {!estQuestion ? (
           <>
-            <Text style={styles.surtitre}>{lecon.titre.toUpperCase()}</Text>
+            <Text style={styles.surtitre}>{lecon.titre}</Text>
             <Text style={styles.carteTitre} role="heading">{carte.titre}</Text>
             <Text style={styles.carteTexte}>{carte.texte}</Text>
           </>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   barreRemplie: { height: '100%', backgroundColor: colors.success, borderRadius: 5 },
 
   surtitre: { fontSize: 12, fontWeight: '700', color: colors.primaryLight, letterSpacing: 1, marginTop: spacing.md },
-  carteTitre: { fontSize: 26, fontWeight: '800', color: colors.text, marginTop: 8, lineHeight: 32, letterSpacing: -0.3 },
+  carteTitre: { fontSize: 26, fontFamily: fonts.display, color: colors.text, marginTop: 8, lineHeight: 32, letterSpacing: -0.3 },
   carteTexte: { fontSize: 18, color: colors.text, marginTop: spacing.md, lineHeight: 27 },
 
   choix: {
@@ -238,13 +238,13 @@ const styles = StyleSheet.create({
     width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(251,191,36,0.15)',
     alignItems: 'center', justifyContent: 'center',
   },
-  finTitre: { fontSize: 30, fontWeight: '800', color: colors.text, marginTop: spacing.lg },
+  finTitre: { fontSize: 30, fontFamily: fonts.display, color: colors.text, marginTop: spacing.lg },
   finSous: { fontSize: 16, color: colors.textSecondary, marginTop: 6, textAlign: 'center' },
   finStats: { flexDirection: 'row', gap: 12, marginTop: spacing.xl, alignSelf: 'stretch' },
   finStat: {
     flex: 1, alignItems: 'center', backgroundColor: colors.card, borderRadius: 18,
     borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: 4,
   },
-  finStatValeur: { fontSize: 24, fontWeight: '800', color: colors.text },
+  finStatValeur: { fontSize: 24, fontFamily: fonts.display, color: colors.text },
   finStatLabel: { fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
 });

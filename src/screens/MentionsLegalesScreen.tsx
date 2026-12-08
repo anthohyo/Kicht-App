@@ -184,7 +184,6 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     fontSize: 12, fontWeight: '700', color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.9,
     marginBottom: spacing.sm, marginTop: spacing.xs,
   },
   card: {

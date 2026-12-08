@@ -16,7 +16,9 @@ import { STUDENT_DEADLINES, CATEGORY_CONFIG } from '../data/agendaDefaults';
 import { EtatRappels, etatRappels, activerRappels, desactiverRappels, resynchroniserRappels } from '../utils/notifications';
 import { loadProfile } from '../utils/storage';
 import Icone from '../components/Icone';
-import { colors, spacing, radius } from '../theme';
+import { colors, spacing, fonts } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Carte, IconeRonde, Bouton, TitreSection } from '../components/ui';
 
 const STORAGE_KEY = '@kichtapp_agenda_events';
 const AGENDA_SEEDED_KEY = '@kichtapp_agenda_seeded_v3';
@@ -254,55 +256,71 @@ export default function AgendaScreen() {
   const groupedAnnual = groupByMonth(customEvents.filter((e) => !!e.isoDate && !e.isRecurring));
   const sortedMonths = Array.from(groupedAnnual.keys()).sort((a, b) => a - b);
 
+  // Une seule couleur par nature d'échéance : or = argent qui sort, violet = démarche.
+  const tonEvent = (e: AgendaEvent): 'or' | 'violet' | 'gris' =>
+    e.category === 'deadline' ? 'violet' : e.isPayment ? (e.paymentType === 'budget' ? 'gris' : 'or') : 'violet';
+
+  const prochain = upcomingItems[0];
+
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mon agenda</Text>
-        <Text style={styles.headerSubtitle}>Tes deadlines et paiements en un coup d'oeil</Text>
-        {rappels === 'indisponible' ? (
-          <Text style={styles.rappelsInfo}>Les rappels d'échéances fonctionnent dans l'app mobile.</Text>
-        ) : rappels === 'refuses' ? (
-          <Text style={styles.rappelsInfo}>Notifications refusées — autorise-les dans les réglages du téléphone.</Text>
-        ) : (
-          <TouchableOpacity
-            style={[styles.rappelsBtn, rappels === 'actifs' && styles.rappelsBtnActif]}
-            onPress={basculerRappels}
-            role="switch"
-            aria-checked={rappels === 'actifs'}
-            aria-label="Rappels des échéances"
-          >
-            <Text style={styles.rappelsBtnText}>
-              {rappels === 'actifs' ? 'Rappels activés — appuie pour désactiver' : 'Me rappeler mes échéances'}
-            </Text>
-          </TouchableOpacity>
-        )}
-        {/* Tabs */}
-        <View style={styles.tabRow}>
-          <TouchableOpacity role="radio" aria-checked={tab === 'upcoming'}
-            style={[styles.tab, tab === 'upcoming' && styles.tabActive]}
-            onPress={() => setTab('upcoming')}
-          >
-            <Text style={[styles.tabText, tab === 'upcoming' && styles.tabTextActive]}>À venir</Text>
-          </TouchableOpacity>
-          <TouchableOpacity role="radio" aria-checked={tab === 'annual'}
-            style={[styles.tab, tab === 'annual' && styles.tabActive]}
-            onPress={() => setTab('annual')}
-          >
-            <Text style={[styles.tabText, tab === 'annual' && styles.tabTextActive]}>Annuel</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.chapeau}>Ce qui tombe dans les 60 prochains jours : prélèvements, budgets et dates à ne pas rater.</Text>
+
+        {/* Segmenté À venir / Annuel */}
+        <View style={styles.segment} role="radiogroup">
+          {([['upcoming', 'À venir'], ['annual', 'Dans l\'année']] as const).map(([v, l]) => (
+            <TouchableOpacity key={v} role="radio" aria-checked={tab === v}
+              style={[styles.segmentBtn, tab === v && styles.segmentBtnActif]}
+              onPress={() => setTab(v)} activeOpacity={0.8}>
+              <Text style={[styles.segmentTexte, tab === v && styles.segmentTexteActif]}>{l}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
         {tab === 'upcoming' && (
           <>
+            {/* La prochaine échéance, en grand */}
+            {prochain && (
+              <Carte ton={tonEvent(prochain.event) === 'or' ? 'or' : 'violet'} style={{ marginBottom: 6 }}>
+                <Text style={styles.prochainLabel}>
+                  {prochain.daysUntil === 0 ? "Aujourd'hui" : prochain.daysUntil === 1 ? 'Demain' : `Dans ${prochain.daysUntil} jours`}
+                </Text>
+                <Text style={styles.prochainTitre}>{prochain.event.title}</Text>
+                <Text style={styles.prochainSous}>
+                  {formatDateLabel(prochain.date)}{prochain.event.amount != null ? ` · ${prochain.event.amount} €` : ''}
+                </Text>
+              </Carte>
+            )}
+
+            {rappels === 'indisponible' ? (
+              <Text style={styles.rappelsInfo}>Les rappels d'échéances fonctionnent dans l'app mobile.</Text>
+            ) : rappels === 'refuses' ? (
+              <Text style={styles.rappelsInfo}>Notifications refusées : autorise-les dans les réglages du téléphone.</Text>
+            ) : (
+              <TouchableOpacity
+                style={styles.rappels}
+                onPress={basculerRappels}
+                role="switch"
+                aria-checked={rappels === 'actifs'}
+                aria-label="Rappels des échéances"
+                activeOpacity={0.8}
+              >
+                <IconeRonde name={rappels === 'actifs' ? 'notifications' : 'notifications-outline'} ton={rappels === 'actifs' ? 'violet' : 'gris'} taille={34} />
+                <Text style={styles.rappelsTexte}>{rappels === 'actifs' ? 'Je te préviens la veille' : 'Me prévenir la veille'}</Text>
+                <View style={[styles.interrupteur, rappels === 'actifs' && styles.interrupteurActif]}>
+                  <View style={[styles.pastilleInter, rappels === 'actifs' && { alignSelf: 'flex-end' }]} />
+                </View>
+              </TouchableOpacity>
+            )}
+
             {upcomingItems.length === 0 ? (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyText}>Rien à venir dans les 60 prochains jours</Text>
-              </View>
+              <Carte style={{ alignItems: 'center', paddingVertical: 28, marginTop: 10 }}>
+                <IconeRonde name="calendar-outline" ton="gris" taille={48} />
+                <Text style={styles.videTitre}>Rien de prévu</Text>
+                <Text style={styles.videTexte}>Rien à venir dans les 60 prochains jours. Ajoute une date avec le bouton.</Text>
+              </Carte>
             ) : (() => {
-              // Grouper par date
               const groups = new Map<string, UpcomingItem[]>();
               upcomingItems.forEach((item) => {
                 const key = item.date.toDateString();
@@ -313,66 +331,43 @@ export default function AgendaScreen() {
               return Array.from(groups.entries()).map(([dateKey, items]) => {
                 const firstDate = items[0].date;
                 const daysUntil = items[0].daysUntil;
-                // Total des prélèvements + budgets du jour
                 const totalAmount = items
                   .filter((i) => i.event.isPayment && i.event.amount != null)
                   .reduce((sum, i) => sum + (i.event.amount ?? 0), 0);
 
                 return (
                   <View key={dateKey}>
-                    {/* En-tête de date */}
                     <View style={styles.dateGroupHeader}>
-                      <View style={styles.dateGroupLeft}>
-                        <Text style={styles.dateGroupDay}>
-                          {daysUntil === 0 ? "Aujourd'hui" : daysUntil === 1 ? 'Demain' : formatDateLabel(firstDate)}
-                        </Text>
-                        {daysUntil > 1 && (
-                          <Text style={styles.dateGroupCountdown}>dans {daysUntil} jours</Text>
-                        )}
-                      </View>
-                      {totalAmount > 0 && (
-                        <Text style={styles.dateGroupTotal}>{totalAmount} € prévus</Text>
-                      )}
+                      <Text style={styles.dateGroupDay}>
+                        {daysUntil === 0 ? "Aujourd'hui" : daysUntil === 1 ? 'Demain' : formatDateLabel(firstDate)}
+                      </Text>
+                      {totalAmount > 0 && <Text style={styles.dateGroupTotal}>{totalAmount} €</Text>}
                     </View>
-
-                    {/* Cartes du jour */}
-                    {items.map(({ event, date }) => {
-                      const badge = getEventBadge(event);
-                      const isBudgetEnvelope = event.isPayment && event.paymentType === 'budget';
-                      return (
-                        <View
-                          key={event.id + date.getTime()}
-                          style={[styles.eventCard, isBudgetEnvelope && styles.eventCardBudget]}
-                        >
-                          <View style={[styles.dateBadge, { backgroundColor: event.color ?? colors.primary }]}>
-                            <Text style={styles.dateBadgeDay}>{date.getDate()}</Text>
-                            <Text style={styles.dateBadgeMon}>{MONTHS_SHORT[date.getMonth()]}</Text>
-                          </View>
-                          <View style={styles.eventInfo}>
-                            <View style={styles.eventTitleRow}>
-                              <Text style={[styles.eventTitle, isBudgetEnvelope && styles.eventTitleMuted]}>
-                                {event.title}
-                              </Text>
-                              {badge && (
-                                <View style={[styles.typeBadge, { backgroundColor: badge.bgColor, borderColor: badge.borderColor }]}>
-                                  <Text style={[styles.typeBadgeText, { color: badge.textColor }]}>{badge.label}</Text>
-                                </View>
-                              )}
+                    <View style={styles.groupe}>
+                      {items.map(({ event, date }, i) => {
+                        const isBudgetEnvelope = event.isPayment && event.paymentType === 'budget';
+                        const sous = event.category === 'deadline' ? 'Date limite'
+                          : event.isPayment ? (isBudgetEnvelope ? 'Budget du mois' : 'Prélèvement')
+                          : event.isRecurring ? 'Chaque mois' : 'Une fois';
+                        return (
+                          <View key={event.id + date.getTime()} style={[styles.eventRow, i > 0 && styles.filet]}>
+                            <IconeRonde name={(event.emoji as any) || 'calendar-outline'} ton={tonEvent(event)} taille={36} />
+                            <View style={styles.eventInfo}>
+                              <Text style={[styles.eventTitle, isBudgetEnvelope && { color: colors.textSecondary }]} numberOfLines={1}>{event.title}</Text>
+                              <Text style={styles.eventSous}>{sous}</Text>
                             </View>
                             {event.amount != null && (
-                              <Text style={[styles.eventAmount, isBudgetEnvelope && styles.eventAmountBudget]}>
-                                {event.amount} €
-                              </Text>
+                              <Text style={[styles.eventAmount, isBudgetEnvelope && { color: colors.textSecondary }]}>{event.amount} €</Text>
+                            )}
+                            {event.isCustom && (
+                              <TouchableOpacity role="button" aria-label={`Supprimer ${event.title}`} onPress={() => handleDelete(event.id)} hitSlop={10} style={styles.suppr}>
+                                <Ionicons name="close" size={16} color={colors.textMuted} />
+                              </TouchableOpacity>
                             )}
                           </View>
-                          {event.isCustom && (
-                            <TouchableOpacity role="button" aria-label={`Supprimer ${event.title}`} onPress={() => handleDelete(event.id)} style={styles.deleteBtnContainer}>
-                              <Text style={styles.deleteBtn}>✕</Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      );
-                    })}
+                        );
+                      })}
+                    </View>
                   </View>
                 );
               });
@@ -383,32 +378,35 @@ export default function AgendaScreen() {
         {tab === 'annual' && (
           <>
             {sortedMonths.length === 0 && (
-              <View style={styles.annualEmpty}>
-                <Text style={styles.annualEmptyTitle}>Aucune échéance datée pour l'instant</Text>
-                <Text style={styles.annualEmptyText}>
-                  Les dates officielles — ouverture des demandes de bourse, déclaration d'impôts — changent
-                  chaque année et sont publiées quelques semaines avant. On ne les invente pas : ajoute les
-                  tiennes avec le bouton +, et l'app te les rappellera.
+              <Carte style={{ alignItems: 'center', paddingVertical: 26 }}>
+                <IconeRonde name="calendar-number-outline" ton="gris" taille={48} />
+                <Text style={styles.videTitre}>Aucune date pour l'instant</Text>
+                <Text style={styles.videTexte}>
+                  Les dates officielles (bourse, impôts) changent chaque année et sortent quelques semaines avant.
+                  On ne les invente pas : ajoute les tiennes, on te les rappellera.
                 </Text>
-              </View>
+              </Carte>
             )}
             {sortedMonths.map((month) => {
               const monthEvents = groupedAnnual.get(month) ?? [];
               return (
-                <View key={month} style={styles.monthGroup}>
-                  <Text style={styles.monthHeader}>{MONTHS_LONG[month]}</Text>
-                  {monthEvents.map((event) => {
-                    const d = new Date(event.isoDate! + 'T00:00:00');
-                    return (
-                      <View key={event.id} style={styles.annualItem}>
-                        <Icone name={event.emoji} style={styles.annualEmoji} />
-                        <Text style={styles.annualTitle}>{event.title}</Text>
-                        <Text style={styles.annualDate}>
-                          {d.getDate()} {MONTHS_SHORT[d.getMonth()]}.
-                        </Text>
-                      </View>
-                    );
-                  })}
+                <View key={month} style={{ marginBottom: 6 }}>
+                  <TitreSection>{MONTHS_LONG[month]}</TitreSection>
+                  <View style={styles.groupe}>
+                    {monthEvents.map((event, i) => {
+                      const d = new Date(event.isoDate! + 'T00:00:00');
+                      return (
+                        <View key={event.id} style={[styles.eventRow, i > 0 && styles.filet]}>
+                          <View style={styles.jour}>
+                            <Text style={styles.jourNum}>{d.getDate()}</Text>
+                            <Text style={styles.jourMois}>{MONTHS_SHORT[d.getMonth()]}</Text>
+                          </View>
+                          <Text style={[styles.eventTitle, { flex: 1 }]}>{event.title}</Text>
+                          <Icone name={event.emoji} style={{ fontSize: 18, color: colors.primaryLight }} />
+                        </View>
+                      );
+                    })}
+                  </View>
                 </View>
               );
             })}
@@ -416,22 +414,17 @@ export default function AgendaScreen() {
         )}
       </ScrollView>
 
-      {/* FAB */}
-      <TouchableOpacity role="button" aria-label="Ajouter une échéance" style={styles.fab} onPress={() => setShowAddModal(true)} activeOpacity={0.8}>
-        <Text style={styles.fabText}>+</Text>
+      <TouchableOpacity role="button" aria-label="Ajouter une échéance" style={styles.fab} onPress={() => setShowAddModal(true)} activeOpacity={0.85}>
+        <Ionicons name="add" size={22} color={colors.white} />
+        <Text style={styles.fabText}>Ajouter</Text>
       </TouchableOpacity>
 
-      {/* Add Modal */}
       <Modal visible={showAddModal} transparent animationType="fade" onRequestClose={() => setShowAddModal(false)}>
-        <KeyboardAvoidingView
-          style={styles.modalOverlay}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Ajouter un événement</Text>
+            <Text style={styles.modalTitle}>Nouvelle échéance</Text>
 
-            {/* Emoji picker */}
-            <Text style={styles.fieldLabel}>Emoji</Text>
+            <Text style={styles.fieldLabel}>Icône</Text>
             <View style={styles.emojiRow}>
               {EMOJI_OPTIONS.map((em) => (
                 <TouchableOpacity role="radio" aria-checked={newEmoji === em}
@@ -440,24 +433,23 @@ export default function AgendaScreen() {
                   onPress={() => setNewEmoji(em)}
                   aria-label={`Icône ${em}`}
                 >
-                  <Icone name={em} style={styles.emojiOptionText} />
+                  <Icone name={em} style={{ fontSize: 18, color: newEmoji === em ? colors.white : colors.textSecondary }} />
                 </TouchableOpacity>
               ))}
             </View>
 
-            {/* Title */}
-            <Text style={styles.fieldLabel}>Nom de l'événement</Text>
+            <Text style={styles.fieldLabel}>Nom</Text>
             <TextInput
               style={styles.input}
               value={newTitle}
               onChangeText={setNewTitle}
-              placeholder="Ex: Netflix, loyer..."
+              placeholder="Netflix, loyer, dossier bourse…"
               placeholderTextColor={colors.textMuted}
+              aria-label="Nom de l'échéance"
             />
 
-            {/* Category */}
             <Text style={styles.fieldLabel}>Catégorie</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View style={styles.chipsRow}>
                 {CATEGORY_OPTIONS.map((cat) => (
                   <TouchableOpacity role="radio" aria-checked={newCategory === cat}
@@ -473,78 +465,38 @@ export default function AgendaScreen() {
               </View>
             </ScrollView>
 
-            {/* Recurring toggle */}
-            <Text style={styles.fieldLabel}>Type</Text>
-            <View style={styles.toggleRow}>
-              <TouchableOpacity role="radio" aria-checked={newIsRecurring}
-                style={[styles.toggleBtn, newIsRecurring && styles.toggleBtnActive]}
-                onPress={() => setNewIsRecurring(true)}
-              >
-                <Text style={[styles.toggleBtnText, newIsRecurring && styles.toggleBtnTextActive]}>
-                  Récurrent
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity role="radio" aria-checked={!newIsRecurring}
-                style={[styles.toggleBtn, !newIsRecurring && styles.toggleBtnActive]}
-                onPress={() => setNewIsRecurring(false)}
-              >
-                <Text style={[styles.toggleBtnText, !newIsRecurring && styles.toggleBtnTextActive]}>
-                  Ponctuel
-                </Text>
-              </TouchableOpacity>
+            <Text style={styles.fieldLabel}>Ça revient ?</Text>
+            <View style={styles.segment}>
+              {([[true, 'Chaque mois'], [false, 'Une seule fois']] as const).map(([v, l]) => (
+                <TouchableOpacity key={l} role="radio" aria-checked={newIsRecurring === v}
+                  style={[styles.segmentBtn, newIsRecurring === v && styles.segmentBtnActif]}
+                  onPress={() => setNewIsRecurring(v)}>
+                  <Text style={[styles.segmentTexte, newIsRecurring === v && styles.segmentTexteActif]}>{l}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
-            {/* Day of month or date */}
-            {newIsRecurring ? (
-              <>
-                <Text style={styles.fieldLabel}>Jour du mois (1-31)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={newDayOfMonth}
-                  onChangeText={setNewDayOfMonth}
-                  keyboardType="numeric"
-                  placeholder="1"
-                  placeholderTextColor={colors.textMuted}
-                />
-              </>
-            ) : (
-              <>
-                <Text style={styles.fieldLabel}>Date (JJ/MM/AAAA)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={newIsoDate}
-                  onChangeText={setNewIsoDate}
-                  placeholder="01/06/2026"
-                  placeholderTextColor={colors.textMuted}
-                />
-              </>
-            )}
-
-            {/* Amount */}
-            <Text style={styles.fieldLabel}>Montant (optionnel)</Text>
-            <View style={styles.amountRow}>
-              <TextInput
-                style={[styles.input, styles.amountInput]}
-                value={newAmount}
-                onChangeText={setNewAmount}
-                keyboardType="numeric"
-                placeholder="0"
-                placeholderTextColor={colors.textMuted}
-              />
-              <Text style={styles.euroSign}>€</Text>
+            <View style={styles.duo}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.fieldLabel}>{newIsRecurring ? 'Jour du mois' : 'Date'}</Text>
+                {newIsRecurring ? (
+                  <TextInput style={styles.input} value={newDayOfMonth} onChangeText={setNewDayOfMonth}
+                    keyboardType="numeric" placeholder="1" placeholderTextColor={colors.textMuted} aria-label="Jour du mois, de 1 à 31" />
+                ) : (
+                  <TextInput style={styles.input} value={newIsoDate} onChangeText={setNewIsoDate}
+                    placeholder="JJ/MM/AAAA" placeholderTextColor={colors.textMuted} aria-label="Date au format jour, mois, année" />
+                )}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.fieldLabel}>Montant <Text style={{ color: colors.textMuted, fontWeight: '500' }}>facultatif</Text></Text>
+                <TextInput style={styles.input} value={newAmount} onChangeText={setNewAmount}
+                  keyboardType="numeric" placeholder="0 €" placeholderTextColor={colors.textMuted} aria-label="Montant en euros" />
+              </View>
             </View>
 
-            {/* Buttons */}
             <View style={styles.modalButtons}>
-              <TouchableOpacity role="button"
-                style={styles.cancelBtn}
-                onPress={() => { resetForm(); setShowAddModal(false); }}
-              >
-                <Text style={styles.cancelBtnText}>Annuler</Text>
-              </TouchableOpacity>
-              <TouchableOpacity role="button" style={styles.addBtn} onPress={handleAdd}>
-                <Text style={styles.addBtnText}>Ajouter</Text>
-              </TouchableOpacity>
+              <Bouton titre="Annuler" ton="discret" onPress={() => { resetForm(); setShowAddModal(false); }} style={{ flex: 1 }} />
+              <Bouton titre="Ajouter" onPress={handleAdd} disabled={!newTitle.trim()} style={{ flex: 1 }} />
             </View>
           </View>
         </KeyboardAvoidingView>
@@ -554,398 +506,68 @@ export default function AgendaScreen() {
 }
 
 const styles = StyleSheet.create({
-  rappelsInfo: { fontSize: 12, color: colors.textMuted, marginTop: 8 },
-  rappelsBtn: {
-    alignSelf: 'flex-start', marginTop: 10, paddingVertical: 8, paddingHorizontal: 12,
-    borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card,
-  },
-  rappelsBtnActif: { borderColor: 'rgba(16, 185, 129, 0.45)', backgroundColor: colors.successBg },
-  rappelsBtnText: { fontSize: 13, color: colors.text, fontWeight: '600' },
-  annualEmpty: {
-    backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.md, marginTop: spacing.sm,
-  },
-  annualEmptyTitle: { fontSize: 15, fontWeight: '600', color: colors.text, marginBottom: 6 },
-  annualEmptyText: { fontSize: 13, color: colors.textSecondary, lineHeight: 20 },
-  container: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  header: {
-    backgroundColor: colors.card,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: 4,
-  },
-  headerSubtitle: {
-    fontSize: 13,
-    color: colors.textMuted,
-    marginBottom: spacing.md,
-  },
-  tabRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  tab: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  tabActive: {
-    borderBottomColor: colors.primary,
-  },
-  tabText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: colors.textMuted,
-  },
-  tabTextActive: {
-    color: colors.primaryLight,
-    fontWeight: '700',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: spacing.md,
-    paddingBottom: 100,
-  },
-  emptyState: {
-    alignItems: 'center',
-    paddingTop: 60,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  // Date group header
-  dateGroupHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.md,
-    marginBottom: 6,
-    paddingHorizontal: 2,
-  },
-  dateGroupLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  dateGroupDay: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.text,
-    textTransform: 'capitalize',
-  },
-  dateGroupCountdown: {
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  dateGroupTotal: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.dangerText,
-  },
+  container: { flex: 1, backgroundColor: colors.bg },
+  scrollView: { flex: 1 },
+  scrollContent: { padding: spacing.md, paddingBottom: 110 },
+  chapeau: { fontSize: 14, color: colors.textSecondary, lineHeight: 20, marginBottom: 14 },
 
-  eventCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  eventCardBudget: {
-    opacity: 0.72,
-    borderColor: 'rgba(245, 158, 11, 0.2)',
-  },
-  dateBadge: {
-    width: 48,
-    height: 52,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.md,
-  },
-  dateBadgeDay: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.white,
-    lineHeight: 22,
-  },
-  dateBadgeMon: {
-    fontSize: 11,
-    color: colors.white,
-    opacity: 0.85,
-  },
-  eventInfo: {
-    flex: 1,
-  },
-  eventTitleRow: {
-    flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 2,
-  },
-  typeBadge: {
-    paddingHorizontal: 7, paddingVertical: 2,
-    borderRadius: 6, borderWidth: 1,
-  },
-  typeBadgeText: { fontSize: 10, fontWeight: '600' },
-  eventTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  eventTitleMuted: {
-    color: colors.textSecondary,
-  },
-  eventAmount: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.dangerText,
-    marginTop: 2,
-  },
-  eventAmountBudget: {
-    color: '#f59e0b',
-  },
-  deleteBtnContainer: {
-    padding: spacing.sm,
-  },
-  deleteBtn: {
-    fontSize: 16,
-    color: colors.textMuted,
-  },
-  monthGroup: {
-    marginBottom: spacing.lg,
-  },
-  monthHeader: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.primaryLight,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  annualItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: spacing.sm,
-  },
-  annualEmoji: {
-    fontSize: 18,
-    width: 28,
-    textAlign: 'center',
-  },
-  annualTitle: {
-    flex: 1,
-    fontSize: 14,
-    color: colors.text,
-  },
-  annualDate: {
-    fontSize: 12,
-    color: colors.textMuted,
-    minWidth: 50,
-    textAlign: 'right',
-  },
+  segment: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 4, marginBottom: 14 },
+  segmentBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+  segmentBtnActif: { backgroundColor: colors.primary },
+  segmentTexte: { fontSize: 14, fontWeight: '700', color: colors.textSecondary },
+  segmentTexteActif: { color: colors.white },
+
+  prochainLabel: { fontSize: 13, fontWeight: '700', color: colors.textSecondary },
+  prochainTitre: { fontFamily: fonts.display, fontSize: 28, color: colors.text, marginTop: 4, letterSpacing: -0.5 },
+  prochainSous: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
+
+  rappelsInfo: { fontSize: 13, color: colors.textMuted, marginVertical: 10, lineHeight: 18 },
+  rappels: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  rappelsTexte: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+  interrupteur: { width: 46, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', padding: 3, justifyContent: 'center' },
+  interrupteurActif: { backgroundColor: colors.primary },
+  pastilleInter: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white },
+
+  dateGroupHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 18, marginBottom: 8, paddingHorizontal: 2 },
+  dateGroupDay: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.text },
+  dateGroupTotal: { fontSize: 14, fontWeight: '700', color: colors.goldText },
+
+  groupe: { backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  eventRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  filet: { borderTopWidth: 1, borderTopColor: colors.border },
+  eventInfo: { flex: 1 },
+  eventTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
+  eventSous: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  eventAmount: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.text },
+  suppr: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.05)' },
+
+  jour: { width: 40, alignItems: 'center' },
+  jourNum: { fontFamily: fonts.display, fontSize: 20, color: colors.text, lineHeight: 22 },
+  jourMois: { fontSize: 11, fontWeight: '700', color: colors.primaryLight },
+
+  videTitre: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.text, marginTop: 12 },
+  videTexte: { textAlign: 'center', color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 4 },
+
   fab: {
-    position: 'absolute',
-    bottom: 28,
-    right: 24,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
+    position: 'absolute', bottom: 22, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 14, paddingHorizontal: 24,
+    shadowColor: colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 14, elevation: 8, zIndex: 10,
   },
-  fabText: {
-    fontSize: 28,
-    color: colors.white,
-    lineHeight: 32,
-    fontWeight: '300',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.md,
-  },
-  modalCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    width: '100%',
-    maxWidth: 420,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: spacing.md,
-  },
-  fieldLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 6,
-    marginTop: spacing.sm,
-  },
-  emojiRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: 4,
-  },
-  emojiOption: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  emojiOptionSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryGlow,
-  },
-  emojiOptionText: {
-    fontSize: 20,
-  },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-    paddingHorizontal: spacing.md,
-    color: colors.text,
-    fontSize: 15,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipsScroll: {
-    marginBottom: 4,
-  },
-  chipsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingBottom: 4,
-  },
-  chip: {
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: {
-    backgroundColor: colors.primaryGlow,
-    borderColor: colors.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  chipTextActive: {
-    color: colors.primaryLight,
-    fontWeight: '600',
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: 4,
-  },
-  toggleBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  toggleBtnActive: {
-    backgroundColor: colors.primaryGlow,
-    borderColor: colors.primary,
-  },
-  toggleBtnText: {
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  toggleBtnTextActive: {
-    color: colors.primaryLight,
-    fontWeight: '600',
-  },
-  amountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  amountInput: {
-    flex: 1,
-  },
-  euroSign: {
-    fontSize: 18,
-    color: colors.textSecondary,
-    fontWeight: '600',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-  },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  cancelBtnText: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    fontWeight: '600',
-  },
-  addBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-  },
-  addBtnText: {
-    fontSize: 15,
-    color: colors.white,
-    fontWeight: '700',
-  },
+  fabText: { color: colors.white, fontSize: 16, fontWeight: '800' },
+
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(5,5,12,0.78)', justifyContent: 'center', alignItems: 'center', padding: spacing.md },
+  modalCard: { backgroundColor: colors.card, borderRadius: 28, padding: 22, width: '100%', maxWidth: 420, borderWidth: 1, borderColor: colors.border },
+  modalTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, marginBottom: 6, letterSpacing: -0.4 },
+  fieldLabel: { fontSize: 13, fontWeight: '700', color: colors.textSecondary, marginBottom: 8, marginTop: 14 },
+  emojiRow: { flexDirection: 'row', gap: 8 },
+  emojiOption: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  emojiOptionSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  input: { backgroundColor: colors.bg, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, color: colors.text, fontSize: 15, borderWidth: 1, borderColor: colors.border },
+  chipsRow: { flexDirection: 'row', gap: 8, paddingBottom: 2 },
+  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: colors.border },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
+  chipTextActive: { color: colors.white },
+  duo: { flexDirection: 'row', gap: 10 },
+  modalButtons: { flexDirection: 'row', gap: 10, marginTop: 22 },
 });

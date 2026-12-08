@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 const STORAGE_KEY = '@kichtapp_documents';
 
@@ -158,7 +158,7 @@ export default function MesDocumentsScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Mes documents clés</Text>
+      <Text style={styles.title}>Tes papiers</Text>
       <Text style={styles.subtitle}>
         Tes numéros importants en un seul endroit. Stocké uniquement sur ton téléphone.
       </Text>
@@ -213,7 +213,7 @@ export default function MesDocumentsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md, paddingBottom: 40 },
-  title: { fontSize: 24, fontWeight: 'bold', color: colors.text },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text },
   subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: 4 },
   fieldCounter: { fontSize: 12, color: colors.primaryLight, marginBottom: spacing.md, fontWeight: '600' },
 

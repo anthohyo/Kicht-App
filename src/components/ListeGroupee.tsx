@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing } from '../theme';
+import { colors, fonts, spacing } from '../theme';
 
 // Liste « à la iOS » : une carte arrondie, des lignes séparées par un trait fin,
 // chaque ligne = icône dans un rond teinté, titre, détail, chevron.
@@ -32,8 +32,9 @@ export default function ListeGroupee({ lignes }: { lignes: LigneListe[] }) {
           activeOpacity={0.7}
           aria-label={[l.titre, l.detail, l.meta].filter(Boolean).join('. ')}
         >
-          <View style={[styles.icone, { backgroundColor: l.teinte + '22' }]} aria-hidden>
-            <Ionicons name={l.icon} size={20} color={l.teinte} />
+          {/* DA V4.1 : plus d'arc-en-ciel. Toutes les icônes en violet, l'or est réservé à l'argent. */}
+          <View style={styles.icone} aria-hidden>
+            <Ionicons name={l.icon} size={20} color={colors.primaryLight} />
           </View>
           <View style={styles.textes}>
             <Text style={styles.titre}>{l.titre}</Text>
@@ -71,7 +72,7 @@ export const iconeCategorie = (cat: string) =>
 
 const styles = StyleSheet.create({
   liste: {
-    backgroundColor: colors.card, borderRadius: 20, borderWidth: 1, borderColor: colors.border,
+    backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.border,
     overflow: 'hidden',
   },
   ligne: {
@@ -79,13 +80,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: 12, minHeight: 68,
   },
   ligneSeparee: { borderTopWidth: 1, borderTopColor: colors.border },
-  icone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  icone: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(124,58,237,0.14)' },
   textes: { flex: 1 },
   titre: { fontSize: 15, fontWeight: '600', color: colors.text },
   detail: { fontSize: 13, color: colors.textSecondary, marginTop: 2, lineHeight: 18 },
   meta: { fontSize: 12, color: colors.primaryLight, marginTop: 4, fontWeight: '600' },
   section: {
-    fontSize: 13, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase',
-    letterSpacing: 1, marginTop: spacing.lg, marginBottom: spacing.sm, marginLeft: 4,
+    fontFamily: fonts.displayBold, fontSize: 19, color: colors.text,
+    marginTop: spacing.lg, marginBottom: 10, marginLeft: 2,
   },
 });

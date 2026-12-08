@@ -12,7 +12,7 @@ import {
   Pressable,
 } from 'react-native';
 import { Transaction, TransactionType, Category } from '../types';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 interface Props {
   visible: boolean;
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontFamily: fonts.display,
     color: colors.text,
     marginBottom: spacing.md,
     textAlign: 'center',

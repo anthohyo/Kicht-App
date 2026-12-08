@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Transaction } from '../types';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 interface Props {
   transactions: Transaction[]; // déjà filtrées par mois par le parent
@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 18,
-    fontWeight: 'bold',
+    fontFamily: fonts.display,
   },
 });

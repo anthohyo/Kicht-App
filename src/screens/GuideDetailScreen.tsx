@@ -5,7 +5,7 @@ import { RootStackParamList } from '../types';
 import { allGuides } from '../data/guides';
 import { trackAction } from '../utils/gamification';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GuideDetail'>;
 
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: 'bold',
+    fontFamily: fonts.display,
     color: colors.text,
     textAlign: 'center',
   },

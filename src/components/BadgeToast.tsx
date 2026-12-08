@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   },
   emoji: { fontSize: 22 },
   textWrap: { flex: 1 },
-  label: { fontSize: 11, color: colors.primaryLight, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' },
+  label: { fontSize: 11, color: colors.primaryLight, fontWeight: '600', },
   title: { fontSize: 15, color: colors.white, fontWeight: 'bold', marginTop: 1 },
   xp: { fontSize: 18 },
 });

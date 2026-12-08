@@ -8,7 +8,9 @@ import { RootStackParamList, UserProfile, UserProgress, UserStatus, SchoolType, 
 import { loadProfile, saveProfile, loadProgress, loadTransactions, saveTransactions } from '../utils/storage';
 import { createMonthlyTransactions, monthKey } from './BudgetScreen';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import ListeGroupee from '../components/ListeGroupee';
 import Icone from '../components/Icone';
 import { detectGeo, Commune } from '../data/geoFrance';
 
@@ -276,7 +278,8 @@ export default function ProfileScreen() {
               )}
             </View>
             <View style={styles.avatarOverlay}>
-                          </View>
+              <Ionicons name="camera-outline" size={14} color={colors.text} />
+            </View>
           </TouchableOpacity>
         ) : (
           <View style={styles.avatarWrapper}>
@@ -293,49 +296,18 @@ export default function ProfileScreen() {
         <Text style={styles.statusBadge}>{STATUS_LABELS[profile.status]}</Text>
       </View>
 
-      {/* Quick actions */}
-      <View style={styles.quickActions}>
-        <TouchableOpacity role="button" style={styles.actionBtn} onPress={() => navigation.navigate('Badges')}>
-                    <Text style={styles.actionLabel}>Badges</Text>
-          {progress && <Text style={styles.actionValue}>{progress.points} pts</Text>}
-        </TouchableOpacity>
-        <TouchableOpacity role="button" style={styles.actionBtn} onPress={() => navigation.navigate('MesDocuments')}>
-                    <Text style={styles.actionLabel}>Mes docs</Text>
-          <Text style={styles.actionValue}>N° clés</Text>
-        </TouchableOpacity>
-        <TouchableOpacity role="button" style={styles.actionBtn} onPress={() => navigation.navigate('Checklist')}>
-                    <Text style={styles.actionLabel}>Mes démarches</Text>
-          <Text style={styles.actionValue}>Étape par étape</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Aller plus loin */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Aller plus loin</Text>
-        <TouchableOpacity role="button" style={styles.goFurtherRow} onPress={() => navigation.navigate('Courriers')} activeOpacity={0.7}>
-                    <View style={styles.goFurtherText}>
-            <Text style={styles.goFurtherLabel}>Modèles de courriers</Text>
-            <Text style={styles.goFurtherValue}>Prêts à envoyer</Text>
-          </View>
-          <Text style={styles.goFurtherChevron}>›</Text>
-        </TouchableOpacity>
-        <View style={styles.separator} />
-        <TouchableOpacity role="button" style={styles.goFurtherRow} onPress={() => navigation.navigate('Guides')} activeOpacity={0.7}>
-                    <View style={styles.goFurtherText}>
-            <Text style={styles.goFurtherLabel}>Fiches pratiques</Text>
-            <Text style={styles.goFurtherValue}>Tout expliqué simplement</Text>
-          </View>
-          <Text style={styles.goFurtherChevron}>›</Text>
-        </TouchableOpacity>
-        <View style={styles.separator} />
-        <TouchableOpacity role="button" style={styles.goFurtherRow} onPress={() => navigation.navigate('Explorer')} activeOpacity={0.7}>
-                    <View style={styles.goFurtherText}>
-            <Text style={styles.goFurtherLabel}>Tous les outils</Text>
-            <Text style={styles.goFurtherValue}>Parcours, agenda, quiz, simulateur d'épargne</Text>
-          </View>
-          <Text style={styles.goFurtherChevron}>›</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Tout ce qui est à toi, dans une seule liste */}
+      <ListeGroupee
+        lignes={[
+          { key: 'Checklist', icon: 'trending-up-outline', teinte: '', titre: 'Ton escalier', detail: 'Tes démarches, marche par marche', onPress: () => navigation.navigate('Checklist') },
+          { key: 'MesDocuments', icon: 'folder-open-outline', teinte: '', titre: 'Tes papiers', detail: 'N° fiscal, CAF, IBAN au même endroit', onPress: () => navigation.navigate('MesDocuments') },
+          { key: 'Badges', icon: 'trophy-outline', teinte: '', titre: 'Tes badges', detail: progress ? `${progress.points} points` : undefined, onPress: () => navigation.navigate('Badges') },
+          { key: 'Courriers', icon: 'mail-outline', teinte: '', titre: 'Modèles de courriers', detail: 'Prêts à envoyer', onPress: () => navigation.navigate('Courriers') },
+          { key: 'Guides', icon: 'book-outline', teinte: '', titre: 'Fiches pratiques', detail: 'Tout expliqué simplement', onPress: () => navigation.navigate('Guides') },
+          { key: 'Explorer', icon: 'grid-outline', teinte: '', titre: 'Tous les outils', detail: 'Quiz, parcours, simulateur d\'épargne', onPress: () => navigation.navigate('Explorer') },
+        ]}
+      />
+      <View style={{ height: spacing.lg }} />
 
       {/* Info card */}
       <View style={styles.card}>
@@ -356,7 +328,7 @@ export default function ProfileScreen() {
           style={styles.modifyVilleBtn}
           onPress={() => setShowVilleInput(!showVilleInput)}
         >
-          <Text style={styles.modifyVilleText}>Modifier ma ville</Text>
+          <Ionicons name="create-outline" size={15} color={colors.primaryLight} /><Text style={styles.modifyVilleText}>Modifier ma ville</Text>
         </TouchableOpacity>
 
         {showVilleInput && (
@@ -420,7 +392,7 @@ export default function ProfileScreen() {
           style={styles.modifyVilleBtn}
           onPress={() => setShowEditSituation(!showEditSituation)}
         >
-          <Text style={styles.modifyVilleText}>Modifier ma situation</Text>
+          <Ionicons name="create-outline" size={15} color={colors.primaryLight} /><Text style={styles.modifyVilleText}>Modifier ma situation</Text>
         </TouchableOpacity>
 
         {showEditSituation && (
@@ -510,7 +482,7 @@ export default function ProfileScreen() {
           style={styles.modifyVilleBtn}
           onPress={() => setShowEditFinances(!showEditFinances)}
         >
-          <Text style={styles.modifyVilleText}>Modifier mes finances</Text>
+          <Ionicons name="create-outline" size={15} color={colors.primaryLight} /><Text style={styles.modifyVilleText}>Modifier mes finances</Text>
         </TouchableOpacity>
 
         {showEditFinances && (
@@ -601,11 +573,12 @@ export default function ProfileScreen() {
         role="button"
         aria-label="Confidentialité et gestion de mes données"
       >
-                <View style={{ flex: 1 }}>
+        <View style={styles.privacyRond}><Ionicons name="lock-closed-outline" size={18} color={colors.success} /></View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.privacyTitle}>Confidentialité</Text>
           <Text style={styles.privacyDesc}>Tes données restent sur ton appareil</Text>
         </View>
-        <Text style={styles.chevron}>›</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </TouchableOpacity>
 
       {/* Mentions légales : obligatoires (LCEN), et exigées par les stores. */}
@@ -617,12 +590,12 @@ export default function ProfileScreen() {
         aria-label="Mentions légales et conditions d'utilisation"
       >
         <Text style={styles.legalText}>Mentions légales et conditions d'utilisation</Text>
-        <Text style={styles.chevron}>›</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </TouchableOpacity>
 
       {/* Reset */}
       <TouchableOpacity role="button" style={styles.resetBtn} onPress={handleReset}>
-        <Text style={styles.resetText}>Recommencer l'onboarding</Text>
+        <Text style={styles.resetText}>Recommencer l'inscription</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -640,8 +613,8 @@ function InfoRow({ label, value, valueColor }: { label: string; value: string; v
 const styles = StyleSheet.create({
   privacyRow: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: 'rgba(16, 185, 129, 0.07)',
-    borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.3)',
+    backgroundColor: colors.card,
+    borderRadius: 22, borderWidth: 1, borderColor: colors.border,
     paddingVertical: 14, paddingHorizontal: spacing.md, marginBottom: spacing.sm,
   },
   privacyEmoji: { fontSize: 20 },
@@ -651,9 +624,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 14, paddingHorizontal: spacing.md,
     marginTop: spacing.sm,
-    backgroundColor: colors.card, borderRadius: radius.lg,
+    backgroundColor: colors.card, borderRadius: 22,
     borderWidth: 1, borderColor: colors.border,
   },
+  privacyRond: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(16,185,129,0.14)', alignItems: 'center', justifyContent: 'center' },
   legalText: { flex: 1, fontSize: 14, color: colors.textSecondary },
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md, paddingBottom: 40 },
@@ -661,19 +635,19 @@ const styles = StyleSheet.create({
   avatarSection: { alignItems: 'center', marginBottom: spacing.lg, marginTop: spacing.sm },
   avatarWrapper: { position: 'relative', marginBottom: spacing.sm },
   avatar: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primary,
+    width: 88, height: 88, borderRadius: 44, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
-  avatarImage: { width: 72, height: 72, borderRadius: 36 },
+  avatarImage: { width: 88, height: 88, borderRadius: 44 },
   avatarOverlay: {
     position: 'absolute', bottom: 0, right: 0,
-    width: 24, height: 24, borderRadius: 12,
+    width: 28, height: 28, borderRadius: 14,
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border,
     alignItems: 'center', justifyContent: 'center',
   },
   avatarOverlayIcon: { fontSize: 12 },
-  avatarText: { fontSize: 30, fontWeight: 'bold', color: colors.white },
-  name: { fontSize: 24, fontWeight: 'bold', color: colors.text },
+  avatarText: { fontFamily: fonts.display, fontSize: 38, color: colors.white },
+  name: { fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -0.5 },
   statusBadge: { fontSize: 14, color: colors.primaryLight, marginTop: 4 },
   premiumBadge: {
     backgroundColor: 'rgba(245, 158, 11, 0.15)', paddingHorizontal: 12, paddingVertical: 4,
@@ -689,10 +663,10 @@ const styles = StyleSheet.create({
   actionLabel: { fontSize: 13, fontWeight: '600', color: colors.text },
   actionValue: { fontSize: 12, color: colors.primaryLight, marginTop: 2 },
   card: {
-    backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md,
+    backgroundColor: colors.card, borderRadius: 24, padding: 18,
     marginBottom: spacing.md, borderWidth: 1, borderColor: colors.border,
   },
-  cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: spacing.sm },
+  cardTitle: { fontFamily: fonts.displayBold, fontSize: 19, color: colors.text, marginBottom: 6 },
   separator: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
   settingRow: {
     flexDirection: 'row', alignItems: 'center', paddingVertical: 8,
@@ -706,12 +680,12 @@ const styles = StyleSheet.create({
   apiHint: { fontSize: 12, color: colors.textMuted, marginBottom: spacing.sm, lineHeight: 18 },
   apiInput: {
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-    borderRadius: radius.md, padding: 12, fontSize: 14, color: colors.text, marginBottom: spacing.sm,
+    borderRadius: 16, padding: 13, fontSize: 15, color: colors.text, marginBottom: spacing.sm,
   },
   apiSaveBtn: {
-    backgroundColor: colors.primary, borderRadius: radius.md, padding: 12, alignItems: 'center',
+    backgroundColor: colors.primary, borderRadius: 16, paddingVertical: 15, alignItems: 'center', marginTop: 6,
   },
-  apiSaveText: { color: colors.white, fontWeight: '600', fontSize: 14 },
+  apiSaveText: { color: colors.white, fontWeight: '800', fontSize: 16 },
   goFurtherRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   goFurtherEmoji: { fontSize: 22, marginRight: 12 },
   goFurtherText: { flex: 1 },
@@ -719,36 +693,33 @@ const styles = StyleSheet.create({
   goFurtherValue: { fontSize: 12, color: colors.primaryLight, marginTop: 1 },
   goFurtherChevron: { fontSize: 20, color: colors.textMuted },
   resetBtn: {
-    paddingVertical: 16, borderRadius: radius.md, backgroundColor: colors.dangerBg,
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)', marginTop: spacing.sm,
+    paddingVertical: 16, alignItems: 'center', marginTop: spacing.md,
   },
   resetText: { color: colors.dangerText, fontWeight: '600', fontSize: 15 },
   modifyVilleBtn: {
     marginTop: spacing.sm,
     paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryGlow,
-    borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.3)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     alignSelf: 'flex-start',
   },
-  modifyVilleText: { color: colors.primaryLight, fontWeight: '600', fontSize: 13 },
+  modifyVilleText: { color: colors.primaryLight, fontWeight: '700', fontSize: 14 },
   villeInputContainer: { paddingTop: spacing.sm },
-  geoDetected: { marginTop: spacing.sm, fontSize: 13, color: '#22c55e', fontWeight: '500' },
+  geoDetected: { marginTop: spacing.sm, fontSize: 13, color: colors.success, fontWeight: '600' },
   geoAmbigu: { marginTop: 4, fontSize: 12, color: colors.warning, lineHeight: 17 },
   geoNotFound: { marginTop: spacing.sm, fontSize: 12, color: colors.textMuted },
   editContainer: { paddingTop: spacing.sm },
   statusOption: {
     padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.card,
+    borderRadius: 18,
+    backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: 8,
   },
   statusActive: {
-    backgroundColor: colors.primaryGlow,
+    backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
   statusText: {
@@ -756,8 +727,8 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   statusTextActive: {
-    color: colors.primaryLight,
-    fontWeight: '600',
+    color: colors.white,
+    fontWeight: '700',
   },
   schoolTypeContainer: { marginTop: spacing.sm },
   schoolTypeHint: {

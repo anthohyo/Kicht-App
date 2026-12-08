@@ -5,7 +5,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { allGuides, GUIDE_CATEGORIES } from '../data/guides';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 import ListeGroupee, { iconeCategorie } from '../components/ListeGroupee';
 
 type CategoryKey = keyof typeof GUIDE_CATEGORIES;
@@ -81,7 +81,7 @@ export default function GuidesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md, paddingBottom: 40 },
-  title: { fontSize: 24, fontWeight: 'bold', color: colors.text },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text },
   subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.md },
   searchBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8,

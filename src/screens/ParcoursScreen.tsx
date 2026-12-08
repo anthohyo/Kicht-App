@@ -7,7 +7,7 @@ import { RootStackParamList, UserProfile } from '../types';
 import { loadProfile } from '../utils/storage';
 import { parcoursList } from '../data/parcours';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 const PARCOURS_STORAGE_KEY = '@kichtapp_parcours_progress';
 
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontFamily: fonts.display,
     color: colors.text,
   },
   subtitle: {

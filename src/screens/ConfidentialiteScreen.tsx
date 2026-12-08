@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, UserProfile } from '../types';
 import { loadProfile } from '../utils/storage';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 import { construireSauvegarde, lireSauvegarde, nomFichier, PREFIXE, FichierSauvegarde } from '../utils/sauvegarde';
 import { resynchroniserRappels } from '../utils/notifications';
 import Icone from '../components/Icone';
@@ -383,12 +383,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   heroEmoji: { fontSize: 30, marginBottom: 10 },
-  heroTitle: { fontSize: 22, fontWeight: '800', color: colors.text, lineHeight: 29, marginBottom: 10 },
+  heroTitle: { fontSize: 22, fontFamily: fonts.display, color: colors.text, lineHeight: 29, marginBottom: 10 },
   heroBody: { fontSize: 15, color: colors.textSecondary, lineHeight: 23 },
 
   sectionTitle: {
     fontSize: 12, fontWeight: '700', color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.9,
     marginBottom: spacing.sm, marginTop: spacing.xs,
   },
 

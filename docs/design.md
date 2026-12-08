@@ -56,6 +56,10 @@ Genre « Data + moment signature » : **un chiffre héros, une action, beaucoup 
 - Rayons : carte principale **24**, ligne de liste **18**, bouton **16**, pastille **999**.
 - Cartes : fond `card` + bordure 1 px `border`. La carte de la marche du moment prend une bordure teintée (or 35-40 % si elle rapporte, violet sinon).
 - Bouton principal : pleine largeur, `paddingVertical` 14-15, texte 800 taille 16.
+- Les jetons `radius` suivent cette échelle (sm 12, md 16, lg 22, xl 28) : un écran qui les utilise est déjà dans la DA.
+- **Kit partagé : `src/components/ui.tsx`** (`GrosTitre`, `TitreSection`, `Carte`, `IconeRonde`, `Ligne`, `Groupe`, `Bouton`, `Pastille`, `Choix`, `Champ`, `GrosChiffre`). Un nouvel écran part de là.
+- En-tête : fond `bg`, sans trait, titre centré Bricolage 18, retour = rond 38 px. Si l'écran a déjà un grand titre, la barre n'en met pas (`headerTitle: ''`).
+- Listes de liens : `ListeGroupee` (icônes toutes violettes, plus d'arc-en-ciel). Bouton d'ajout flottant = pilule violette « + Ajouter » centrée.
 
 ## 6. Icônes
 
@@ -72,6 +76,7 @@ Genre « Data + moment signature » : **un chiffre héros, une action, beaucoup 
 | Pastilles d'état | Aides, Accueil | À demander (or) · À vérifier (gris) · Envoyée (violet) · Reçue (vert) · Peu probable (gris pâle) |
 | Barres de marches | Accueil, Escalier | faites = `#8B5CF6`, en cours = or, à venir = blanc 8 % |
 | `Victoire` | Accueil + Escalier à 10/10 | marches + pièce qui rebondit + « Tu es installé·e. » + vibration succès. « X € d'aides demandées » (jamais « perçus »). Mois serré → « Prochain défi : ton mois » et le bandeau rouge disparaît. |
+| Héros chiffré | Mon mois, Apprendre | un seul gros chiffre Bricolage 64 (reste à vivre, leçons faites), le détail en pilules dessous. Pas de grille de 3 stats. |
 | États vides | Aides | « Rien d'évident pour l'instant » / « Tu touches tout ce qu'on a trouvé », avec une action |
 
 ## 8. Haptique

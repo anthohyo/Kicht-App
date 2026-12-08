@@ -61,11 +61,12 @@ export const spacing = {
   xl: 32,
 };
 
+// Échelle V4.1 (docs/design.md) : champs et boutons 16, cartes 22-24.
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 12,
+  md: 16,
+  lg: 22,
+  xl: 28,
   full: 999,
 };
 

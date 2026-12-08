@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, UserProfile } from '../types';
 import { courriers, COURRIER_CATEGORIES } from '../data/courriers';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 import ListeGroupee, { iconeCategorie } from '../components/ListeGroupee';
 import { loadProfile } from '../utils/storage';
 
@@ -70,7 +70,7 @@ export default function CourriersScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md, paddingBottom: 40 },
-  title: { fontSize: 24, fontWeight: 'bold', color: colors.text },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text },
   subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: 4 },
   freeNote: { fontSize: 12, color: colors.textMuted, marginBottom: spacing.md },
   filterRow: { marginBottom: spacing.md },

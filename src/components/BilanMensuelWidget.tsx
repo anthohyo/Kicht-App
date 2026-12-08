@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   statLbl: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
   statDivider: { width: 1, height: 28, backgroundColor: colors.border },
   section: { gap: 6 },
-  sectionLabel: { fontSize: 12, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 },
+  sectionLabel: { fontSize: 12, fontWeight: '600', color: colors.textMuted, marginBottom: 2 },
   catRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
   catName: { fontSize: 13, color: colors.textSecondary },
   catAmount: { fontSize: 13, fontWeight: '600', color: colors.text },

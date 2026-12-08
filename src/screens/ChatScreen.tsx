@@ -19,7 +19,7 @@ import { ChatMessage, UserProfile, RootStackParamList } from '../types';
 import { saveChatMessages, loadChatMessages, loadProfile } from '../utils/storage';
 import { getParrainResponse, ParrainResult, THEMES_PARRAIN } from '../utils/parrainAI';
 import { trackAction } from '../utils/gamification';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 import MarkdownText from '../components/MarkdownText';
 import Icone from '../components/Icone';
 import { Ionicons } from '@expo/vector-icons';
@@ -379,7 +379,7 @@ export default function ChatScreen() {
         ) : (
           <>
             <TouchableOpacity role="button" onPress={() => setThemeOuvert(null)} style={styles.guideRetour} aria-label="Revenir aux thèmes">
-              <Text style={styles.guideRetourText}>← Tous les thèmes</Text>
+              <Ionicons name="chevron-back" size={14} color={colors.primaryLight} /><Text style={styles.guideRetourText}>Tous les thèmes</Text>
             </TouchableOpacity>
             <View style={styles.guideGrille}>
               {THEMES_PARRAIN.find((t) => t.id === themeOuvert)?.questions.map((q) => (
@@ -411,8 +411,9 @@ export default function ChatScreen() {
           onPress={() => setShowUrgence(!showUrgence)}
           activeOpacity={0.7}
         >
+          <Ionicons name="alert-circle-outline" size={15} color={colors.dangerText} />
           <Text style={styles.urgenceToggleText}>Situation urgente</Text>
-          <Text style={styles.urgenceChevron}>{showUrgence ? '▲' : '▼'}</Text>
+          <Ionicons name={showUrgence ? 'chevron-up' : 'chevron-down'} size={13} color={colors.dangerText} />
         </TouchableOpacity>
         {showUrgence && (
           <View style={styles.urgenceGrid}>
@@ -451,7 +452,7 @@ export default function ChatScreen() {
           aria-label="Envoyer ma question"
           aria-disabled={!input.trim() || loading}
         >
-          <Text style={styles.sendText}>↑</Text>
+          <Ionicons name="arrow-up" size={20} color={colors.white} />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -461,13 +462,13 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   list: { padding: spacing.md, paddingBottom: spacing.sm },
-  messageBubble: { maxWidth: '85%', padding: 14, borderRadius: radius.lg, marginBottom: 8 },
-  userBubble: { backgroundColor: colors.primary, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
+  messageBubble: { maxWidth: '86%', paddingVertical: 12, paddingHorizontal: 15, borderRadius: 22, marginBottom: 8 },
+  userBubble: { backgroundColor: colors.primary, alignSelf: 'flex-end', borderBottomRightRadius: 6 },
   parrainBubble: {
-    backgroundColor: colors.card, alignSelf: 'flex-start', borderBottomLeftRadius: 4,
+    backgroundColor: colors.card, alignSelf: 'flex-start', borderBottomLeftRadius: 6,
     borderWidth: 1, borderColor: colors.border,
   },
-  senderLabel: { fontSize: 11, color: colors.primaryLight, fontWeight: '600', marginBottom: 4 },
+  senderLabel: { fontFamily: fonts.displayBold, fontSize: 13, color: colors.primaryLight, marginBottom: 4 },
   messageText: { fontSize: 15, color: colors.text, lineHeight: 22 },
   userText: { color: colors.white },
   typingIndicator: {
@@ -478,10 +479,10 @@ const styles = StyleSheet.create({
   inputBar: {
     flexDirection: 'row', alignItems: 'flex-end', padding: spacing.sm,
     paddingBottom: Platform.OS === 'ios' ? 24 : spacing.sm,
-    backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, gap: 8,
+    backgroundColor: colors.bg, gap: 8,
   },
   input: {
-    flex: 1, backgroundColor: colors.surface, borderRadius: radius.xl,
+    flex: 1, backgroundColor: colors.card, borderRadius: 22,
     paddingHorizontal: 16, paddingVertical: 12, fontSize: 15, color: colors.text,
     maxHeight: 100, borderWidth: 1, borderColor: colors.border,
   },
@@ -489,7 +490,7 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center',
   },
-  sendText: { color: colors.white, fontSize: 20, fontWeight: 'bold' },
+  sendText: { color: colors.white, fontSize: 20, fontFamily: fonts.display },
   guide: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
@@ -498,7 +499,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     backgroundColor: colors.bg,
   },
-  guideTitre: { fontSize: 13, color: colors.textSecondary, fontWeight: '600', marginBottom: spacing.sm },
+  guideTitre: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.text, marginBottom: 10 },
   guideGrille: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   guideLigne: { flexDirection: 'row', gap: spacing.sm, paddingRight: spacing.md },
   themeBtn: {
@@ -507,22 +508,22 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 44,
     paddingHorizontal: 12,
-    borderRadius: radius.md,
+    borderRadius: 999,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: colors.border,
   },
   themeIcon: { fontSize: 16 },
   themeLabel: { fontSize: 14, color: colors.text, fontWeight: '600' },
-  guideRetour: { minHeight: 36, justifyContent: 'center', marginBottom: 4, alignSelf: 'flex-start' },
+  guideRetour: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4, alignSelf: 'flex-start' },
   guideRetourText: { fontSize: 13, color: colors.primaryLight, fontWeight: '600' },
   quickChip: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'rgba(139,92,246,0.35)',
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -530,9 +531,7 @@ const styles = StyleSheet.create({
   quickChipText: { fontSize: 13, color: colors.text, textAlign: 'center' },
 
   urgenceBar: {
-    backgroundColor: colors.card,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(239, 68, 68, 0.2)',
+    backgroundColor: colors.bg,
   },
   urgenceToggle: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -543,10 +542,10 @@ const styles = StyleSheet.create({
   urgenceGrid: { paddingHorizontal: spacing.sm, paddingBottom: spacing.sm, gap: 6 },
   urgenceBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: 'rgba(239, 68, 68, 0.08)', borderRadius: radius.md,
-    padding: 10, borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.2)',
+    backgroundColor: colors.card, borderRadius: 16,
+    padding: 12, borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)',
   },
-  urgenceEmoji: { fontSize: 18 },
+  urgenceEmoji: { fontSize: 18, color: colors.dangerText },
   urgenceBtnText: { fontSize: 13, color: colors.text, flex: 1 },
   actionCardBtn: {
     alignSelf: 'flex-start',
@@ -554,8 +553,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 8,
     backgroundColor: 'rgba(124, 58, 237, 0.1)',
-    borderRadius: radius.md,
-    paddingVertical: 10,
+    borderRadius: 16,
+    paddingVertical: 12,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: 'rgba(124, 58, 237, 0.35)',
@@ -572,8 +571,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 8,
     backgroundColor: 'rgba(245, 158, 11, 0.08)',
-    borderRadius: radius.md,
-    paddingVertical: 10,
+    borderRadius: 16,
+    paddingVertical: 12,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.3)',

@@ -118,7 +118,7 @@ test('l\'âge du profil vient d\'une saisie, jamais d\'une valeur par défaut', 
   const onboarding = lire('src/screens/OnboardingScreen.tsx');
   assert.doesNotMatch(onboarding, /age:\s*\d+/, 'âge écrit en dur dans l\'onboarding');
   assert.match(onboarding, /age:\s*parseInt\(age/, 'l\'âge saisi n\'est pas enregistré');
-  assert.match(onboarding, /placeholder="Ton âge"/, 'aucun champ ne demande l\'âge');
+  assert.match(onboarding, /aria-label="Ton âge en années"/, 'aucun champ ne demande l\'âge');
   // Et il doit rester corrigeable ensuite.
   assert.match(lire('src/screens/ProfileScreen.tsx'), /editAge/, 'âge non modifiable dans le profil');
 });

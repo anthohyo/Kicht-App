@@ -6,7 +6,7 @@ import { courriers } from '../data/courriers';
 import { loadProfile } from '../utils/storage';
 import { trackAction } from '../utils/gamification';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CourrierDetail'>;
 
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, paddingBottom: 40 },
   header: { alignItems: 'center', marginBottom: spacing.lg },
   emoji: { fontSize: 48, marginBottom: spacing.sm },
-  title: { fontSize: 22, fontWeight: 'bold', color: colors.text, textAlign: 'center' },
+  title: { fontSize: 22, fontFamily: fonts.display, color: colors.text, textAlign: 'center' },
   desc: { fontSize: 14, color: colors.textSecondary, textAlign: 'center', marginTop: 4 },
   templateCard: {
     backgroundColor: colors.card,

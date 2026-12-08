@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
@@ -133,13 +133,13 @@ const styles = StyleSheet.create({
   },
   appName: {
     fontSize: 36,
-    fontWeight: 'bold',
+    fontFamily: fonts.display,
     color: colors.text,
     letterSpacing: -1,
   },
   tagline: {
     fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fonts.displayBold,
     color: colors.text,
     textAlign: 'center',
     marginTop: spacing.sm,
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   proofChiffre: {
     fontSize: 24,
-    fontWeight: '800',
+    fontFamily: fonts.display,
     color: colors.primaryLight,
     lineHeight: 30,
     marginBottom: 4,

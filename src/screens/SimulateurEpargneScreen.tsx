@@ -3,7 +3,7 @@ import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { colors, radius, spacing } from '../theme';
+import { colors, radius, spacing, fonts } from '../theme';
 import { loadProfile, loadTransactions } from '../utils/storage';
 import Icone from '../components/Icone';
 import { UserProfile, Transaction } from '../types';
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
 
   amountRow:  { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
   amountInput: {
-    fontSize: 32, fontWeight: 'bold', color: colors.text,
+    fontSize: 32, fontFamily: fonts.display, color: colors.text,
     backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1,
     borderColor: colors.border, padding: 12, minWidth: 120, textAlign: 'center',
   },
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md, borderWidth: 1.5, borderColor: 'rgba(124, 58, 237, 0.3)', alignItems: 'center',
   },
   resultTitle:  { fontSize: 14, color: colors.textSecondary, marginBottom: 4 },
-  resultAmount: { fontSize: 40, fontWeight: 'bold', color: colors.text, marginBottom: spacing.sm },
+  resultAmount: { fontSize: 40, fontFamily: fonts.display, color: colors.text, marginBottom: spacing.sm },
 
   inflationToggle:     { marginBottom: spacing.sm },
   inflationToggleText: { fontSize: 12, color: colors.textMuted, textDecorationLine: 'underline' },
