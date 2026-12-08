@@ -11,13 +11,15 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserProfile, RootStackParamList } from '../types';
-import { loadProfile, saveProfile } from '../utils/storage';
-import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, totalAnnuelMax, formatEuros, rangAide } from '../data/aidesData';
+import { loadProfile, saveProfile, loadChecklist } from '../utils/storage';
+import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, decomposerTotal, formatEuros, rangAide } from '../data/aidesData';
+import { MARCHE_DE_L_AIDE } from '../data/marchesArgent';
+import { Ionicons } from '@expo/vector-icons';
 import { getAidesDomicileEtEtudes, AideLocale } from '../data/aidesLocales';
 import BoutonSignaler from '../components/BoutonSignaler';
 import InscriptionLettre from '../components/InscriptionLettre';
 import Icone from '../components/Icone';
-import { colors, radius, spacing } from '../theme';
+import { colors, fonts, radius, spacing } from '../theme';
 
 // Mapping aide nationale ID → guide ID
 const AIDE_TO_GUIDE: Record<string, string> = {
@@ -26,6 +28,14 @@ const AIDE_TO_GUIDE: Record<string, string> = {
   visale: 'premier-appart-demarches',
   bourse: 'declaration-impots',
 };
+
+/**
+ * Écran Aides « V4.1 » (déc. 2026), même logique que l'accueil :
+ *   - en grand, seulement la somme probable (jamais le maximum : un gros total
+ *     fait croire qu'on l'a déjà) ; le « à vérifier » reste en petit ;
+ *   - une seule aide mise en avant, avec un seul bouton ;
+ *   - chaque aide porte son état : à demander, à vérifier, envoyée, reçue.
+ */
 
 // Extrait le montant principal d'une string "~150 €/mois" → 150
 function parseMontant(str?: string): number {
@@ -53,19 +63,22 @@ export default function AidesScreen() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [aides, setAides] = useState<AideResult[]>([]);
   const [aidesLocales, setAidesLocales] = useState<(AideLocale & { origine: 'domicile' | 'etudes' })[]>([]);
+  const [marchesFaites, setMarchesFaites] = useState<string[]>([]);
   const [vedetteExpanded, setVedetteExpanded] = useState(false);
+  const [descOuverte, setDescOuverte] = useState(false);
   const [expandedSecondaryId, setExpandedSecondaryId] = useState<string | null>(null);
   const [showAllAides, setShowAllAides] = useState(false);
 
+  const trier = (results: AideResult[]) => [...results].sort((a, b) =>
+    rangAide(a) - rangAide(b) || parseMontant(b.montantEstime) - parseMontant(a.montantEstime));
+
   useFocusEffect(
     useCallback(() => {
-      loadProfile().then((p) => {
+      Promise.all([loadProfile(), loadChecklist()]).then(([p, cl]) => {
+        setMarchesFaites((cl ?? []).filter((c) => c.checked).map((c) => c.id));
         if (p) {
           setProfile(p);
-          const results = simulerAides(p);
-          const sorted = [...results].sort((a, b) =>
-            rangAide(a) - rangAide(b) || parseMontant(b.montantEstime) - parseMontant(a.montantEstime));
-          setAides(sorted);
+          setAides(trier(simulerAides(p)));
           setAidesLocales(
             getAidesDomicileEtEtudes(
               { ville: p.ville, departement: p.departement, region: p.region },
@@ -86,10 +99,7 @@ export default function AidesScreen() {
     await saveProfile(updated);
     setProfile(updated);
     setVedetteExpanded(false);
-    const results = simulerAides(updated);
-    const sorted = [...results].sort((a, b) =>
-      rangAide(a) - rangAide(b) || parseMontant(b.montantEstime) - parseMontant(a.montantEstime));
-    setAides(sorted);
+    setAides(trier(simulerAides(updated)));
   };
 
   if (!profile) {
@@ -104,42 +114,40 @@ export default function AidesScreen() {
   const actionables = aides
     .filter((a) => a.eligible !== 'non')
     .filter((a) => !claimedAids.includes(a.id));
+  const recues = aides.filter((a) => claimedAids.includes(a.id));
   const nonEligible = aides.filter((a) => a.eligible === 'non');
   // Une aide « peu probable » ne doit jamais être présentée comme la bonne nouvelle du jour.
   const vedette = actionables.find((a) => a.certitude !== 'peu-probable');
   const secondaires = actionables.filter((a) => a !== vedette);
 
-  // Total mensuel cumulé des aides secondaires (borne basse et haute)
-  const totalSecondairesMin = secondaires.reduce((sum, a) => sum + (a.montantMensuelMin ?? 0), 0);
-  const totalSecondairesMax = secondaires.reduce((sum, a) => sum + (a.montantMensuelMax ?? 0), 0);
+  // Le chiffre en grand : la même somme que sur l'accueil.
+  const detail = decomposerTotal(aides, claimedAids);
+  const sur = detail.probable > 0;
+  const montant = sur ? detail.probable : detail.aVerifier;
 
-  // Total annuel, borne haute : la promesse en un chiffre.
-  const totalAnnuelMaxValeur = totalAnnuelMax(aides, claimedAids);
-  const totalAnnuelTexte = formatEuros(totalAnnuelMaxValeur);
+  const shortName = (a: AideResult) => a.name.split(' (')[0];
+  const shortVedetteName = vedette ? shortName(vedette) : '';
+  const mensuel = (a: AideResult) => (a.montantEstime ?? '').replace(/^~\s*/, '≈ ');
 
-  // Intro centrée sur la vedette
-  const firstName = profile.firstName
-    ? profile.firstName.charAt(0).toUpperCase() + profile.firstName.slice(1)
-    : null;
-  const shortVedetteName = vedette?.name.split(' (')[0] ?? '';
-  const isEstimated = vedette?.montantEstime?.startsWith('~');
-  const friendlyAmount = isEstimated
-    ? vedette!.montantEstime!.replace('~', 'environ ')
-    : null;
-  const introLine = vedette
-    ? friendlyAmount
-      ? `Tu pourrais toucher ${friendlyAmount} ${deElision(shortVedetteName)}.`
-      : `Ta première priorité : ${shortVedetteName}.`
-    : 'On n\'a pas trouvé d\'aide évidente — mais ça vaut toujours le coup de vérifier.';
-
-  const ELIGIBLE_BADGE = { label: 'Éligible', color: colors.success, bg: colors.successBg };
-  const MAYBE_BADGE = { label: 'À vérifier', color: colors.warning, bg: 'rgba(245,158,11,0.12)' };
-  const PROBABLE_BADGE = { label: 'Probable', color: colors.success, bg: colors.successBg };
-  const PEU_PROBABLE_BADGE = { label: 'Peu probable', color: colors.textMuted, bg: 'rgba(120,120,128,0.12)' };
-  const getBadge = (aide: AideResult) =>
-    aide.certitude === 'peu-probable' ? PEU_PROBABLE_BADGE
-      : aide.certitude === 'probable' ? PROBABLE_BADGE
-      : aide.eligible === 'oui' ? ELIGIBLE_BADGE : MAYBE_BADGE;
+  // L'état de chaque aide, du point de vue de ce que la personne a fait.
+  type Etat = { label: string; icone: keyof typeof Ionicons.glyphMap; fond: string; couleur: string };
+  const etatDe = (a: AideResult): Etat => {
+    if (claimedAids.includes(a.id)) return { label: 'Reçue', icone: 'checkmark', fond: colors.successBg, couleur: colors.success };
+    if (MARCHE_DE_L_AIDE[a.id] && marchesFaites.includes(MARCHE_DE_L_AIDE[a.id]))
+      return { label: 'Envoyée', icone: 'arrow-forward', fond: 'rgba(124,58,237,0.22)', couleur: '#C4B5FD' };
+    if (a.certitude === 'peu-probable') return { label: 'Peu probable', icone: 'remove', fond: 'rgba(120,120,128,0.14)', couleur: colors.textMuted };
+    if (a.eligible === 'oui') return { label: 'À demander', icone: 'arrow-down', fond: colors.goldBg, couleur: colors.goldText };
+    return { label: 'À vérifier', icone: 'help', fond: 'rgba(255,255,255,0.07)', couleur: colors.textSecondary };
+  };
+  const Pastille = ({ aide }: { aide: AideResult }) => {
+    const e = etatDe(aide);
+    return (
+      <View style={[styles.pastille, { backgroundColor: e.fond }]}>
+        <Ionicons name={e.icone} size={12} color={e.couleur} />
+        <Text style={[styles.pastilleTexte, { color: e.couleur }]}>{e.label}</Text>
+      </View>
+    );
+  };
 
   const localAides = aidesLocales.filter((a) => a.eligibilite !== 'non-eligible');
   const allHiddenCount = nonEligible.length + localAides.length;
@@ -149,124 +157,118 @@ export default function AidesScreen() {
     day: 'numeric', month: 'long', year: 'numeric',
   });
 
+  const Etapes = ({ aide }: { aide: AideResult }) => (
+    <View style={styles.section}>
+      <Text style={styles.sectionLabel}>Comment l'obtenir</Text>
+      {aide.commentFaire.map((step, i) => (
+        <View key={i} style={styles.etape}>
+          <View style={styles.etapeNum}><Text style={styles.etapeNumTexte}>{i + 1}</Text></View>
+          <Text style={styles.etapeTexte}>{step}</Text>
+        </View>
+      ))}
+    </View>
+  );
+
+  const Liens = ({ aide, fiche }: { aide: AideResult; fiche: string }) => (
+    <View style={styles.liens}>
+      <TouchableOpacity role="link" style={styles.lienPrincipal} onPress={() => Linking.openURL(aide.lien)} activeOpacity={0.85}>
+        <Text style={styles.lienPrincipalTexte}>{aide.lienLabel}</Text>
+        <Ionicons name="open-outline" size={15} color={colors.white} />
+      </TouchableOpacity>
+      {AIDE_TO_GUIDE[aide.id] && (
+        <TouchableOpacity role="button" style={styles.lienSecondaire}
+          onPress={() => navigation.navigate('GuideDetail', { guideId: AIDE_TO_GUIDE[aide.id] })}>
+          <Text style={styles.lienSecondaireTexte}>{fiche}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
-      {/* ── Niveau 0 : le total, en gros ── */}
-      {totalAnnuelMaxValeur > 0 && (
-        <View style={styles.totalCard}>
-          <Text style={styles.totalCardLabel}>Ce que tu pourrais toucher</Text>
-          <Text style={styles.totalCardAmount}>jusqu'à {totalAnnuelTexte} € par an</Text>
-          <Text style={styles.totalCardNote}>Estimation selon tes réponses. Le montant exact se vérifie sur les sites officiels.</Text>
+      {/* ── Le chiffre : la somme probable, comme sur l'accueil ── */}
+      {montant > 0 && (
+        <View style={styles.tete}>
+          <Text style={styles.teteLabel}>{sur ? 'Ce que tu peux demander, sur un an' : 'À vérifier, sur un an'}</Text>
+          <Text style={styles.teteMontant} adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            {formatEuros(montant)}<Text style={styles.teteEuro}> €</Text>
+          </Text>
+          <Text style={styles.teteSous}>
+            ≈ {formatEuros(Math.round(montant / 12))} €/mois
+            {sur && detail.aVerifier > 0 ? `  ·  + ${formatEuros(detail.aVerifier)} € à vérifier` : ''}
+          </Text>
         </View>
       )}
 
-      {/* ── Niveau 1 : Une seule promesse ── */}
-      <View style={styles.intro}>
-        <Text style={styles.introTitle}>
-          {vedette
-            ? `Bonne nouvelle${firstName ? ` ${firstName}` : ''} !`
-            : `Voilà ta situation${firstName ? `, ${firstName}` : ''}.`}
-        </Text>
-        <Text style={styles.introSub}>{introLine}</Text>
-        {vedette && (
-          <Text style={styles.introCue}>
-            C'est l'aide la plus probable dans ta situation.
-          </Text>
-        )}
-      </View>
-
-      {/* ── Niveau 2 : Une seule action — vedette collapsée par défaut ── */}
+      {/* ── Une seule aide en avant, un seul bouton ── */}
       {vedette && (
-        <View style={styles.vedetteCard}>
-          {/* Header de la carte */}
+        <View style={[styles.vedette, etatDe(vedette).label === 'À demander' && styles.vedetteOr]}>
+          <Text style={styles.surTitre}>Commence par ça</Text>
           <View style={styles.vedetteTop}>
-            <Icone name={vedette.emoji} style={styles.vedetteEmoji} />
+            <View style={styles.rond}><Icone name={vedette.emoji} size={22} color={colors.goldText} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.vedetteName}>{vedette.name}</Text>
-              <View style={styles.vedetteBadgeRow}>
-                <View style={[styles.badge, { backgroundColor: getBadge(vedette).bg }]}>
-                  <Text style={[styles.badgeText, { color: getBadge(vedette).color }]}>
-                    {getBadge(vedette).label}
-                  </Text>
-                </View>
-                {vedette.montantEstime && (
-                  <Text style={styles.vedetteMontant}>{vedette.montantEstime}</Text>
-                )}
-              </View>
+              <Text style={styles.vedetteNom} aria-label={vedette.name}>{shortVedetteName}</Text>
+              {vedette.montantEstime && <Text style={styles.vedetteMontant}>{mensuel(vedette)}</Text>}
             </View>
+            <Pastille aide={vedette} />
           </View>
 
-          {/* Description — tronquée si fermé */}
-          <Text style={styles.vedetteDesc} numberOfLines={vedetteExpanded ? undefined : 2}>
-            {vedette.description}
-          </Text>
-
-          {/* Détails — uniquement si ouvert */}
           {vedetteExpanded && (
             <>
-              <View style={styles.section}>
-                <Text style={styles.sectionLabel}>Comment l'obtenir</Text>
-                {vedette.commentFaire.map((step, i) => (
-                  <Text key={i} style={styles.step}>{i + 1}. {step}</Text>
-                ))}
-              </View>
+              <Etapes aide={vedette} />
               {AIDE_DOCS[vedette.id] && (
                 <View style={styles.section}>
-                  <Text style={styles.sectionLabel}>Documents à préparer</Text>
-                  {AIDE_DOCS[vedette.id].map((doc, i) => (
-                    <Text key={i} style={styles.step}>• {doc}</Text>
-                  ))}
+                  <Text style={styles.sectionLabel}>À préparer</Text>
+                  <View style={styles.docs}>
+                    {AIDE_DOCS[vedette.id].map((doc, i) => (
+                      <View key={i} style={styles.doc}>
+                        <Ionicons name="document-text-outline" size={13} color={colors.textSecondary} />
+                        <Text style={styles.docTexte}>{doc}</Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
               )}
-              <View style={styles.vedetteActions}>
-                <TouchableOpacity role="link"
-                  style={styles.ctaPrimary}
-                  onPress={() => Linking.openURL(vedette.lien)}
-                >
-                  <Text style={styles.ctaPrimaryText}>{vedette.lienLabel}</Text>
+              <Liens aide={vedette} fiche="Fiche pratique" />
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>Bon à savoir</Text>
+                <Text style={styles.desc} numberOfLines={descOuverte ? undefined : 3}>{vedette.description}</Text>
+                <TouchableOpacity role="button" onPress={() => setDescOuverte(!descOuverte)} hitSlop={8}>
+                  <Text style={styles.lireSuite}>{descOuverte ? 'Réduire' : 'Lire la suite'}</Text>
                 </TouchableOpacity>
-                {AIDE_TO_GUIDE[vedette.id] && (
-                  <TouchableOpacity role="button"
-                    style={styles.ctaSecondary}
-                    onPress={() => navigation.navigate('GuideDetail', { guideId: AIDE_TO_GUIDE[vedette.id] })}
-                  >
-                    <Text style={styles.ctaSecondaryText}>Fiche pratique</Text>
-                  </TouchableOpacity>
-                )}
               </View>
             </>
           )}
 
-          {/* CTA principal — expand/collapse */}
           <TouchableOpacity
-            style={styles.ctaExpand}
+            style={[styles.bouton, etatDe(vedette).label === 'À demander' ? styles.boutonOr : styles.boutonViolet, vedetteExpanded && styles.boutonDiscret]}
             onPress={() => setVedetteExpanded(!vedetteExpanded)}
             activeOpacity={0.85}
             role="button"
             aria-expanded={vedetteExpanded}
             aria-label={`Voir comment obtenir ${vedette.name}`}
           >
-            <Text style={styles.ctaExpandText}>
-              {vedetteExpanded ? '▲ Masquer' : 'Voir comment l\'obtenir →'}
+            <Text style={[styles.boutonTexte, etatDe(vedette).label === 'À demander' && !vedetteExpanded && { color: colors.onGold }]}>
+              {vedetteExpanded ? 'Masquer' : 'Comment l\'obtenir'}
             </Text>
+            <Ionicons
+              name={vedetteExpanded ? 'chevron-up' : 'chevron-down'}
+              size={16}
+              color={etatDe(vedette).label === 'À demander' && !vedetteExpanded ? colors.onGold : colors.white}
+            />
           </TouchableOpacity>
 
-          {/* CTA secondaire — déjà obtenue */}
-          <TouchableOpacity role="button"
-            style={styles.ctaClaimed}
-            onPress={() => handleClaim(vedette.id)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.ctaClaimedText}>✓ Je l'ai déjà</Text>
+          <TouchableOpacity role="button" style={styles.dejaLa} onPress={() => handleClaim(vedette.id)} activeOpacity={0.7}>
+            <Text style={styles.dejaLaTexte}>Je la touche déjà</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {/* ── CTA chat contextuel ── */}
+      {/* ── Une question → le Parrain ── */}
       {vedette && (
         <TouchableOpacity role="button"
-          style={styles.chatCtaCard}
+          style={styles.parrain}
           onPress={async () => {
             await AsyncStorage.setItem(
               '@kichtapp_pending_chat',
@@ -276,33 +278,17 @@ export default function AidesScreen() {
           }}
           activeOpacity={0.85}
         >
-          <Text style={styles.chatCtaText}>
-            On commence par {shortVedetteName} ?
-          </Text>
-          <Text style={styles.chatCtaArrow}>→</Text>
+          <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.primaryLight} />
+          <Text style={styles.parrainTexte}>Une question sur {deElision(shortVedetteName).replace(/^de /, 'la ').replace(/^d'/, "l'")} ? Demande au Parrain</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
         </TouchableOpacity>
       )}
 
-      {/* ── Niveau 3 : Autres aides — compactes ── */}
+      {/* ── Les autres aides : une ligne chacune ── */}
       {secondaires.length > 0 && (
         <>
-          <View style={styles.totalBanner}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.totalBannerLabel}>
-                TU PEUX AUSSI VÉRIFIER {secondaires.length} AUTRE{secondaires.length > 1 ? 'S' : ''} AIDE{secondaires.length > 1 ? 'S' : ''}
-              </Text>
-              {totalSecondairesMin > 0 && (
-                <Text style={styles.totalBannerAmount}>
-                  Potentiel cumulé :{' '}
-                  {totalSecondairesMin === totalSecondairesMax
-                    ? `~${totalSecondairesMin} €/mois`
-                    : `~${totalSecondairesMin} à ${totalSecondairesMax} €/mois`}
-                </Text>
-              )}
-            </View>
-          </View>
+          <Text style={styles.titreSection}>Tes autres aides</Text>
           {secondaires.map((aide) => {
-            const badge = getBadge(aide);
             const isOpen = expandedSecondaryId === aide.id;
             return (
               // Le bouton de signalement est rendu HORS de la carte : imbriqué
@@ -311,49 +297,26 @@ export default function AidesScreen() {
               // et le natif, donc autant ne pas en dépendre.
               <View key={aide.id}>
               <TouchableOpacity role="button"
-                style={styles.secondaryCard}
+                style={styles.ligne}
                 onPress={() => setExpandedSecondaryId(isOpen ? null : aide.id)}
                 activeOpacity={0.8}
+                aria-expanded={isOpen}
               >
-                <View style={styles.secondaryTop}>
-                  <Icone name={aide.emoji} style={styles.secondaryEmoji} />
+                <View style={styles.ligneTop}>
+                  <View style={styles.rondPetit}><Icone name={aide.emoji} size={18} /></View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.secondaryName}>{aide.name}</Text>
-                    {!isOpen && aide.montantEstime && (
-                      <Text style={styles.secondaryMontantLine}>{aide.montantEstime}</Text>
-                    )}
+                    <Text style={styles.ligneNom}>{shortName(aide)}</Text>
+                    {aide.montantEstime && <Text style={styles.ligneMontant}>{mensuel(aide)}</Text>}
                   </View>
-                  {isOpen && (
-                    <View style={[styles.badge, { backgroundColor: badge.bg, alignSelf: 'flex-start' }]}>
-                      <Text style={[styles.badgeText, { color: badge.color }]}>{badge.label}</Text>
-                    </View>
-                  )}
-                  <Text style={styles.chevron}>{isOpen ? '▲' : '▼'}</Text>
+                  <Pastille aide={aide} />
+                  <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
                 </View>
 
                 {isOpen && (
-                  <View style={styles.expandedContent}>
-                    <Text style={styles.secondaryDesc}>{aide.description}</Text>
-                    <Text style={[styles.sectionLabel, { marginTop: 12 }]}>Comment faire</Text>
-                    {aide.commentFaire.map((step, i) => (
-                      <Text key={i} style={styles.step}>{i + 1}. {step}</Text>
-                    ))}
-                    <View style={styles.vedetteActions}>
-                      <TouchableOpacity role="link"
-                        style={styles.ctaPrimary}
-                        onPress={() => Linking.openURL(aide.lien)}
-                      >
-                        <Text style={styles.ctaPrimaryText}>{aide.lienLabel}</Text>
-                      </TouchableOpacity>
-                      {AIDE_TO_GUIDE[aide.id] && (
-                        <TouchableOpacity role="button"
-                          style={styles.ctaSecondary}
-                          onPress={() => navigation.navigate('GuideDetail', { guideId: AIDE_TO_GUIDE[aide.id] })}
-                        >
-                          <Text style={styles.ctaSecondaryText}>Fiche</Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
+                  <View style={styles.deplie}>
+                    <Text style={styles.desc}>{aide.description}</Text>
+                    <Etapes aide={aide} />
+                    <Liens aide={aide} fiche="Fiche" />
                   </View>
                 )}
               </TouchableOpacity>
@@ -370,18 +333,34 @@ export default function AidesScreen() {
         </>
       )}
 
+      {/* ── Ce qui tombe déjà ── */}
+      {recues.length > 0 && (
+        <>
+          <Text style={styles.titreSection}>Tu les touches déjà</Text>
+          {recues.map((aide) => (
+            <View key={aide.id} style={styles.ligne}>
+              <View style={styles.ligneTop}>
+                <View style={styles.rondPetit}><Icone name={aide.emoji} size={18} color={colors.success} /></View>
+                <Text style={[styles.ligneNom, { flex: 1 }]}>{shortName(aide)}</Text>
+                <Pastille aide={aide} />
+              </View>
+            </View>
+          ))}
+        </>
+      )}
+
       {/* ── Tout le reste derrière un toggle ── */}
       {allHiddenCount > 0 && (
         <TouchableOpacity role="button"
           style={styles.showMoreBtn}
           onPress={() => setShowAllAides(!showAllAides)}
           activeOpacity={0.7}
+          aria-expanded={showAllAides}
         >
           <Text style={styles.showMoreText}>
-            {showAllAides
-              ? '▲ Réduire'
-              : `▼ Voir toutes mes aides (+${allHiddenCount})`}
+            {showAllAides ? 'Réduire' : `Voir toutes les aides (+${allHiddenCount})`}
           </Text>
+          <Ionicons name={showAllAides ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textMuted} />
         </TouchableOpacity>
       )}
 
@@ -390,36 +369,36 @@ export default function AidesScreen() {
           {/* Aides locales */}
           {localAides.length > 0 && (
             <>
-              <Text style={styles.sectionTitle}>Aides dans ta ville</Text>
+              <Text style={styles.titreSection}>Dans ta ville</Text>
               {localAides.slice(0, 3).map((aide) => (
                 <View key={aide.id}>
                 <TouchableOpacity role="link"
-                  style={styles.secondaryCard}
+                  style={styles.ligne}
                   onPress={() => {
                     const url = aide.demarche.startsWith('http') ? aide.demarche : 'https://' + aide.demarche;
                     Linking.openURL(url);
                   }}
                   activeOpacity={0.8}
                 >
-                  <View style={styles.secondaryTop}>
-                    <Icone name={aide.emoji} style={styles.secondaryEmoji} />
+                  <View style={styles.ligneTop}>
+                    <View style={styles.rondPetit}><Icone name={aide.emoji} size={18} /></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.secondaryName}>{aide.nom}</Text>
+                      <Text style={styles.ligneNom}>{aide.nom}</Text>
                       {/* Sans cette mention, une aide de la ville d'études aurait
                           l'air d'être une aide du domicile — et inversement. */}
                       {aide.origine === 'etudes' && (
                         <Text style={styles.origineEtudes}>Dans ta ville d'études</Text>
                       )}
-                      <Text style={styles.secondaryMontantLine}>{aide.montant}</Text>
+                      <Text style={styles.ligneMontant}>{aide.montant}</Text>
                       {/* Un montant sans source vérifiée ne doit pas être présenté
                           comme un fait : les tarifs locaux changent chaque année. */}
                       <Text style={aide.verifieLe ? styles.verifOk : styles.verifTodo}>
                         {aide.verifieLe
                           ? `Vérifié le ${new Date(aide.verifieLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`
-                          : 'Montant indicatif — confirme sur le site'}
+                          : 'Montant indicatif, confirme sur le site'}
                       </Text>
                     </View>
-                    <Text style={styles.chevron}>→</Text>
+                    <Ionicons name="open-outline" size={16} color={colors.textMuted} />
                   </View>
                 </TouchableOpacity>
                 <BoutonSignaler
@@ -436,17 +415,14 @@ export default function AidesScreen() {
           {/* Non éligibles */}
           {nonEligible.length > 0 && (
             <>
-              <Text style={styles.sectionTitle}>Non éligible</Text>
+              <Text style={styles.titreSection}>Pas pour toi, pour l'instant</Text>
               {nonEligible.map((aide) => (
-                <View key={aide.id} style={[styles.secondaryCard, { opacity: 0.5 }]}>
-                  <View style={styles.secondaryTop}>
-                    <Icone name={aide.emoji} style={styles.secondaryEmoji} />
+                <View key={aide.id} style={[styles.ligne, { opacity: 0.55 }]}>
+                  <View style={styles.ligneTop}>
+                    <View style={styles.rondPetit}><Icone name={aide.emoji} size={18} color={colors.textMuted} /></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.secondaryName}>{aide.name}</Text>
-                      <Text style={styles.secondaryDesc} numberOfLines={1}>{aide.description}</Text>
-                    </View>
-                    <View style={[styles.badge, { backgroundColor: 'rgba(107,114,128,0.12)' }]}>
-                      <Text style={[styles.badgeText, { color: colors.textMuted }]}></Text>
+                      <Text style={styles.ligneNom}>{shortName(aide)}</Text>
+                      <Text style={styles.desc} numberOfLines={1}>{aide.description}</Text>
                     </View>
                   </View>
                 </View>
@@ -466,7 +442,7 @@ export default function AidesScreen() {
         </Text>
         <Text style={[styles.disclaimerText, { marginTop: 6 }]}>
           {baremesPerimes()
-            ? `Barèmes vérifiés le ${majFr} — ils ont plus d'un an et peuvent avoir changé. Vérifie sur le site officiel.`
+            ? `Barèmes vérifiés le ${majFr}. Ils ont plus d'un an et peuvent avoir changé : vérifie sur le site officiel.`
             : `Barèmes vérifiés le ${majFr}.`}
         </Text>
       </View>
@@ -479,130 +455,85 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.md, paddingBottom: 48 },
 
-  // Niveau 1 — intro
-  intro: { marginBottom: spacing.lg },
-  // La salutation n'est pas le message — le montant l'est. Elle passe en amorce
-  // discrète pour que la promesse chiffrée porte seule le haut de l'écran.
-  introTitle: { fontSize: 15, fontWeight: '700', color: colors.textSecondary, marginBottom: 6 },
-  introSub: { fontSize: 24, fontWeight: '800', color: colors.text, lineHeight: 31, marginBottom: 6 },
-  introCue: { fontSize: 13, color: colors.textMuted, lineHeight: 19, marginTop: 4 },
+  // Le chiffre
+  tete: { alignItems: 'center', paddingTop: 8, paddingBottom: 22 },
+  teteLabel: { fontSize: 14, color: colors.textSecondary, marginBottom: 2 },
+  teteMontant: { fontFamily: fonts.display, fontSize: 60, color: colors.text, letterSpacing: -2 },
+  teteEuro: { fontFamily: fonts.display, fontSize: 40, color: colors.primaryLight },
+  teteSous: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
 
-  // Niveau 2 — vedette
-  vedetteCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    borderWidth: 1.5,
-    borderColor: 'rgba(16, 185, 129, 0.45)',
-    marginBottom: spacing.md,
+  // La vedette
+  vedette: {
+    backgroundColor: colors.card, borderRadius: 24, padding: 18,
+    borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md,
   },
-  vedetteTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: spacing.sm },
-  vedetteEmoji: { fontSize: 26, marginTop: 2 },
-  vedetteName: { fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 6 },
-  vedetteBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  // Blanc plutôt que vert : la bordure et le badge portent déjà le signal
-  // « éligible ». Trois verts empilés ne hiérarchisent plus rien.
-  vedetteMontant: { fontSize: 17, fontWeight: '800', color: colors.text },
-  vedetteDesc: { fontSize: 14, color: colors.textSecondary, lineHeight: 21, marginBottom: spacing.sm },
-  vedetteActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap' },
+  vedetteOr: { borderColor: 'rgba(251,191,36,0.35)' },
+  surTitre: { fontSize: 13, fontWeight: '700', color: colors.goldText, marginBottom: 12 },
+  vedetteTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rond: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.goldBg, alignItems: 'center', justifyContent: 'center' },
+  vedetteNom: { fontFamily: fonts.displayBold, fontSize: 19, color: colors.text },
+  vedetteMontant: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: 2 },
 
-  // Sections internes (détails dépliés)
-  section: { marginTop: spacing.md },
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: colors.text, marginBottom: 6 },
-  step: { fontSize: 13, color: colors.textSecondary, lineHeight: 22, paddingLeft: 2 },
+  pastille: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+  pastilleTexte: { fontSize: 12, fontWeight: '700' },
 
-  // Badge
-  badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.full },
-  badgeText: { fontSize: 12, fontWeight: '600' },
+  section: { marginTop: 18 },
+  sectionLabel: { fontSize: 13, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  etape: { flexDirection: 'row', gap: 10, marginBottom: 8, alignItems: 'flex-start' },
+  etapeNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(124,58,237,0.22)', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  etapeNumTexte: { fontSize: 12, fontWeight: '800', color: '#C4B5FD' },
+  etapeTexte: { flex: 1, fontSize: 14, color: colors.textSecondary, lineHeight: 21 },
+  docs: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  doc: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.cardLight, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  docTexte: { fontSize: 12, color: colors.textSecondary },
+  desc: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
+  lireSuite: { fontSize: 13, color: colors.primaryLight, fontWeight: '600', marginTop: 4 },
 
-  // CTA vedette
-  ctaExpand: {
-    marginTop: spacing.md,
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    paddingVertical: 14,
-    alignItems: 'center',
+  liens: { gap: spacing.sm, marginTop: 16 },
+  lienPrincipal: {
+    flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 12,
   },
-  ctaExpandText: { color: colors.white, fontWeight: '700', fontSize: 15 },
-  ctaClaimed: { marginTop: spacing.sm, alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16 },
-  ctaClaimedText: { fontSize: 13, color: colors.textMuted, fontWeight: '500', textDecorationLine: 'underline' },
-
-  // CTA liens (dépliés)
-  ctaPrimary: {
-    flex: 1, backgroundColor: colors.primaryGlow, borderRadius: radius.md, padding: 12,
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(124,58,237,0.3)',
-  },
-  ctaPrimaryText: { color: colors.primaryLight, fontWeight: '600', fontSize: 13 },
-  ctaSecondary: {
-    flex: 1, backgroundColor: 'rgba(16,185,129,0.1)', borderRadius: radius.md, padding: 12,
-    alignItems: 'center', borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)',
-  },
-  ctaSecondaryText: { color: colors.success, fontWeight: '600', fontSize: 13 },
-
-  // CTA chat
-  chatCtaCard: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.border, paddingVertical: 14, paddingHorizontal: spacing.md,
-    // Pas de marge basse ici : `totalBanner` porte déjà l'écart de section.
-    // Les marges ne fusionnent pas en React Native — les deux cumulaient 48px.
-  },
-  chatCtaText: { fontSize: 14, fontWeight: '600', color: colors.text, flex: 1 },
-  chatCtaArrow: { fontSize: 16, color: colors.primaryLight, fontWeight: '700', marginLeft: 8 },
-
-  totalCard: {
-    backgroundColor: colors.primaryDark,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  totalCardLabel: { fontSize: 14, color: '#E9DDFF', fontWeight: '600', marginBottom: 4 },
-  totalCardAmount: { fontSize: 26, color: colors.white, fontWeight: '800' },
-  totalCardNote: { fontSize: 13, color: '#E9DDFF', marginTop: 6, lineHeight: 18 },
-  // Bandeau total secondaires
-  totalBanner: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(124, 58, 237, 0.07)',
-    borderRadius: radius.lg, borderWidth: 1,
-    borderColor: 'rgba(124, 58, 237, 0.2)',
-    paddingVertical: 12, paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm, marginTop: spacing.lg,
-  },
-  totalBannerLabel: {
-    fontSize: 11, fontWeight: '700', color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 3,
-  },
-  totalBannerAmount: {
-    fontSize: 15, fontWeight: '800', color: colors.primaryLight,
-  },
-
-  // Niveau 3 — secondaires
-  sectionTitle: {
-    fontSize: 13, fontWeight: '700', color: colors.textMuted,
-    textTransform: 'uppercase', letterSpacing: 1,
-    marginBottom: spacing.sm, marginTop: spacing.lg,
-  },
-  secondaryCard: {
-    backgroundColor: colors.card, borderRadius: radius.lg,
+  lienPrincipalTexte: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  lienSecondaire: {
+    justifyContent: 'center', alignItems: 'center', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16,
     borderWidth: 1, borderColor: colors.border,
-    padding: spacing.md, marginBottom: spacing.sm,
   },
-  secondaryTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  secondaryEmoji: { fontSize: 22 },
-  secondaryName: { fontSize: 15, fontWeight: '600', color: colors.text },
-  secondaryMontantLine: { fontSize: 13, color: colors.primaryLight, fontWeight: '600', marginTop: 3 },
+  lienSecondaireTexte: { color: colors.text, fontWeight: '600', fontSize: 14 },
+
+  bouton: { marginTop: 18, borderRadius: 16, paddingVertical: 15, flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center' },
+  boutonOr: { backgroundColor: colors.gold },
+  boutonViolet: { backgroundColor: colors.primary },
+  boutonDiscret: { backgroundColor: colors.cardLight },
+  boutonTexte: { color: colors.white, fontWeight: '800', fontSize: 16 },
+  dejaLa: { marginTop: 8, alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16 },
+  dejaLaTexte: { fontSize: 13, color: colors.textMuted, fontWeight: '500', textDecorationLine: 'underline' },
+
+  parrain: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.border,
+    paddingVertical: 14, paddingHorizontal: spacing.md,
+  },
+  parrainTexte: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+
+  // Listes
+  titreSection: { fontFamily: fonts.displayBold, fontSize: 19, color: colors.text, marginTop: 28, marginBottom: 10 },
+  ligne: {
+    backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.border,
+    padding: 14, marginBottom: spacing.sm,
+  },
+  ligneTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  rondPetit: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(124,58,237,0.14)', alignItems: 'center', justifyContent: 'center' },
+  ligneNom: { fontSize: 15, fontWeight: '700', color: colors.text },
+  ligneMontant: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
   origineEtudes: { fontSize: 11, color: colors.primaryLight, marginTop: 1, marginBottom: 1 },
   verifOk:   { fontSize: 11, color: colors.textMuted, marginTop: 3 },
   verifTodo: { fontSize: 11, color: colors.warning, marginTop: 3, fontWeight: '500' },
-  secondaryDesc: { fontSize: 12, color: colors.textMuted, lineHeight: 18, marginTop: 6 },
-  chevron: { fontSize: 12, color: colors.textMuted, marginLeft: 4 },
-  expandedContent: { marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  deplie: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
 
-  // Toggle "Voir toutes mes aides"
-  showMoreBtn: { paddingVertical: spacing.md, alignItems: 'center', marginTop: spacing.sm },
-  showMoreText: { fontSize: 13, color: colors.textMuted, fontWeight: '500' },
+  showMoreBtn: { flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center', paddingVertical: spacing.md, marginTop: spacing.sm },
+  showMoreText: { fontSize: 13, color: colors.textMuted, fontWeight: '600' },
 
-  // Disclaimer
   disclaimer: {
     backgroundColor: colors.cardLight, borderRadius: radius.md,
     padding: spacing.sm, marginTop: spacing.lg,

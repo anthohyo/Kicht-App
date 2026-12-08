@@ -13,6 +13,7 @@ import { simulerAides, decomposerTotal, formatEuros } from '../data/aidesData';
 import { vibreLeger, vibreSucces } from '../utils/vibre';
 import { programmerSuiviAPL } from '../utils/notifications';
 import Logo from '../components/Logo';
+import { MARCHES_ARGENT, MARCHE_DE_L_AIDE } from '../data/marchesArgent';
 import { introFinie, surFinIntro } from '../utils/intro';
 
 /**
@@ -22,9 +23,6 @@ import { introFinie, surFinIntro } from '../utils/intro';
  *   3. Une échéance, si elle existe.
  * Le détail (liste des aides, escalier complet) vit dans les onglets.
  */
-
-// Démarches qui déclenchent un versement : le bouton dit ce qui s'est vraiment passé.
-const MARCHES_ARGENT = ['apl', 'crous'];
 
 // Une ligne d'aide sous la prochaine marche (au plus une phrase).
 const AIDE_MARCHE: Record<string, string> = {
@@ -108,7 +106,6 @@ export default function HomeScreen() {
   const prochaine = checklist.find((c) => !c.checked) ?? null;
   const rapporte = !!prochaine && MARCHES_ARGENT.includes(prochaine.id);
   // Demande faite pour toutes les aides probables → la pastille passe à « demande envoyée ».
-  const MARCHE_DE_L_AIDE: Record<string, string> = { apl: 'apl', bourse: 'crous' };
   const envoyee = sur && probables.length > 0 && probables.every((a) =>
     checklist.some((c) => c.id === MARCHE_DE_L_AIDE[a.id] && c.checked));
   const pastille = envoyee
