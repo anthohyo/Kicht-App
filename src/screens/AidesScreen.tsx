@@ -13,7 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { UserProfile, RootStackParamList } from '../types';
 import { loadProfile, saveProfile, loadChecklist } from '../utils/storage';
 import { simulerAides, AideResult, DERNIERE_MAJ_BAREMES, baremesPerimes, decomposerTotal, formatEuros, rangAide } from '../data/aidesData';
-import { MARCHE_DE_L_AIDE } from '../data/marchesArgent';
+import { MARCHE_DE_L_AIDE } from '../data/marches';
 import { Ionicons } from '@expo/vector-icons';
 import { getAidesDomicileEtEtudes, AideLocale } from '../data/aidesLocales';
 import BoutonSignaler from '../components/BoutonSignaler';

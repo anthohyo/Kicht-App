@@ -13,7 +13,7 @@ import { simulerAides, decomposerTotal, formatEuros } from '../data/aidesData';
 import { vibreLeger, vibreSucces } from '../utils/vibre';
 import { programmerSuiviAPL } from '../utils/notifications';
 import Logo from '../components/Logo';
-import { MARCHES_ARGENT, MARCHE_DE_L_AIDE } from '../data/marchesArgent';
+import { MARCHES_ARGENT, MARCHE_DE_L_AIDE, AIDE_MARCHE, libelleMarche } from '../data/marches';
 import { introFinie, surFinIntro } from '../utils/intro';
 
 /**
@@ -23,33 +23,6 @@ import { introFinie, surFinIntro } from '../utils/intro';
  *   3. Une échéance, si elle existe.
  * Le détail (liste des aides, escalier complet) vit dans les onglets.
  */
-
-// Une ligne d'aide sous la prochaine marche (au plus une phrase).
-const AIDE_MARCHE: Record<string, string> = {
-  visale: 'Gratuit, elle remplace le garant. À faire avant les visites.',
-  dossier: 'Identité, garant, revenus : en PDF, prêts à envoyer.',
-  caf: '5 min sur caf.fr, avec ton numéro de Sécu.',
-  crous: 'Sur messervices.etudiant.gouv.fr, avant le 15 mai.',
-  banque: 'Une banque en ligne gratuite suffit.',
-  assurance: 'Obligatoire pour signer. Compte 5 à 12 € par mois.',
-  'etat-lieux': 'Photographie tout, même ce qui te semble sans importance.',
-  apl: '10 min sur caf.fr, avec ton bail et ton RIB.',
-  secu: '5 min sur ameli.fr.',
-  mutuelle: 'Compare 2 offres, ou demande la CSS si tes revenus sont bas.',
-  adresse: 'Banque, Sécu, impôts, La Poste.',
-  budget: '3 minutes dans « Mon mois ».',
-  impots: 'Une fiche pas à pas dans les guides.',
-  'fiche-paie': '2 minutes dans « Apprendre ».',
-};
-
-// Libellés de la checklist raccourcis pour la carte (« ma » → « ta »).
-function libelleMarche(label: string): string {
-  return label
-    .split(' — ')[0]
-    .replace(/\(.*?\)/g, '')
-    .replace(/\bmon\b/g, 'ton').replace(/\bma\b/g, 'ta').replace(/\bmes\b/g, 'tes')
-    .trim();
-}
 
 function prochainQuinzeMai(maintenant: Date): Date {
   const cette = new Date(maintenant.getFullYear(), 4, 15);
