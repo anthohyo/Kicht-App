@@ -213,11 +213,21 @@ export default function OnboardingScreen({ navigation }: Props) {
               })}
             </View>
 
+            {/* Alternance : pas de question sur l'école, mais on dit pourquoi. */}
+            {status === 'apprenti' && (
+              <View style={styles.note} aria-live="polite">
+                <Ionicons name="information-circle-outline" size={18} color={colors.primaryLight} />
+                <Text style={styles.noteTexte}>
+                  En alternance, tu es salarié·e : pas de bourse CROUS. En échange, ton APL est plus généreuse, et il y a Mobili-Jeune et la prime d'activité.
+                </Text>
+              </View>
+            )}
+
             {/* École — uniquement pour les étudiants */}
             {status === 'etudiant' && (
               <>
                 <Text style={styles.question}>Ton école</Text>
-                <Text style={styles.aide}>Elle décide si tu as accès à la bourse CROUS.</Text>
+                <Text style={styles.aide}>Elle décide de la bourse CROUS, et de tout ce qui en dépend : complément au mérite, aide à la mobilité, exonération de la CVEC.</Text>
                 {([
                   { value: 'public' as SchoolType, label: 'Université, IUT, BTS public', hint: 'Bourse CROUS accessible', icone: 'library-outline' as Icon },
                   { value: 'prive_reconnu' as SchoolType, label: 'Grande école ou privé reconnu', hint: 'À vérifier avec ton école', icone: 'ribbon-outline' as Icon },
@@ -457,6 +467,11 @@ const styles = StyleSheet.create({
   aide: { fontSize: 13, color: colors.textMuted, lineHeight: 19, marginTop: -4, marginBottom: 10 },
 
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  note: {
+    flexDirection: 'row', gap: 10, marginTop: 12, padding: 14, borderRadius: 18,
+    backgroundColor: 'rgba(124,58,237,0.10)', borderWidth: 1, borderColor: 'rgba(139,92,246,0.35)',
+  },
+  noteTexte: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
   tuile: {
     flexBasis: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 18,
